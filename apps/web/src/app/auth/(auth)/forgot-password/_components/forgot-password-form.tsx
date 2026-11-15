@@ -13,9 +13,10 @@ import { type ForgotPasswordData, forgotPasswordSchema } from '../schemas'
 
 export function ForgotPasswordForm() {
   const {
+    reset,
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<ForgotPasswordData>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: {
@@ -31,6 +32,7 @@ export function ForgotPasswordForm() {
       return
     }
 
+    reset()
     toast.success(message)
   }
 
@@ -51,7 +53,11 @@ export function ForgotPasswordForm() {
         {errors.email && <ErrorMessage>{errors.email.message}</ErrorMessage>}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={!isDirty || isSubmitting}
+      >
         {isSubmitting ? (
           <Loader2 className="size-4 animate-spin" />
         ) : (

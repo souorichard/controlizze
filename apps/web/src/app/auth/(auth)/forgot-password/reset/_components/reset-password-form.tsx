@@ -20,9 +20,10 @@ export function ResetPasswordForm({ code }: ResetPasswordFormProps) {
   const router = useRouter()
 
   const {
+    reset,
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<ResetPasswordData>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: {
@@ -44,7 +45,8 @@ export function ResetPasswordForm({ code }: ResetPasswordFormProps) {
 
     toast.success(message)
 
-    router.push('/auth/sign-in')
+    reset()
+    router.replace('/auth/sign-in')
   }
 
   return (
@@ -76,7 +78,11 @@ export function ResetPasswordForm({ code }: ResetPasswordFormProps) {
         )}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={!isDirty || isSubmitting}
+      >
         {isSubmitting ? (
           <Loader2 className="size-4 animate-spin" />
         ) : (

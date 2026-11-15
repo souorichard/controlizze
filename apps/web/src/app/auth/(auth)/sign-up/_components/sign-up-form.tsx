@@ -17,9 +17,10 @@ export function SignUpForm() {
   const router = useRouter()
 
   const {
+    reset,
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<SignUpData>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
@@ -50,7 +51,8 @@ export function SignUpForm() {
 
     toast.success(message)
 
-    router.push(`/auth/sign-in?email=${encodeURIComponent(email)}`)
+    reset()
+    router.replace(`/auth/sign-in?email=${encodeURIComponent(email)}`)
   }
 
   return (
@@ -103,7 +105,11 @@ export function SignUpForm() {
         )}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={!isDirty || isSubmitting}
+      >
         {isSubmitting ? (
           <Loader2 className="size-4 animate-spin" />
         ) : (

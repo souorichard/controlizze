@@ -24,9 +24,10 @@ export function SignInForm() {
   const email = searchParams.get('email') ?? ''
 
   const {
+    reset,
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<SignInData>({
     resolver: zodResolver(signInSchema),
     defaultValues: {
@@ -47,7 +48,8 @@ export function SignInForm() {
       return
     }
 
-    router.push('/')
+    reset()
+    router.replace('/')
   }
 
   return (
@@ -89,7 +91,11 @@ export function SignInForm() {
         )}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={!isDirty || isSubmitting}
+      >
         {isSubmitting ? (
           <Loader2 className="size-4 animate-spin" />
         ) : (
