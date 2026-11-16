@@ -69,7 +69,7 @@ export function OrganizationSwitcherClient({
         className="w-50 sm:w-56"
       >
         <DropdownMenuGroup>
-          <DropdownMenuLabel>ORGANIZATIONS</DropdownMenuLabel>
+          <DropdownMenuLabel>Organization(s)</DropdownMenuLabel>
 
           {orgs.map((org) => {
             return (
@@ -88,7 +88,7 @@ export function OrganizationSwitcherClient({
                   </Avatar>
                   <span className="line-clamp-1">{org.name}</span>
                   {org.slug === currentOrg?.slug && (
-                    <Check className="text-primary ml-auto size-4" />
+                    <Check className="size-4 ml-auto text-primary" />
                   )}
                 </Link>
               </DropdownMenuItem>

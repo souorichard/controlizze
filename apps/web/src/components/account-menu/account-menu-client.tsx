@@ -39,7 +39,10 @@ export function AccountMenuClient({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="outline-none group" asChild>
+      <DropdownMenuTrigger
+        className="group outline-none cursor-pointer"
+        asChild
+      >
         <Avatar className="size-8">
           <AvatarImage src={user.avatarUrl as string} />
         </Avatar>
