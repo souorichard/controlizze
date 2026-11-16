@@ -3,6 +3,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import controlizzeIcon from '@/assets/brand/controlizze-icon.svg'
 import controlizzeLogo from '@/assets/brand/controlizze-logo.svg'
+import { getOrgs } from '@/http/orgs/get-orgs'
+import { auth, getCurrentOrg } from '@/utils/auth'
 import { AccountMenu } from './account-menu'
 import { OrganizationSwitcher } from './organization-switcher'
 
@@ -10,7 +12,16 @@ interface HeaderProps {
   isHome?: boolean
 }
 
-export function Header({ isHome = false }: HeaderProps) {
+export async function Header({ isHome = false }: HeaderProps) {
+  const [currentOrgByCookie, { user }] = await Promise.all([
+    getCurrentOrg(),
+    auth(),
+  ])
+
+  const orgs = isHome ? [] : (await getOrgs()).orgs
+
+  const currentOrg = orgs.find((org) => org.slug === currentOrgByCookie)
+
   return (
     <div className="max-w-7xl w-full mx-auto flex justify-between items-center gap-3 md:gap-4">
       <div className="flex items-center gap-2 md:gap-3">
@@ -32,13 +43,16 @@ export function Header({ isHome = false }: HeaderProps) {
 
         {!isHome && (
           <>
-            <Slash className="size-4 text-border rotate-[-20deg]" />
-            <OrganizationSwitcher />
+            <Slash
+              aria-hidden="true"
+              className="size-4 text-border rotate-[-20deg]"
+            />
+            <OrganizationSwitcher currentOrg={currentOrg} orgs={orgs} />
           </>
         )}
       </div>
 
-      <AccountMenu />
+      <AccountMenu user={user} currentOrg={currentOrgByCookie} />
     </div>
   )
 }

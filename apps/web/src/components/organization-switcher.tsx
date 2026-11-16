@@ -4,7 +4,7 @@ import type { Role } from '@controlizze/rbac'
 import { Check, ChevronDown, CirclePlus } from 'lucide-react'
 import Link from 'next/link'
 import { getInitials } from '@/utils/get-initials'
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,9 +13,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../ui/dropdown-menu'
+} from './ui/dropdown-menu'
 
-interface OrganizationSwitcherClientProps {
+interface OrganizationSwitcherProps {
   currentOrg:
     | {
         id: string
@@ -34,10 +34,10 @@ interface OrganizationSwitcherClientProps {
   }[]
 }
 
-export function OrganizationSwitcherClient({
+export function OrganizationSwitcher({
   currentOrg,
   orgs,
-}: OrganizationSwitcherClientProps) {
+}: OrganizationSwitcherProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="group flex h-8 w-50 items-center gap-2 bg-surface border rounded-md px-3 text-sm font-medium outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-primary sm:w-56">
@@ -71,29 +71,34 @@ export function OrganizationSwitcherClient({
         <DropdownMenuGroup>
           <DropdownMenuLabel>Organization(s)</DropdownMenuLabel>
 
-          {orgs.map((org) => {
-            return (
+          {orgs.length > 0 ? (
+            orgs.map((org) => (
               <DropdownMenuItem key={org.id} asChild>
                 <Link href={`/orgs/${org.slug}/overview`}>
                   <Avatar className="size-4 rounded-sm">
                     {org.avatarUrl && (
-                      <AvatarImage
-                        src={org.avatarUrl as string}
-                        className="rounded-sm"
-                      />
+                      <AvatarImage src={org.avatarUrl} className="rounded-sm" />
                     )}
                     <AvatarFallback className="rounded-sm text-xs">
                       {getInitials(org.name)}
                     </AvatarFallback>
                   </Avatar>
+
                   <span className="line-clamp-1">{org.name}</span>
+
                   {org.slug === currentOrg?.slug && (
                     <Check className="size-4 ml-auto text-primary" />
                   )}
                 </Link>
               </DropdownMenuItem>
-            )
-          })}
+            ))
+          ) : (
+            <DropdownMenuItem className="justify-center" disabled>
+              <span className="text-muted-foreground">
+                No organizations yet
+              </span>
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { getInitials } from '@/utils/get-initials'
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,9 +19,9 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../ui/dropdown-menu'
+} from './ui/dropdown-menu'
 
-interface AccountMenuClientProps {
+interface AccountMenuProps {
   user: {
     id: string
     name: string | null
@@ -31,10 +31,7 @@ interface AccountMenuClientProps {
   currentOrg: string | null
 }
 
-export function AccountMenuClient({
-  user,
-  currentOrg,
-}: AccountMenuClientProps) {
+export function AccountMenu({ user, currentOrg }: AccountMenuProps) {
   const iconStyle = 'size-4 text-muted-foreground'
 
   return (
