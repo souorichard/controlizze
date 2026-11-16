@@ -40,14 +40,17 @@ export function OrganizationSwitcherClient({
 }: OrganizationSwitcherClientProps) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="group bg-border/60 flex h-8 w-50 items-center gap-2 rounded-md px-3 text-sm font-medium outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-primary sm:w-56">
+      <DropdownMenuTrigger className="group flex h-8 w-50 items-center gap-2 bg-surface border rounded-md px-3 text-sm font-medium outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-primary sm:w-56">
         {currentOrg ? (
           <>
-            <Avatar className="size-4 mr-1">
+            <Avatar className="size-4 mr-1 rounded-sm">
               {currentOrg.avatarUrl && (
-                <AvatarImage src={currentOrg.avatarUrl as string} />
+                <AvatarImage
+                  src={currentOrg.avatarUrl as string}
+                  className="rounded-sm"
+                />
               )}
-              <AvatarFallback className="text-xs">
+              <AvatarFallback className="rounded-sm text-xs">
                 {getInitials(currentOrg.name)}
               </AvatarFallback>
             </Avatar>
@@ -72,11 +75,14 @@ export function OrganizationSwitcherClient({
             return (
               <DropdownMenuItem key={org.id} asChild>
                 <Link href={`/orgs/${org.slug}/overview`}>
-                  <Avatar className="size-4">
+                  <Avatar className="size-4 rounded-sm">
                     {org.avatarUrl && (
-                      <AvatarImage src={org.avatarUrl as string} />
+                      <AvatarImage
+                        src={org.avatarUrl as string}
+                        className="rounded-sm"
+                      />
                     )}
-                    <AvatarFallback className="text-xs">
+                    <AvatarFallback className="rounded-sm text-xs">
                       {getInitials(org.name)}
                     </AvatarFallback>
                   </Avatar>
@@ -94,7 +100,7 @@ export function OrganizationSwitcherClient({
 
         <DropdownMenuItem asChild>
           <Link href="/create-org">
-            <CirclePlus className="text-primary size-4" />
+            <CirclePlus className="size-4 text-primary" />
             Create organization
           </Link>
         </DropdownMenuItem>
