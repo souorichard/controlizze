@@ -1,9 +1,17 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { Loader2, TrendingUp } from 'lucide-react'
+import { LoaderCircle, TrendingUp } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import {
+  MetricCard,
+  MetricCardContent,
+  MetricCardDescription,
+  MetricCardHeader,
+  MetricCardIcon,
+  MetricCardLabel,
+  MetricCardValue,
+} from '@/components/ui/metric-card'
 import { useOrg } from '@/hooks/use-org'
 import { cn } from '@/lib/utils'
 import { getTransactionsAmountMetricsAction } from '../../actions'
@@ -14,67 +22,71 @@ interface IncomesCardProps extends ComponentProps<'div'> {}
 export function IncomesCard({ className, ...props }: IncomesCardProps) {
   const org = useOrg()
 
-  const { data: incomes, isLoading } = useQuery({
+  const {
+    data: incomes,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['metrics', org, 'incomes'],
     queryFn: () => getTransactionsAmountMetricsAction({ type: 'INCOME' }),
   })
 
+  const isEmpty = !isLoading && !isError && !incomes
+
+  const diff = incomes?.diffFromLastMonth
+
+  const diffVariant =
+    diff == null || diff === 0 ? 'default' : diff > 0 ? 'success' : 'danger'
+
   return (
-    <Card
-      className={cn('gap-5 transition-all hover:-translate-y-0.5', className)}
-      {...props}
-    >
-      <CardHeader>
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-muted-foreground text-sm font-medium">
-            Total income
-          </p>
+    <MetricCard className={className}>
+      <MetricCardHeader>
+        <MetricCardLabel>Total incomes</MetricCardLabel>
+        <MetricCardIcon variant={isLoading ? 'loading' : 'success'}>
           {isLoading ? (
-            <Loader2 className="text-primary size-8 animate-spin" />
+            <LoaderCircle className="animate-spin" />
           ) : (
-            <div className="size-8 flex items-center justify-center bg-success/10 rounded-lg">
-              <TrendingUp className="size-4 text-success" />
-            </div>
+            <TrendingUp />
           )}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-1">
-        {incomes ? (
+        </MetricCardIcon>
+      </MetricCardHeader>
+
+      <MetricCardContent>
+        {isLoading ? (
+          <AmountsCardSkeleton />
+        ) : isError ? (
+          <p className="text-sm text-destructive">
+            Unable to load income metrics.
+          </p>
+        ) : isEmpty ? (
+          <p className="text-sm text-muted-foreground">
+            No income data available.
+          </p>
+        ) : (
           <>
-            <p className="text-xl font-medium tracking-wide text-success lg:text-3xl">
-              {incomes?.amount.toLocaleString('en-us', {
+            <MetricCardValue variant="success">
+              {incomes?.amount.toLocaleString('pt-BR', {
                 style: 'currency',
                 currency: 'BRL',
-                notation: 'compact',
               })}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {incomes?.diffFromLastMonth === null ? (
-                <span className="text-muted-foreground tracking-wide">--%</span>
-              ) : (
-                <span
-                  className={cn(
-                    'tracking-wide',
-                    incomes?.diffFromLastMonth === 0
-                      ? 'text-muted-foreground'
-                      : incomes?.diffFromLastMonth > 0
-                        ? 'text-success'
-                        : 'text-destructive',
-                  )}
-                >
-                  {incomes.diffFromLastMonth > 0
-                    ? `+${incomes.diffFromLastMonth}`
-                    : incomes.diffFromLastMonth}
-                  %
-                </span>
-              )}{' '}
+            </MetricCardValue>
+
+            <MetricCardDescription>
+              <span
+                className={cn(
+                  'font-medium',
+                  diffVariant === 'success' && 'text-success',
+                  diffVariant === 'danger' && 'text-destructive',
+                  diffVariant === 'default' && 'text-muted-foreground',
+                )}
+              >
+                {diff == null ? '--%' : `${diff > 0 ? '+' : ''}${diff}%`}
+              </span>{' '}
               compared to last month
-            </p>
+            </MetricCardDescription>
           </>
-        ) : (
-          <AmountsCardSkeleton />
         )}
-      </CardContent>
-    </Card>
+      </MetricCardContent>
+    </MetricCard>
   )
 }
