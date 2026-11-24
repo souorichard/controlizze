@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { LoaderCircle, TrendingUp } from 'lucide-react'
+import { CircleAlert, LoaderCircle, TrendingUp } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import {
   MetricCard,
@@ -38,8 +38,15 @@ export function IncomesCard({ className, ...props }: IncomesCardProps) {
   const diffVariant =
     diff == null || diff === 0 ? 'default' : diff > 0 ? 'success' : 'danger'
 
+  const formattedDiff =
+    diff == null
+      ? '--%'
+      : `${diff > 0 ? '+' : ''}${diff.toLocaleString('pt-BR', {
+          maximumFractionDigits: 1,
+        })}%`
+
   return (
-    <MetricCard className={className}>
+    <MetricCard className={className} {...props}>
       <MetricCardHeader>
         <MetricCardLabel>Total incomes</MetricCardLabel>
         <MetricCardIcon variant={isLoading ? 'loading' : 'success'}>
@@ -55,13 +62,25 @@ export function IncomesCard({ className, ...props }: IncomesCardProps) {
         {isLoading ? (
           <AmountsCardSkeleton />
         ) : isError ? (
-          <p className="text-sm text-destructive">
-            Unable to load income metrics.
-          </p>
+          <div className="px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
+            <div className="size-7 flex items-center justify-center bg-danger/10 rounded-md">
+              <CircleAlert className="size-3.5 text-danger" />
+            </div>
+
+            <p className="text-sm text-muted-foreground">
+              Something went wrong
+            </p>
+          </div>
         ) : isEmpty ? (
-          <p className="text-sm text-muted-foreground">
-            No income data available.
-          </p>
+          <div className="px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
+            <div className="size-7 flex items-center justify-center bg-primary/10 rounded-md">
+              <CircleAlert className="size-3.5 text-primary" />
+            </div>
+
+            <p className="text-sm text-muted-foreground">
+              No income data available
+            </p>
+          </div>
         ) : (
           <>
             <MetricCardValue variant="success">
@@ -74,13 +93,13 @@ export function IncomesCard({ className, ...props }: IncomesCardProps) {
             <MetricCardDescription>
               <span
                 className={cn(
-                  'font-medium',
+                  'font-medium tracking-wide',
                   diffVariant === 'success' && 'text-success',
                   diffVariant === 'danger' && 'text-destructive',
                   diffVariant === 'default' && 'text-muted-foreground',
                 )}
               >
-                {diff == null ? '--%' : `${diff > 0 ? '+' : ''}${diff}%`}
+                {formattedDiff}
               </span>{' '}
               compared to last month
             </MetricCardDescription>

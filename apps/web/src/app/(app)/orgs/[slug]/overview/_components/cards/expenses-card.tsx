@@ -1,9 +1,17 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { Loader2, TrendingDown } from 'lucide-react'
+import { CircleAlert, LoaderCircle, TrendingDown } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import {
+  MetricCard,
+  MetricCardContent,
+  MetricCardDescription,
+  MetricCardHeader,
+  MetricCardIcon,
+  MetricCardLabel,
+  MetricCardValue,
+} from '@/components/ui/metric-card'
 import { useOrg } from '@/hooks/use-org'
 import { cn } from '@/lib/utils'
 import { getTransactionsAmountMetricsAction } from '../../actions'
@@ -14,67 +22,90 @@ interface ExpensesCardProps extends ComponentProps<'div'> {}
 export function ExpensesCard({ className, ...props }: ExpensesCardProps) {
   const org = useOrg()
 
-  const { data: expenses, isLoading } = useQuery({
+  const {
+    data: expenses,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['metrics', org, 'expenses'],
     queryFn: () => getTransactionsAmountMetricsAction({ type: 'EXPENSE' }),
   })
 
+  const isEmpty = !isLoading && !isError && !expenses
+
+  const diff = expenses?.diffFromLastMonth
+
+  const diffVariant =
+    diff == null || diff === 0 ? 'default' : diff < 0 ? 'success' : 'danger'
+
+  const formattedDiff =
+    diff == null
+      ? '--%'
+      : `${diff > 0 ? '+' : ''}${diff.toLocaleString('pt-BR', {
+          maximumFractionDigits: 1,
+        })}%`
+
   return (
-    <Card
-      className={cn('gap-5 transition-all hover:-translate-y-0.5', className)}
-      {...props}
-    >
-      <CardHeader>
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-muted-foreground text-sm font-medium">
-            Total expense
-          </p>
+    <MetricCard className={className} {...props}>
+      <MetricCardHeader>
+        <MetricCardLabel>Total expenses</MetricCardLabel>
+        <MetricCardIcon variant={isLoading ? 'loading' : 'danger'}>
           {isLoading ? (
-            <Loader2 className="text-primary size-8 animate-spin" />
+            <LoaderCircle className="animate-spin" />
           ) : (
-            <div className="size-8 flex items-center justify-center bg-danger/10 rounded-lg">
-              <TrendingDown className="size-4 text-danger" />
-            </div>
+            <TrendingDown />
           )}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-1">
-        {expenses ? (
+        </MetricCardIcon>
+      </MetricCardHeader>
+
+      <MetricCardContent>
+        {isLoading ? (
+          <AmountsCardSkeleton />
+        ) : isError ? (
+          <div className="px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
+            <div className="size-7 flex items-center justify-center bg-danger/10 rounded-md">
+              <CircleAlert className="size-3.5 text-danger" />
+            </div>
+
+            <p className="text-sm text-muted-foreground">
+              Something went wrong
+            </p>
+          </div>
+        ) : isEmpty ? (
+          <div className="px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
+            <div className="size-7 flex items-center justify-center bg-primary/10 rounded-md">
+              <CircleAlert className="size-3.5 text-primary" />
+            </div>
+
+            <p className="text-sm text-muted-foreground">
+              No expense data available
+            </p>
+          </div>
+        ) : (
           <>
-            <p className="text-xl font-medium tracking-wide text-danger lg:text-3xl">
-              {expenses?.amount.toLocaleString('en-us', {
+            <MetricCardValue variant="danger">
+              {expenses?.amount.toLocaleString('pt-BR', {
                 style: 'currency',
                 currency: 'BRL',
-                notation: 'compact',
               })}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {expenses?.diffFromLastMonth === null ? (
-                <span className="text-muted-foreground tracking-wide">--%</span>
-              ) : (
-                <span
-                  className={cn(
-                    'tracking-wide',
-                    expenses?.diffFromLastMonth === 0
-                      ? 'text-muted-foreground'
-                      : expenses?.diffFromLastMonth < 0
-                        ? 'text-emerald-500'
-                        : 'text-danger',
-                  )}
-                >
-                  {expenses.diffFromLastMonth > 0
-                    ? `+${expenses.diffFromLastMonth}`
-                    : expenses.diffFromLastMonth}
-                  %
-                </span>
-              )}{' '}
+            </MetricCardValue>
+
+            <MetricCardDescription>
+              <span
+                className={cn(
+                  'font-medium tracking-wide',
+                  diffVariant === 'success' && 'text-success',
+                  diffVariant === 'danger' && 'text-destructive',
+                  diffVariant === 'default' && 'text-muted-foreground',
+                )}
+              >
+                {formattedDiff}
+              </span>{' '}
               compared to last month
-            </p>
+            </MetricCardDescription>
           </>
-        ) : (
-          <AmountsCardSkeleton />
         )}
-      </CardContent>
-    </Card>
+      </MetricCardContent>
+    </MetricCard>
   )
 }

@@ -2,6 +2,7 @@
 
 import { getBalanceEvolutionMetrics } from '@/http/metrics/get-balance-evolution-metrics'
 import { getMonthlyExpensesMetrics } from '@/http/metrics/get-monthly-expenses-metrics'
+import { getPendingTransactionsMetrics } from '@/http/metrics/get-pending-transactions'
 import { getSavingsRateMetrics } from '@/http/metrics/get-savings-rate-metrics'
 import { getTopExpenseCategoriesMetrics } from '@/http/metrics/get-top-expenses-categories-metrics'
 import { getTransactionsAmountMetrics } from '@/http/metrics/get-transactions-amount-metrics'
@@ -42,6 +43,19 @@ export async function getSavingRateMetricsAction() {
   return {
     rate: savings.rate,
     transactionsCount: savings.transactionsCount,
+  }
+}
+
+export async function getPendingTransactionsMetricsAction() {
+  const currentOrg = await getCurrentOrg()
+
+  const transactions = await getPendingTransactionsMetrics({
+    org: currentOrg as string,
+  })
+
+  return {
+    amount: transactions.amount,
+    count: transactions.count,
   }
 }
 

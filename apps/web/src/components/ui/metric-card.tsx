@@ -78,7 +78,7 @@ export function MetricCardContent({
   return (
     <div
       data-slot="metric-card-content"
-      className={cn('px-5 pb-5 space-y-2', className)}
+      className={cn('px-5 pb-5 space-y-1', className)}
       {...props}
     />
   )
