@@ -1,4 +1,5 @@
 import { defineAbilityFor } from '@controlizze/rbac'
+import { HTTPError } from 'ky'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getMembership } from '@/http/orgs/get-membership'
@@ -47,7 +48,6 @@ export async function ability() {
 
 export async function auth() {
   const cookieStore = await cookies()
-
   const token = cookieStore.get('auth-token')?.value
 
   if (!token) {
@@ -58,7 +58,11 @@ export async function auth() {
     const { user } = await getAccount()
 
     return { user }
-  } catch {}
+  } catch (error) {
+    if (error instanceof HTTPError && error.response.status === 401) {
+      redirect('/api/auth/sign-out')
+    }
 
-  redirect('/api/auth/sign-out')
+    throw error
+  }
 }

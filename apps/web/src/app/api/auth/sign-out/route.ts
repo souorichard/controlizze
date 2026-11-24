@@ -1,14 +1,12 @@
-import { cookies } from 'next/headers'
 import { type NextRequest, NextResponse } from 'next/server'
 
 export async function GET(request: NextRequest) {
-  const cookieStore = await cookies()
+  const redirectUrl = new URL('/auth/sign-in', request.url)
 
-  const redirectUrl = request.nextUrl.clone()
+  const response = NextResponse.redirect(redirectUrl)
 
-  redirectUrl.pathname = '/auth/sign-in'
+  response.cookies.delete('auth-token')
+  response.cookies.delete('org')
 
-  cookieStore.delete('auth-token')
-
-  return NextResponse.redirect(redirectUrl)
+  return response
 }
