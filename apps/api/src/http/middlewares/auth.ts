@@ -62,7 +62,7 @@ export const auth = fastifyPlugin(async (app: FastifyInstance) => {
         .limit(1)
 
       if (!member) {
-        throw new UnauthorizedError(`You are not a member of this organization`)
+        throw new ForbiddenError(`You are not a member of this organization`)
       }
 
       return {
