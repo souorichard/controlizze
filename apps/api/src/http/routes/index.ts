@@ -288,7 +288,7 @@ export const routes: Route[] = [
   },
   {
     plugin: getTransactionsPerMonthMetrics,
-    prefix: '/orgs/:slug/metrics/transactions-per-period',
+    prefix: '/orgs/:slug/metrics/transactions-per-month',
   },
   {
     plugin: getTopExpenseCategoriesMetrics,

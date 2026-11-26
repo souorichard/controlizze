@@ -1,13 +1,10 @@
 'use server'
 
-import { getBalanceEvolutionMetrics } from '@/http/metrics/get-balance-evolution-metrics'
-import { getMonthlyExpensesMetrics } from '@/http/metrics/get-monthly-expenses-metrics'
 import { getPendingTransactionsMetrics } from '@/http/metrics/get-pending-transactions'
-import { getSavingsRateMetrics } from '@/http/metrics/get-savings-rate-metrics'
 import { getTopExpenseCategoriesMetrics } from '@/http/metrics/get-top-expenses-categories-metrics'
 import { getTransactionsAmountMetrics } from '@/http/metrics/get-transactions-amount-metrics'
 import { getTransactionsBalanceAmountMetrics } from '@/http/metrics/get-transactions-balance-amount-metrics'
-import { getTransactionsPerPeriodMetrics } from '@/http/metrics/get-transactions-per-period-metrics'
+import { getTransactionsPerMonthMetrics } from '@/http/metrics/get-transactions-per-period-metrics'
 import { getCurrentOrg } from '@/utils/auth'
 
 interface GetTransactionsAmountMetricsActionProps {
@@ -30,19 +27,6 @@ export async function getTransactionsAmountMetricsAction({
   return {
     amount: expenses.amount,
     diffFromLastMonth: expenses.diffFromLastMonth,
-  }
-}
-
-export async function getSavingRateMetricsAction() {
-  const currentOrg = await getCurrentOrg()
-
-  const savings = await getSavingsRateMetrics({
-    org: currentOrg as string,
-  })
-
-  return {
-    rate: savings.rate,
-    transactionsCount: savings.transactionsCount,
   }
 }
 
@@ -72,38 +56,21 @@ export async function getTransactionsBalanceAmountMetricsAction() {
   }
 }
 
-interface GetTransactionsPerPeriodMetricsActionProps {
-  period?: string
+interface GetTransactionsPerMonthMetricsActionProps {
+  months?: string
 }
 
-export async function getTransactionsPerPeriodMetricsAction({
-  period,
-}: GetTransactionsPerPeriodMetricsActionProps) {
+export async function getTransactionsPerMonthMetricsAction({
+  months = '6',
+}: GetTransactionsPerMonthMetricsActionProps = {}) {
   const currentOrg = await getCurrentOrg()
 
-  const { transactions } = await getTransactionsPerPeriodMetrics({
+  const { transactions } = await getTransactionsPerMonthMetrics({
     org: currentOrg as string,
-    period,
+    months,
   })
 
   return transactions
-}
-
-interface GetBalanceEvolutionMetricsActionProps {
-  year: string
-}
-
-export async function getBalanceEvolutionMetricsAction({
-  year,
-}: GetBalanceEvolutionMetricsActionProps) {
-  const currentOrg = await getCurrentOrg()
-
-  const { evolutions } = await getBalanceEvolutionMetrics({
-    org: currentOrg as string,
-    year,
-  })
-
-  return evolutions
 }
 
 export async function getTopExpenseCategoriesMetricsAction() {
@@ -114,14 +81,4 @@ export async function getTopExpenseCategoriesMetricsAction() {
   })
 
   return categories
-}
-
-export async function getMonthlyExpensesMetricsAction() {
-  const currentOrg = await getCurrentOrg()
-
-  const { expenses } = await getMonthlyExpensesMetrics({
-    org: currentOrg as string,
-  })
-
-  return expenses
 }

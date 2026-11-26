@@ -1,6 +1,5 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
 import { CircleAlert, Clock, LoaderCircle } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import {
@@ -12,27 +11,22 @@ import {
   MetricCardLabel,
   MetricCardValue,
 } from '@/components/ui/metric-card'
-import { useOrg } from '@/hooks/use-org'
-import { getPendingTransactionsMetricsAction } from '../../actions'
+import type { PendingTransactions } from '../../types'
 import { AmountsCardSkeleton } from '../skeletons/amounts-card-skeleton'
 
-interface PendingTransactionsCardProps extends ComponentProps<'div'> {}
+interface PendingTransactionsCardProps extends ComponentProps<'div'> {
+  data: PendingTransactions | undefined
+  isLoading?: boolean
+  isError?: boolean
+}
 
 export function PendingTransactionsCard({
   className,
+  data: transactions,
+  isLoading,
+  isError,
   ...props
 }: PendingTransactionsCardProps) {
-  const org = useOrg()
-
-  const {
-    data: transactions,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ['metrics', org, 'pending-transactions'],
-    queryFn: () => getPendingTransactionsMetricsAction(),
-  })
-
   const isEmpty = !isLoading && !isError && !transactions
 
   return (

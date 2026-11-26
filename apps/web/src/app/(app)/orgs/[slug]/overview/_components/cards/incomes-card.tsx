@@ -1,6 +1,5 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
 import { CircleAlert, LoaderCircle, TrendingUp } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import {
@@ -12,25 +11,23 @@ import {
   MetricCardLabel,
   MetricCardValue,
 } from '@/components/ui/metric-card'
-import { useOrg } from '@/hooks/use-org'
 import { cn } from '@/lib/utils'
-import { getTransactionsAmountMetricsAction } from '../../actions'
+import type { TransactionsAmount } from '../../types'
 import { AmountsCardSkeleton } from '../skeletons/amounts-card-skeleton'
 
-interface IncomesCardProps extends ComponentProps<'div'> {}
+interface IncomesCardProps extends ComponentProps<'div'> {
+  data: TransactionsAmount | undefined
+  isLoading?: boolean
+  isError?: boolean
+}
 
-export function IncomesCard({ className, ...props }: IncomesCardProps) {
-  const org = useOrg()
-
-  const {
-    data: incomes,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ['metrics', org, 'incomes'],
-    queryFn: () => getTransactionsAmountMetricsAction({ type: 'INCOME' }),
-  })
-
+export function IncomesCard({
+  className,
+  data: incomes,
+  isLoading,
+  isError,
+  ...props
+}: IncomesCardProps) {
   const isEmpty = !isLoading && !isError && !incomes
 
   const diff = incomes?.diffFromLastMonth

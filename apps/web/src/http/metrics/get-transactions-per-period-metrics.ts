@@ -1,11 +1,11 @@
 import { api } from '../api-client'
 
-interface GetTransactionsPerPeriodMetricsRequest {
+interface GetTransactionsPerMonthMetricsRequest {
   org: string
-  period?: string
+  months?: string
 }
 
-interface GetTransactionsPerPeriodMetricsResponse {
+interface GetTransactionsPerMonthMetricsResponse {
   transactions: {
     date: string
     expenses: number
@@ -13,20 +13,20 @@ interface GetTransactionsPerPeriodMetricsResponse {
   }[]
 }
 
-export async function getTransactionsPerPeriodMetrics({
+export async function getTransactionsPerMonthMetrics({
   org,
-  period,
-}: GetTransactionsPerPeriodMetricsRequest) {
+  months,
+}: GetTransactionsPerMonthMetricsRequest) {
   const response = await api
-    .get(`orgs/${org}/metrics/transactions-per-period`, {
+    .get(`orgs/${org}/metrics/transactions-per-month`, {
       searchParams: {
-        period,
+        months,
       },
       next: {
-        tags: [`${org}/metrics/transactions-per-period`],
+        tags: [`${org}/metrics/transactions-per-month`],
       },
     })
-    .json<GetTransactionsPerPeriodMetricsResponse>()
+    .json<GetTransactionsPerMonthMetricsResponse>()
 
   return response
 }
