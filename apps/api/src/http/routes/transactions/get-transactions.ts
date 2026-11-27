@@ -148,7 +148,10 @@ export const getTransactions: FastifyPluginAsyncZod = async (app) => {
         .where(filters)
         .limit(perPage)
         .offset((page - 1) * perPage)
-        .orderBy(desc(schema.transactions.createdAt))
+        .orderBy(
+          desc(schema.transactions.transactionDate),
+          desc(schema.transactions.createdAt),
+        )
 
       const transactionsWithFormattedAmount = transactions.map(
         (transaction) => {

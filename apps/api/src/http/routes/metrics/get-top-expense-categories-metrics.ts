@@ -7,6 +7,8 @@ import { schema } from '../../../db/schema/index.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import { auth } from '../../middlewares/auth.ts'
 
+const UNCATEGORIZED_COLOR = '#6b7280'
+
 export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
   app,
 ) => {
@@ -25,6 +27,7 @@ export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
             categories: z.array(
               z.object({
                 category: z.string(),
+                color: z.string(),
                 amount: z.number(),
               }),
             ),
@@ -44,6 +47,7 @@ export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
       const topExpenses = await db
         .select({
           category: sql<string>`coalesce(${schema.categories.name}, 'Uncategorized')`,
+          color: sql<string>`coalesce(${schema.categories.color}, ${UNCATEGORIZED_COLOR})`,
           amount: amountSum,
         })
         .from(schema.transactions)
@@ -58,13 +62,18 @@ export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
             ne(schema.transactions.status, 'CANCELED'),
           ),
         )
-        .groupBy(schema.categories.id, schema.categories.name)
+        .groupBy(
+          schema.categories.id,
+          schema.categories.name,
+          schema.categories.color,
+        )
         .orderBy(desc(amountSum))
         .limit(5)
 
       return {
         categories: topExpenses.map((item) => ({
           category: item.category,
+          color: item.color,
           amount: centsToReal(Number(item.amount) || 0),
         })),
       }

@@ -27,7 +27,9 @@ import {
 } from './invites/index.ts'
 import { getMembers, removeMember, updateMemberRole } from './members/index.ts'
 import {
+  getMonthlyBalanceMetrics,
   getPendingTransactionsMetrics,
+  getRecentTransactionsMetrics,
   getTopExpenseCategoriesMetrics,
   getTransactionsAmountMetrics,
   getTransactionsBalanceAmountMetrics,
@@ -283,6 +285,10 @@ export const routes: Route[] = [
     prefix: '/orgs/:slug/metrics/transactions-amount',
   },
   {
+    plugin: getPendingTransactionsMetrics,
+    prefix: '/orgs/:slug/metrics/pending-transactions',
+  },
+  {
     plugin: getTransactionsBalanceAmountMetrics,
     prefix: '/orgs/:slug/metrics/transactions-balance',
   },
@@ -295,7 +301,11 @@ export const routes: Route[] = [
     prefix: '/orgs/:slug/metrics/top-expense-categories',
   },
   {
-    plugin: getPendingTransactionsMetrics,
-    prefix: '/orgs/:slug/metrics/pending-transactions',
+    plugin: getMonthlyBalanceMetrics,
+    prefix: '/orgs/:slug/metrics/monthly-balance',
+  },
+  {
+    plugin: getRecentTransactionsMetrics,
+    prefix: '/orgs/:slug/metrics/recent-transactions',
   },
 ]
