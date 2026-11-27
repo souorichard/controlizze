@@ -3,7 +3,9 @@
 import { useQueries } from '@tanstack/react-query'
 import { useOrg } from '@/hooks/use-org'
 import {
+  getMonthlyBalanceMetricsAction,
   getPendingTransactionsMetricsAction,
+  getRecentTransactionsMetricsAction,
   getTopExpenseCategoriesMetricsAction,
   getTransactionsAmountMetricsAction,
   getTransactionsBalanceAmountMetricsAction,
@@ -12,7 +14,9 @@ import {
 import { BalanceCard } from './cards/balance-card'
 import { ExpensesCard } from './cards/expenses-card'
 import { IncomesCard } from './cards/incomes-card'
+import { MonthlyBalanceCard } from './cards/monthly-balance-card'
 import { PendingTransactionsCard } from './cards/pending-transactions-card'
+import { RecentTransactionsCard } from './cards/recent-transactions-card'
 import { TopExpenseCategoriesCard } from './cards/top-expense-categories'
 import { TransactionsPerMonthCard } from './cards/transactions-per-month-card'
 
@@ -45,6 +49,14 @@ export function OverviewGrid() {
         queryKey: ['metrics', org, 'top-expense-categories'],
         queryFn: () => getTopExpenseCategoriesMetricsAction(),
       },
+      {
+        queryKey: ['metrics', org, 'monthly-balance'],
+        queryFn: () => getMonthlyBalanceMetricsAction(),
+      },
+      {
+        queryKey: ['metrics', org, 'recent-transactions'],
+        queryFn: () => getRecentTransactionsMetricsAction(),
+      },
     ],
   })
 
@@ -57,6 +69,8 @@ export function OverviewGrid() {
     balance,
     transactionsPerMonth,
     topExpenseCategories,
+    monthlyBalance,
+    recentTransactions,
   ] = results
 
   return (
@@ -101,7 +115,21 @@ export function OverviewGrid() {
         refetch={transactionsPerMonth.refetch}
         className="col-span-full lg:col-span-2"
       />
-      {/* <MonthlyBalanceCard className="col-span-full lg:col-span-2" /> */}
+      <MonthlyBalanceCard
+        data={monthlyBalance.data}
+        isLoading={isLoading}
+        isError={monthlyBalance.isError}
+        refetch={monthlyBalance.refetch}
+        className="col-span-full lg:col-span-2"
+      />
+
+      <RecentTransactionsCard
+        data={recentTransactions.data}
+        isLoading={isLoading}
+        isError={recentTransactions.isError}
+        refetch={recentTransactions.refetch}
+        className="col-span-full"
+      />
     </div>
   )
 }

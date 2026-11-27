@@ -1,6 +1,8 @@
 'use server'
 
+import { getMonthlyBalanceMetrics } from '@/http/metrics/get-monthly-balance-metrics'
 import { getPendingTransactionsMetrics } from '@/http/metrics/get-pending-transactions'
+import { getRecentTransactionsMetrics } from '@/http/metrics/get-recent-transactions-metrics'
 import { getTopExpenseCategoriesMetrics } from '@/http/metrics/get-top-expenses-categories-metrics'
 import { getTransactionsAmountMetrics } from '@/http/metrics/get-transactions-amount-metrics'
 import { getTransactionsBalanceAmountMetrics } from '@/http/metrics/get-transactions-balance-amount-metrics'
@@ -81,4 +83,24 @@ export async function getTopExpenseCategoriesMetricsAction() {
   })
 
   return categories
+}
+
+export async function getMonthlyBalanceMetricsAction() {
+  const currentOrg = await getCurrentOrg()
+
+  const { balances } = await getMonthlyBalanceMetrics({
+    org: currentOrg as string,
+  })
+
+  return balances
+}
+
+export async function getRecentTransactionsMetricsAction() {
+  const currentOrg = await getCurrentOrg()
+
+  const { transactions } = await getRecentTransactionsMetrics({
+    org: currentOrg as string,
+  })
+
+  return transactions
 }

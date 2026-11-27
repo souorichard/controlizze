@@ -7,17 +7,25 @@ export function Card({ className, ...props }: CardProps) {
   return (
     <div
       data-slot="card"
-      className={cn('bg-card/60 border rounded-xl', className)}
+      className={cn('bg-card/60 border rounded-xl overflow-hidden', className)}
       {...props}
     />
   )
 }
 
-export function CardHeader({ className, ...props }: ComponentProps<'div'>) {
+interface CardHeaderProps extends ComponentProps<'div'> {
+  bordered?: boolean
+}
+
+export function CardHeader({ className, bordered, ...props }: CardHeaderProps) {
   return (
     <div
       data-slot="card-header"
-      className={cn('p-5 flex items-center gap-3', className)}
+      className={cn(
+        'p-5 flex items-center gap-3',
+        bordered && 'border-b',
+        className,
+      )}
       {...props}
     />
   )
@@ -33,11 +41,19 @@ export function CardTitle({ className, ...props }: ComponentProps<'h3'>) {
   )
 }
 
-export function CardContent({ className, ...props }: ComponentProps<'div'>) {
+interface CardContentProps extends ComponentProps<'div'> {
+  flush?: boolean
+}
+
+export function CardContent({
+  className,
+  flush = false,
+  ...props
+}: CardContentProps) {
   return (
     <div
       data-slot="card-content"
-      className={cn('px-5 pb-5', className)}
+      className={cn(!flush && 'px-5 pb-5', className)}
       {...props}
     />
   )

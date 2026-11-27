@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
-export function AmountsCardSkeleton() {
+export function MetricCardSkeleton() {
   return (
     <>
       <Skeleton className="h-8 w-40" />

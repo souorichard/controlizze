@@ -3,8 +3,8 @@
 import { CircleAlert, Loader2, RefreshCw } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/card'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   type ChartConfig,
   ChartContainer,
@@ -144,8 +144,9 @@ export function TransactionsPerMonthCard({
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                minTickGap={32}
-                tickFormatter={(value) => dayjs(value).format('MMMM')}
+                interval={0}
+                padding={{ left: 8, right: 8 }}
+                tickFormatter={(value) => dayjs(value).format('MMM')}
               />
 
               <Area

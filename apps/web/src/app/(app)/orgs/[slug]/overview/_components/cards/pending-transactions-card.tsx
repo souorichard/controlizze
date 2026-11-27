@@ -10,9 +10,10 @@ import {
   MetricCardIcon,
   MetricCardLabel,
   MetricCardValue,
-} from '@/components/ui/metric-card'
+} from '@/components/metric-card'
+import { MetricCardSkeleton } from '@/components/metric-card-skeleton'
+import { cn } from '@/lib/utils'
 import type { PendingTransactions } from '../../types'
-import { AmountsCardSkeleton } from '../skeletons/amounts-card-skeleton'
 
 interface PendingTransactionsCardProps extends ComponentProps<'div'> {
   data: PendingTransactions | undefined
@@ -30,7 +31,7 @@ export function PendingTransactionsCard({
   const isEmpty = !isLoading && !isError && !transactions
 
   return (
-    <MetricCard className={className} {...props}>
+    <MetricCard className={cn('', className)} {...props}>
       <MetricCardHeader>
         <MetricCardLabel>Pending transactions</MetricCardLabel>
         <MetricCardIcon variant={isLoading ? 'loading' : 'warning'}>
@@ -40,7 +41,7 @@ export function PendingTransactionsCard({
 
       <MetricCardContent>
         {isLoading ? (
-          <AmountsCardSkeleton />
+          <MetricCardSkeleton />
         ) : isError ? (
           <div className="px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
             <div className="size-7 flex items-center justify-center bg-danger/10 rounded-md">

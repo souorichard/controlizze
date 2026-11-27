@@ -3,8 +3,8 @@
 import { CircleAlert, Loader2, RefreshCw } from 'lucide-react'
 import { type ComponentProps, useMemo } from 'react'
 import { Pie, PieChart } from 'recharts'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/card'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   type ChartConfig,
   ChartContainer,

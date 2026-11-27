@@ -1,5 +1,7 @@
 import type {
+  getMonthlyBalanceMetricsAction,
   getPendingTransactionsMetricsAction,
+  getRecentTransactionsMetricsAction,
   getTopExpenseCategoriesMetricsAction,
   getTransactionsAmountMetricsAction,
   getTransactionsBalanceAmountMetricsAction,
@@ -24,4 +26,12 @@ export type TransactionsPerMonth = Awaited<
 
 export type TopExpenseCategories = Awaited<
   ReturnType<typeof getTopExpenseCategoriesMetricsAction>
+>
+
+export type MonthlyBalance = Awaited<
+  ReturnType<typeof getMonthlyBalanceMetricsAction>
+>
+
+export type RecentTransactions = Awaited<
+  ReturnType<typeof getRecentTransactionsMetricsAction>
 >
