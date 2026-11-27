@@ -46,7 +46,14 @@ export function TransactionsPerMonthCard({
   refetch,
   ...props
 }: TransactionsPerMonthCardProps) {
-  const isEmpty = !isLoading && !isError && transactionsPerMonth?.length === 0
+  const isEmpty =
+    !isLoading &&
+    !isError &&
+    transactionsPerMonth?.every(
+      (item) => item.incomes === 0 && item.expenses === 0,
+    )
+
+  console.log(transactionsPerMonth)
 
   return (
     <Card className={cn('', className)} {...props}>
@@ -85,7 +92,9 @@ export function TransactionsPerMonthCard({
               <CircleAlert className="size-3.5 text-primary" />
             </div>
 
-            <p className="text-sm text-muted-foreground">No transactions yet</p>
+            <p className="text-sm text-muted-foreground">
+              No transactions in this period
+            </p>
           </div>
         ) : (
           <ChartContainer

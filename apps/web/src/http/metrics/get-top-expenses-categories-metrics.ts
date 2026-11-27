@@ -7,6 +7,7 @@ interface GetTopExpenseCategoriesMetricsRequest {
 interface GetTopExpenseCategoriesMetricsResponse {
   categories: {
     category: string
+    color: string
     amount: number
   }[]
 }

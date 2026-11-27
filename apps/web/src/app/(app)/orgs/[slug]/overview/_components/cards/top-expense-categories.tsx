@@ -36,9 +36,9 @@ export function TopExpenseCategoriesCard({
   const chartData = useMemo(() => {
     if (!topExpenseCategories) return []
 
-    return topExpenseCategories.map((category, index) => ({
+    return topExpenseCategories.map((category) => ({
       ...category,
-      fill: `var(--chart-${(index % 10) + 1})`,
+      fill: category.color,
     }))
   }, [topExpenseCategories])
 
@@ -52,10 +52,10 @@ export function TopExpenseCategoriesCard({
     }
 
     return topExpenseCategories.reduce(
-      (acc, category, index) => {
+      (acc, category) => {
         acc[category.category] = {
           label: category.category,
-          color: `var(--chart-${(index % 10) + 1})`,
+          color: category.color,
         }
 
         return acc
@@ -71,7 +71,7 @@ export function TopExpenseCategoriesCard({
   return (
     <Card className={cn('', className)} {...props}>
       <CardHeader>
-        <CardTitle>Expenses by category</CardTitle>
+        <CardTitle>Top 5 expense categories</CardTitle>
       </CardHeader>
 
       <CardContent>
@@ -101,7 +101,7 @@ export function TopExpenseCategoriesCard({
               <CircleAlert className="size-3.5 text-primary" />
             </div>
 
-            <p className="text-sm text-muted-foreground">No transactions yet</p>
+            <p className="text-sm text-muted-foreground">No expenses yet</p>
           </div>
         ) : (
           <ChartContainer

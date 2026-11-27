@@ -1,7 +1,7 @@
 'use client'
 
 import { CircleAlert, Loader2, RefreshCw } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import { type ComponentProps, useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/card'
 import { Button } from '@/components/ui/button'
@@ -14,16 +14,6 @@ import {
 import { dayjs } from '@/lib/dayjs'
 import { cn } from '@/lib/utils'
 import type { MonthlyBalance } from '../../types'
-
-const chartConfig = {
-  balances: {
-    label: 'Balances',
-  },
-  amount: {
-    label: 'Balance',
-    color: 'var(--chart-6)',
-  },
-} satisfies ChartConfig
 
 interface MonthlyBalanceCardProps extends ComponentProps<'div'> {
   data: MonthlyBalance | undefined
@@ -40,7 +30,31 @@ export function MonthlyBalanceCard({
   refetch,
   ...props
 }: MonthlyBalanceCardProps) {
-  const isEmpty = !isLoading && !isError && monthlyBalance?.length === 0
+  const isEmpty =
+    !isLoading && !isError && monthlyBalance?.every((item) => item.amount === 0)
+
+  const chartData = useMemo(
+    () =>
+      monthlyBalance?.map((item) => ({
+        ...item,
+        fill:
+          item.amount > 0
+            ? 'var(--success)'
+            : item.amount < 0
+              ? 'var(--danger)'
+              : 'var(--muted-foreground)',
+      })),
+    [monthlyBalance],
+  )
+
+  const chartConfig = {
+    balances: {
+      label: 'Balances',
+    },
+    amount: {
+      label: 'Balance',
+    },
+  } satisfies ChartConfig
 
   return (
     <Card className={cn('', className)} {...props}>
@@ -79,7 +93,9 @@ export function MonthlyBalanceCard({
               <CircleAlert className="size-3.5 text-primary" />
             </div>
 
-            <p className="text-sm text-muted-foreground">No transactions yet</p>
+            <p className="text-sm text-muted-foreground">
+              No transactions in this period
+            </p>
           </div>
         ) : (
           <ChartContainer
@@ -88,7 +104,7 @@ export function MonthlyBalanceCard({
           >
             <BarChart
               accessibilityLayer
-              data={monthlyBalance}
+              data={chartData}
               margin={{
                 left: 12,
                 right: 12,
@@ -125,7 +141,6 @@ export function MonthlyBalanceCard({
               <Bar
                 dataKey="amount"
                 type="monotone"
-                fill="var(--color-amount)"
                 radius={8}
                 isAnimationActive
               />
