@@ -9,7 +9,7 @@ import { centsToReal } from '../../../utils/amount-converter.ts'
 import { auth } from '../../middlewares/auth.ts'
 
 type MonthlyBalance = {
-  date: Date
+  month: string
   incomes: number
   expenses: number
 }
@@ -30,7 +30,7 @@ export const getMonthlyBalanceMetrics: FastifyPluginAsyncZod = async (app) => {
           slug: z.string(),
         }),
         querystring: z.object({
-          months: z.coerce.number().min(1).max(12).optional().default(6),
+          months: z.coerce.number().int().min(1).max(12).optional().default(6),
         }),
         response: {
           200: z.object({
@@ -52,10 +52,9 @@ export const getMonthlyBalanceMetrics: FastifyPluginAsyncZod = async (app) => {
       await request.verifyEmailVerification(userId)
       const { org } = await request.getUserMembership(slug, userId)
 
-      const startDate = dayjs()
-        .subtract(months - 1, 'months')
-        .startOf('month')
-      const endDate = dayjs().endOf('month')
+      const currentMonth = dayjs().startOf('month')
+      const nextMonth = currentMonth.add(1, 'month')
+      const startDate = currentMonth.subtract(months - 1, 'months')
 
       const [openingResult, monthlyResult] = await Promise.all([
         db.execute<OpeningBalance>(sql`
@@ -68,21 +67,25 @@ export const getMonthlyBalanceMetrics: FastifyPluginAsyncZod = async (app) => {
         `),
         db.execute<MonthlyBalance>(sql`
           SELECT
-            DATE_TRUNC('month', ${schema.transactions.transactionDate}) as date,
+            TO_CHAR(
+              ${schema.transactions.transactionDate} AT TIME ZONE 'America/Sao_Paulo',
+              'YYYY-MM'
+            ) AS month,
             COALESCE(SUM(CASE WHEN ${schema.transactions.type} = 'INCOME' THEN ${schema.transactions.amount} ELSE 0 END), 0) as incomes,
-            COALESCE(SUM(CASE WHEN ${schema.transactions.type} != 'INCOME' THEN ${schema.transactions.amount} ELSE 0 END), 0) as expenses
+            COALESCE(SUM(CASE WHEN ${schema.transactions.type} = 'EXPENSE' THEN ${schema.transactions.amount} ELSE 0 END), 0) as expenses
           FROM ${schema.transactions}
           WHERE ${schema.transactions.orgId} = ${org.id}
             AND ${schema.transactions.status} != 'CANCELED'
-            AND ${schema.transactions.transactionDate} BETWEEN ${startDate.toDate()} AND ${endDate.toDate()}
-          GROUP BY DATE_TRUNC('month', ${schema.transactions.transactionDate})
-          ORDER BY date ASC
+            AND ${schema.transactions.transactionDate} >= ${startDate.toDate()}
+            AND ${schema.transactions.transactionDate} < ${nextMonth.toDate()}
+          GROUP BY month
+          ORDER BY month ASC
         `),
       ])
 
       const resultsByMonth = new Map(
         (monthlyResult.rows as MonthlyBalance[]).map((item) => [
-          dayjs(item.date).format('YYYY-MM'),
+          item.month,
           item,
         ]),
       )
@@ -92,9 +95,7 @@ export const getMonthlyBalanceMetrics: FastifyPluginAsyncZod = async (app) => {
       )
 
       const balances = Array.from({ length: months }, (_, index) => {
-        const month = dayjs()
-          .subtract(months - 1 - index, 'months')
-          .startOf('month')
+        const month = startDate.add(index, 'month')
 
         const item = resultsByMonth.get(month.format('YYYY-MM'))
 

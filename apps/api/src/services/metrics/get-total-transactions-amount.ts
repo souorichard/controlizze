@@ -14,7 +14,8 @@ export async function getTotalTransactionsAmount(
 ) {
   const today = dayjs()
   const currentMonth = today.startOf('month')
-  const lastMonth = today.subtract(1, 'month')
+  const lastMonth = currentMonth.subtract(1, 'month')
+  const nextMonth = currentMonth.add(1, 'month')
 
   const amountSum =
     sql<number>`coalesce(sum(${schema.transactions.amount}), 0)`.mapWith(Number)
@@ -25,8 +26,10 @@ export async function getTotalTransactionsAmount(
     ne(schema.transactions.status, 'CANCELED'),
   ]
 
-  if (options.accumulated) {
-    const [total, totalLastMonth] = await Promise.all([
+  const isAccumulated = options.accumulated
+
+  if (isAccumulated) {
+    const [[total], [totalLastMonth]] = await Promise.all([
       db
         .select({ amount: amountSum })
         .from(schema.transactions)
@@ -38,17 +41,14 @@ export async function getTotalTransactionsAmount(
         .where(
           and(
             ...baseFilters,
-            lt(
-              schema.transactions.transactionDate,
-              lastMonth.endOf('month').toDate(),
-            ),
+            lt(schema.transactions.transactionDate, currentMonth.toDate()),
           ),
         ),
     ])
 
     return {
-      totalAmount: total[0]?.amount ?? 0,
-      totalLastMonthAmount: totalLastMonth[0]?.amount ?? 0,
+      totalAmount: total.amount ?? 0,
+      totalLastMonthAmount: totalLastMonth.amount ?? 0,
     }
   }
 
@@ -60,6 +60,7 @@ export async function getTotalTransactionsAmount(
         and(
           ...baseFilters,
           gte(schema.transactions.transactionDate, currentMonth.toDate()),
+          lt(schema.transactions.transactionDate, nextMonth.toDate()),
         ),
       ),
 
@@ -69,10 +70,7 @@ export async function getTotalTransactionsAmount(
       .where(
         and(
           ...baseFilters,
-          gte(
-            schema.transactions.transactionDate,
-            lastMonth.startOf('month').toDate(),
-          ),
+          gte(schema.transactions.transactionDate, lastMonth.toDate()),
           lt(schema.transactions.transactionDate, currentMonth.toDate()),
         ),
       ),

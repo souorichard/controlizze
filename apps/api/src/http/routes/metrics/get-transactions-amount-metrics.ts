@@ -20,7 +20,7 @@ export const getTransactionsAmountMetrics: FastifyPluginAsyncZod = async (
         }),
         querystring: z.object({
           type: typeSchema,
-          accumulated: z.coerce.boolean().optional(),
+          accumulated: z.stringbool().default(false),
         }),
         response: {
           200: z.object({
