@@ -9,7 +9,9 @@ interface GetTopExpenseCategoriesMetricsResponse {
     category: string
     color: string
     amount: number
+    percentage: number
   }[]
+  totalAmount: number
 }
 
 export async function getTopExpenseCategoriesMetrics({

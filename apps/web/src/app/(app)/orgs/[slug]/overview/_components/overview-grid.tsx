@@ -17,7 +17,7 @@ import { IncomesCard } from './cards/incomes-card'
 import { MonthlyBalanceCard } from './cards/monthly-balance-card'
 import { PendingTransactionsCard } from './cards/pending-transactions-card'
 import { RecentTransactionsCard } from './cards/recent-transactions-card'
-import { TopExpenseCategoriesCard } from './cards/top-expense-categories'
+import { TopExpenseCategoriesCard } from './cards/top-expense-categories-card'
 import { TransactionsPerMonthCard } from './cards/transactions-per-month-card'
 
 export function OverviewGrid() {

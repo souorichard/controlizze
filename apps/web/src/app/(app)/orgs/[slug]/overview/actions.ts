@@ -78,11 +78,14 @@ export async function getTransactionsPerMonthMetricsAction({
 export async function getTopExpenseCategoriesMetricsAction() {
   const currentOrg = await getCurrentOrg()
 
-  const { categories } = await getTopExpenseCategoriesMetrics({
+  const { categories, totalAmount } = await getTopExpenseCategoriesMetrics({
     org: currentOrg as string,
   })
 
-  return categories
+  return {
+    categories,
+    totalAmount,
+  }
 }
 
 export async function getMonthlyBalanceMetricsAction() {
