@@ -1,4 +1,5 @@
-import { and, desc, eq, ne, sql } from 'drizzle-orm'
+import dayjs from 'dayjs'
+import { and, desc, eq, gte, lt, ne, sql } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 
@@ -7,7 +8,7 @@ import { schema } from '../../../db/schema/index.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import { auth } from '../../middlewares/auth.ts'
 
-const UNCATEGORIZED_COLOR = '#6b7280'
+const NEUTRAL_CATEGORY_COLOR = '#6b7280'
 
 export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
   app,
@@ -24,11 +25,13 @@ export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
         }),
         response: {
           200: z.object({
+            totalAmount: z.number(),
             categories: z.array(
               z.object({
                 category: z.string(),
                 color: z.string(),
                 amount: z.number(),
+                percentage: z.number().min(0).max(100),
               }),
             ),
           }),
@@ -42,13 +45,19 @@ export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
       await request.verifyEmailVerification(userId)
       const { org } = await request.getUserMembership(slug, userId)
 
-      const amountSum = sql<number>`coalesce(sum(${schema.transactions.amount}), 0)`
+      const currentMonth = dayjs().startOf('month')
+      const nextMonth = currentMonth.add(1, 'month').startOf('month')
+
+      const amountSum =
+        sql`coalesce(sum(${schema.transactions.amount}), 0)`.mapWith(BigInt)
 
       const topExpenses = await db
         .select({
           category: sql<string>`coalesce(${schema.categories.name}, 'Uncategorized')`,
-          color: sql<string>`coalesce(${schema.categories.color}, ${UNCATEGORIZED_COLOR})`,
-          amount: amountSum,
+          color: sql<string>`coalesce(${schema.categories.color}, ${NEUTRAL_CATEGORY_COLOR})`,
+          amountInCents: amountSum,
+          totalInCents: sql`sum(${amountSum}) over ()`.mapWith(BigInt),
+          categoryCount: sql`count(*) over ()`.mapWith(Number),
         })
         .from(schema.transactions)
         .leftJoin(
@@ -60,6 +69,8 @@ export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
             eq(schema.transactions.orgId, org.id),
             eq(schema.transactions.type, 'EXPENSE'),
             ne(schema.transactions.status, 'CANCELED'),
+            gte(schema.transactions.transactionDate, currentMonth.toDate()),
+            lt(schema.transactions.transactionDate, nextMonth.toDate()),
           ),
         )
         .groupBy(
@@ -70,12 +81,47 @@ export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
         .orderBy(desc(amountSum))
         .limit(5)
 
+      const [firstCategory] = topExpenses
+      if (!firstCategory) return { totalAmount: 0, categories: [] }
+
+      const { totalInCents, categoryCount } = firstCategory
+      const categories = topExpenses.map(
+        ({ category, color, amountInCents }) => ({
+          category,
+          color,
+          amountInCents,
+        }),
+      )
+
+      if (categoryCount > topExpenses.length) {
+        const topAmountInCents = categories.reduce(
+          (total, item) => total + item.amountInCents,
+          0n,
+        )
+
+        categories.push({
+          category: 'Others',
+          color: NEUTRAL_CATEGORY_COLOR,
+          amountInCents: totalInCents - topAmountInCents,
+        })
+      }
+
       return {
-        categories: topExpenses.map((item) => ({
-          category: item.category,
-          color: item.color,
-          amount: centsToReal(Number(item.amount) || 0),
-        })),
+        totalAmount: centsToReal(Number(totalInCents)),
+        categories: categories.map(({ category, color, amountInCents }) => {
+          const percentage =
+            totalInCents === 0n
+              ? 0
+              : (Number(amountInCents) / Number(totalInCents)) * 100
+
+          return {
+            category,
+            color,
+            amount: centsToReal(Number(amountInCents)),
+            // Negative expenses can place a share of the net total outside the range.
+            percentage: Math.min(100, Math.max(0, percentage)),
+          }
+        }),
       }
     },
   )
