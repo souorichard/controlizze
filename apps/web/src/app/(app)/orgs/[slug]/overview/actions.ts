@@ -6,7 +6,7 @@ import { getRecentTransactionsMetrics } from '@/http/metrics/get-recent-transact
 import { getTopExpenseCategoriesMetrics } from '@/http/metrics/get-top-expenses-categories-metrics'
 import { getTransactionsAmountMetrics } from '@/http/metrics/get-transactions-amount-metrics'
 import { getTransactionsBalanceAmountMetrics } from '@/http/metrics/get-transactions-balance-amount-metrics'
-import { getTransactionsPerMonthMetrics } from '@/http/metrics/get-transactions-per-period-metrics'
+import { getTransactionsPerMonthMetrics } from '@/http/metrics/get-transactions-per-month-metrics'
 import { getCurrentOrg } from '@/utils/auth'
 
 interface GetTransactionsAmountMetricsActionProps {
@@ -63,7 +63,7 @@ interface GetTransactionsPerMonthMetricsActionProps {
 }
 
 export async function getTransactionsPerMonthMetricsAction({
-  months = '6',
+  months,
 }: GetTransactionsPerMonthMetricsActionProps = {}) {
   const currentOrg = await getCurrentOrg()
 

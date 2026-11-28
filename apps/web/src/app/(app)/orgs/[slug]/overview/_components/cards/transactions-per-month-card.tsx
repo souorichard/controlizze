@@ -61,7 +61,7 @@ export function TransactionsPerMonthCard({
         <CardTitle>Incomes x Expenses</CardTitle>
 
         <span className="ml-auto text-xs text-muted-foreground">
-          Last 6 months
+          Last 12 months
         </span>
       </CardHeader>
 
@@ -164,7 +164,6 @@ export function TransactionsPerMonthCard({
                 fill="url(#fillIncomes)"
                 strokeWidth={2}
                 stroke="var(--color-incomes)"
-                stackId="a"
                 isAnimationActive
               />
               <Area
@@ -173,7 +172,6 @@ export function TransactionsPerMonthCard({
                 fill="url(#fillExpenses)"
                 strokeWidth={2}
                 stroke="var(--color-expenses)"
-                stackId="a"
                 isAnimationActive
               />
 
