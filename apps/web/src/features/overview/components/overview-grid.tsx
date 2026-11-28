@@ -112,7 +112,7 @@ export function OverviewGrid() {
         data={topExpenseCategories.data}
         isLoading={isLoading}
         isError={topExpenseCategories.isError}
-        refetch={transactionsPerMonth.refetch}
+        refetch={topExpenseCategories.refetch}
         className="col-span-full lg:col-span-2"
       />
       <MonthlyBalanceCard

@@ -5,7 +5,7 @@ import {
   ContainerContentHeader,
   ContainerContentTitle,
 } from '@/components/container'
-import { OverviewGrid } from './_components/overview-grid'
+import { OverviewGrid } from '@/features/overview/components/overview-grid'
 
 export const metadata: Metadata = {
   title: 'Overview',

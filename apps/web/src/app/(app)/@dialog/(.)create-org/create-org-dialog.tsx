@@ -1,4 +1,3 @@
-import { OrgForm } from '@/components/forms/org-form'
 import { InterceptedDialogContent } from '@/components/intercepted-dialog-content'
 import {
   Dialog,
@@ -6,6 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { OrgForm } from '@/features/organizations/components/org-form'
 
 export function CreateOrgDialog() {
   return (

@@ -62,6 +62,27 @@ Após a aprovação, implemente somente as alterações autorizadas. Caso identi
 - Preserve os mecanismos existentes de retry e refetch.
 - Não altere contratos da API ou server actions quando a solicitação estiver restrita à apresentação visual.
 
+### Web architecture
+
+Estas convenções se aplicam a `apps/web`. Para a API e os demais pacotes do monorepo, siga a arquitetura e as convenções próprias de cada projeto.
+
+#### Directory responsibilities
+
+- `app/` concentra roteamento, layouts, metadata, handlers e composição de páginas no Next.js App Router. Preserve os route groups, segmentos dinâmicos e slots ao mover código de domínio. A montagem dos providers globais fica em `app/providers.tsx`.
+- `features/` reúne código específico de cada domínio, como componentes, hooks, Server Actions, tipos e schemas. Overview agrupa a grade, os cards e suas métricas. Organizations agrupa o seletor e o formulário usado tanto pela rota direta quanto pelo modal interceptado.
+- `components/ui/` reúne os primitivos de interface e os componentes do shadcn. `components/` reúne componentes compartilhados da aplicação, incluindo a composição do shell.
+- `http/` concentra as requisições à API por domínio. Use o cliente HTTP em `http/api-client.ts` e mantenha a integração HTTP fora dos componentes.
+- `hooks/` reúne hooks compartilhados. `lib/` concentra configurações e integrações comuns, como TanStack Query e Day.js. `utils/` reúne utilitários transversais.
+- `interfaces/` e `types/` abrigam contratos e tipos compartilhados. `@types/` reúne declarações auxiliares, como as de SVG. `assets/` armazena imagens, ícones e arquivos de marca.
+
+#### Feature boundaries
+
+- Crie uma feature quando houver uma responsabilidade de domínio clara. Agrupe os arquivos que mudam juntos e adicione subdiretórios conforme a necessidade concreta. Use Overview e Organizations como referência para essa organização.
+- Mantenha as Server Actions específicas da feature em `features/<feature>/actions.ts`, com `'use server'`. A action pode chamar os módulos de `http/`. A interface consome a action pela fronteira do Next.js.
+- Preserve as fronteiras entre Server Components e Client Components. Use `'use client'` nos pontos que precisam de efeitos, estado interativo ou APIs do navegador. Mantenha módulos que acessam sessão ou variáveis privadas no servidor.
+- Mantenha os imports em uma direção. `app/` compõe features e componentes compartilhados. Features usam os módulos compartilhados e a camada HTTP. Componentes e utilitários compartilhados são independentes de `app/` e das features. Use imports diretos e verifique o grafo ao mover arquivos ou introduzir uma dependência entre features, para evitar ciclos.
+- Componha a interface com as partes existentes de `Card` e `List`. Extraia abstrações quando houver reutilização concreta e uma responsabilidade clara. Mantenha a lógica específica de domínio dentro da feature.
+
 ## UI and design system
 
 - Preserve a identidade visual do Controlizze.

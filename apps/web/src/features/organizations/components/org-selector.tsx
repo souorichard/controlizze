@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { getInitials } from '@/utils/get-initials'
-import { getOrgsAction } from '../action'
+import { getOrgsAction } from '../actions'
 import { OrgSelectorSkeleton } from './org-skeleton'
 
 export function OrgSelector() {
