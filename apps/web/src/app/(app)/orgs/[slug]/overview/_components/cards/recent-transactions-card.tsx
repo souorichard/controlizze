@@ -4,6 +4,16 @@ import { ArrowDownLeft, ArrowUpRight, CircleAlert, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import type { ComponentProps } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/card'
+import {
+  List,
+  ListItem,
+  ListItemCell,
+  ListItemContent,
+  ListItemDescription,
+  ListItemIcon,
+  ListItemLeading,
+  ListItemTitle,
+} from '@/components/list'
 import { StatusBadge } from '@/components/status-badge'
 import { useOrg } from '@/hooks/use-org'
 import { dayjs } from '@/lib/dayjs'
@@ -14,7 +24,6 @@ interface RecentTransactionsCardProps extends ComponentProps<'div'> {
   data: RecentTransactions | undefined
   isLoading?: boolean
   isError?: boolean
-  refetch: () => void
 }
 
 export function RecentTransactionsCard({
@@ -22,7 +31,6 @@ export function RecentTransactionsCard({
   data: recentTransactions,
   isLoading,
   isError,
-  refetch,
   ...props
 }: RecentTransactionsCardProps) {
   const org = useOrg()
@@ -66,90 +74,88 @@ export function RecentTransactionsCard({
             <p className="text-sm text-muted-foreground">No transactions yet</p>
           </div>
         ) : (
-          recentTransactions?.map((transaction) => {
-            const isIncome = transaction.type === 'income'
-            const relativeDate = dayjs(transaction.transactionDate).fromNow()
+          <List>
+            {recentTransactions?.map((transaction) => {
+              const isIncome = transaction.type === 'income'
+              const relativeDate = dayjs(transaction.transactionDate).fromNow()
 
-            return (
-              <div
-                key={transaction.id}
-                className="h-15 px-5 flex items-center gap-4 transition-colors not-last:border-b hover:bg-surface"
-              >
-                <div className="min-w-0 flex-1 flex items-center gap-3">
-                  <div
-                    className={cn(
-                      'size-8 shrink-0 flex items-center justify-center border-2 rounded-md [&_svg]:size-4 [&_svg]:shrink-0',
-                      isIncome
-                        ? 'border-success/40 text-success'
-                        : 'border-danger/40 text-danger',
-                    )}
-                  >
-                    {isIncome ? <ArrowUpRight /> : <ArrowDownLeft />}
-                  </div>
+              return (
+                <ListItem key={transaction.id}>
+                  <ListItemLeading>
+                    <ListItemIcon
+                      className={cn(
+                        isIncome
+                          ? 'border-success/40 text-success'
+                          : 'border-danger/40 text-danger',
+                      )}
+                    >
+                      {isIncome ? <ArrowUpRight /> : <ArrowDownLeft />}
+                    </ListItemIcon>
 
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">
-                      {transaction.title}
-                    </p>
+                    <ListItemContent>
+                      <ListItemTitle>{transaction.title}</ListItemTitle>
 
-                    <p className="text-xs text-muted-foreground truncate lg:hidden">
+                      <ListItemDescription className="lg:hidden">
+                        {relativeDate}
+                      </ListItemDescription>
+
+                      {transaction.description && (
+                        <ListItemDescription className="hidden lg:block">
+                          {transaction.description}
+                        </ListItemDescription>
+                      )}
+                    </ListItemContent>
+                  </ListItemLeading>
+
+                  <ListItemCell className="hidden w-32 lg:block">
+                    <p className="text-sm text-muted-foreground">
                       {relativeDate}
                     </p>
+                  </ListItemCell>
 
-                    {transaction.description && (
-                      <p className="hidden text-xs text-muted-foreground truncate lg:block">
-                        {transaction.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
+                  <ListItemCell className="hidden w-40 items-center gap-2 md:flex">
+                    <div
+                      className="size-2 shrink-0 rounded-full"
+                      style={{
+                        backgroundColor:
+                          transaction.category?.color ??
+                          'var(--color-chart-10)',
+                      }}
+                    />
 
-                <div className="hidden w-32 shrink-0 lg:block">
-                  <p className="text-sm text-muted-foreground">
-                    {relativeDate}
-                  </p>
-                </div>
+                    <p className="text-sm text-muted-foreground truncate">
+                      {transaction.category?.name ?? 'Uncategorized'}
+                    </p>
+                  </ListItemCell>
 
-                <div className="hidden w-40 shrink-0 items-center gap-2 md:flex">
-                  <div
-                    className="size-2 shrink-0 rounded-full"
-                    style={{
-                      backgroundColor:
-                        transaction.category?.color ?? 'var(--color-chart-10)',
-                    }}
-                  />
-                  <p className="text-sm text-muted-foreground truncate">
-                    {transaction.category?.name ?? 'Uncategorized'}
-                  </p>
-                </div>
-
-                <div
-                  className={cn(
-                    'w-24 shrink-0',
-                    transaction.status === 'paid' && 'hidden md:block',
-                  )}
-                >
-                  <StatusBadge status={transaction.status} />
-                </div>
-
-                <div className="min-w-24 shrink-0 flex justify-end">
-                  <p
+                  <ListItemCell
                     className={cn(
-                      'text-sm font-semibold',
-                      isIncome ? 'text-success' : 'text-danger',
+                      'w-24',
+                      transaction.status === 'paid' && 'hidden md:block',
                     )}
                   >
-                    {isIncome ? '+' : '-'}
-                    {transaction.amount.toLocaleString('pt-BR', {
-                      style: 'currency',
-                      currency: 'BRL',
-                      minimumFractionDigits: 2,
-                    })}
-                  </p>
-                </div>
-              </div>
-            )
-          })
+                    <StatusBadge status={transaction.status} />
+                  </ListItemCell>
+
+                  <ListItemCell className="min-w-24 flex justify-end">
+                    <p
+                      className={cn(
+                        'text-sm font-semibold',
+                        isIncome ? 'text-success' : 'text-danger',
+                      )}
+                    >
+                      {isIncome ? '+' : '-'}
+                      {transaction.amount.toLocaleString('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL',
+                        minimumFractionDigits: 2,
+                      })}
+                    </p>
+                  </ListItemCell>
+                </ListItem>
+              )
+            })}
+          </List>
         )}
       </CardContent>
     </Card>

@@ -127,7 +127,6 @@ export function OverviewGrid() {
         data={recentTransactions.data}
         isLoading={isLoading}
         isError={recentTransactions.isError}
-        refetch={recentTransactions.refetch}
         className="col-span-full"
       />
     </div>
