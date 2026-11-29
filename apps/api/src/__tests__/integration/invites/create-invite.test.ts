@@ -11,14 +11,6 @@ import {
   makeUser,
 } from '../../helpers/factories.ts'
 
-vi.mock('../../../services/emails/index.ts', () => ({
-  emails: {
-    sendVerifyEmailEmail: vi.fn(),
-    sendRecoverPasswordEmail: vi.fn(),
-    sendInviteEmail: vi.fn(),
-  },
-}))
-
 describe('POST /orgs/:slug/invites', () => {
   let app: Awaited<ReturnType<typeof createTestApp>>
 

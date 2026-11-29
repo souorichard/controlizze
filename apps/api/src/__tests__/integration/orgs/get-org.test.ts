@@ -83,6 +83,6 @@ describe('GET /orgs/:slug', () => {
 
     console.log(response)
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 })

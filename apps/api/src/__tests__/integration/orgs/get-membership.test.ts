@@ -86,6 +86,6 @@ describe('GET /orgs/:slug/membership', () => {
       .get(`/orgs/${otherOrg.slug}/membership`)
       .set('Authorization', `Bearer ${token}`)
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 })

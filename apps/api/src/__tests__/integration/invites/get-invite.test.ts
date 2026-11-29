@@ -31,8 +31,8 @@ describe('GET /invites', () => {
     expect(response.status).toBe(200)
     expect(response.body.invite).toMatchObject({
       email: 'invited@example.com',
-      role: 'MEMBER',
-      status: 'PENDING',
+      role: 'member',
+      status: 'pending',
       org: { name: org.name },
       author: { name: owner.name },
     })

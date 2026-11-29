@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import supertest from 'supertest'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { createTestApp } from '../../helpers/app.ts'
@@ -8,19 +8,24 @@ import { authenticate } from '../../helpers/auth.ts'
 import { cleanDatabase } from '../../helpers/db.ts'
 import { makeOrganization, makeUser } from '../../helpers/factories.ts'
 
-describe('GET /orgs/:slug/metrics/balance-evolution', () => {
+const reportDate = new Date('2026-02-20T15:00:00.000Z')
+
+describe('GET /orgs/:slug/metrics/monthly-balance', () => {
   let app: Awaited<ReturnType<typeof createTestApp>>
 
   beforeEach(async () => {
     app = await createTestApp()
     await cleanDatabase()
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(reportDate)
   })
 
   afterEach(async () => {
+    vi.useRealTimers()
     await app.close()
   })
 
-  it('should be able to get balance evolution', async () => {
+  it('should be able to get monthly balance', async () => {
     const user = await makeUser()
     const org = await makeOrganization(user.id)
 
@@ -30,7 +35,7 @@ describe('GET /orgs/:slug/metrics/balance-evolution', () => {
         type: 'INCOME',
         amount: 500000,
         status: 'PAID',
-        transactionDate: dayjs().month(0).toDate(),
+        transactionDate: dayjs('2026-01-15T15:00:00.000Z').toDate(),
         ownerId: user.id,
         orgId: org.id,
       },
@@ -39,7 +44,7 @@ describe('GET /orgs/:slug/metrics/balance-evolution', () => {
         type: 'EXPENSE',
         amount: 200000,
         status: 'PAID',
-        transactionDate: dayjs().month(0).toDate(),
+        transactionDate: dayjs('2026-01-15T15:00:00.000Z').toDate(),
         ownerId: user.id,
         orgId: org.id,
       },
@@ -48,7 +53,7 @@ describe('GET /orgs/:slug/metrics/balance-evolution', () => {
         type: 'INCOME',
         amount: 500000,
         status: 'PAID',
-        transactionDate: dayjs().month(1).toDate(),
+        transactionDate: dayjs('2026-02-15T15:00:00.000Z').toDate(),
         ownerId: user.id,
         orgId: org.id,
       },
@@ -57,17 +62,17 @@ describe('GET /orgs/:slug/metrics/balance-evolution', () => {
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/metrics/balance-evolution`)
+      .get(`/orgs/${org.slug}/metrics/monthly-balance?months=12`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
-    expect(response.body.evolutions).toHaveLength(12)
+    expect(response.body.balances).toHaveLength(12)
 
-    const january = response.body.evolutions[0]
-    const february = response.body.evolutions[1]
+    const january = response.body.balances[10]
+    const february = response.body.balances[11]
 
-    expect(january.balance).toBe(3000)
-    expect(february.balance).toBe(8000)
+    expect(january.amount).toBe(3000)
+    expect(february.amount).toBe(8000)
   })
 
   it('should ignore canceled transactions', async () => {
@@ -80,7 +85,7 @@ describe('GET /orgs/:slug/metrics/balance-evolution', () => {
         type: 'INCOME',
         amount: 500000,
         status: 'PAID',
-        transactionDate: dayjs().month(0).toDate(),
+        transactionDate: dayjs('2026-01-15T15:00:00.000Z').toDate(),
         ownerId: user.id,
         orgId: org.id,
       },
@@ -89,7 +94,7 @@ describe('GET /orgs/:slug/metrics/balance-evolution', () => {
         type: 'INCOME',
         amount: 100000,
         status: 'CANCELED',
-        transactionDate: dayjs().month(0).toDate(),
+        transactionDate: dayjs('2026-01-15T15:00:00.000Z').toDate(),
         ownerId: user.id,
         orgId: org.id,
       },
@@ -98,19 +103,19 @@ describe('GET /orgs/:slug/metrics/balance-evolution', () => {
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/metrics/balance-evolution`)
+      .get(`/orgs/${org.slug}/metrics/monthly-balance?months=12`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
-    expect(response.body.evolutions[0].balance).toBe(5000)
+    expect(response.body.balances[10].amount).toBe(5000)
   })
 
-  it('should not be able to get balance evolution without authentication', async () => {
+  it('should not be able to get monthly balance without authentication', async () => {
     const user = await makeUser()
     const org = await makeOrganization(user.id)
 
     const response = await supertest(app.server).get(
-      `/orgs/${org.slug}/metrics/balance-evolution`,
+      `/orgs/${org.slug}/metrics/monthly-balance`,
     )
 
     expect(response.status).toBe(401)

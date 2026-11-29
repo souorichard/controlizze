@@ -4,14 +4,6 @@ import { emails } from '../../../lib/mail/index.ts'
 import { createTestApp } from '../../helpers/app.ts'
 import { cleanDatabase } from '../../helpers/db.ts'
 
-vi.mock('../../../services/emails/index.ts', () => ({
-  emails: {
-    sendVerifyEmailEmail: vi.fn(),
-    sendRecoverPasswordEmail: vi.fn(),
-    sendInviteEmail: vi.fn(),
-  },
-}))
-
 describe('POST /accounts', () => {
   let app: Awaited<ReturnType<typeof createTestApp>>
 

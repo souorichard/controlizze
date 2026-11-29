@@ -118,7 +118,7 @@ describe('GET /orgs/:slug/transactions', () => {
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/transactions?categoryId=${category.id}`)
+      .get(`/orgs/${org.slug}/transactions?categorySlug=${category.slug}`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
