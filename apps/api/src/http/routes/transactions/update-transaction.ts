@@ -11,6 +11,7 @@ import { NotFoundError } from '../../errors/not-found-error.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import { statusSchema, typeSchema } from '../../schemas.ts'
+import { validateTransactionRecurrence } from './validate-transaction-recurrence.ts'
 
 export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).put(
@@ -101,6 +102,8 @@ export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
       if (!category) {
         throw new BadRequestError('Category not found')
       }
+
+      await validateTransactionRecurrence(recurrenceId, org.id)
 
       await db
         .update(schema.transactions)

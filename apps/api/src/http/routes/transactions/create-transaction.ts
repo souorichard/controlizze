@@ -9,6 +9,7 @@ import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import { statusSchema, typeSchema } from '../../schemas.ts'
+import { validateTransactionRecurrence } from './validate-transaction-recurrence.ts'
 
 export const createTransaction: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
@@ -80,6 +81,8 @@ export const createTransaction: FastifyPluginAsyncZod = async (app) => {
       if (!category) {
         throw new BadRequestError('Category not found')
       }
+
+      await validateTransactionRecurrence(recurrenceId, org.id)
 
       const [transaction] = await db
         .insert(schema.transactions)
