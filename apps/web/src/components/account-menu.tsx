@@ -10,6 +10,7 @@ import {
   User,
 } from 'lucide-react'
 import Link from 'next/link'
+import type { GetAccountResponse } from '@/http/users/get-account'
 import { getInitials } from '@/utils/get-initials'
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import {
@@ -22,12 +23,7 @@ import {
 } from './ui/dropdown-menu'
 
 interface AccountMenuProps {
-  user: {
-    id: string
-    name: string | null
-    email: string
-    avatarUrl: string | null
-  }
+  user: GetAccountResponse['user']
   currentOrg: string | null
 }
 

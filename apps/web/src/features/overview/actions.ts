@@ -1,9 +1,9 @@
 'use server'
 
 import { getMonthlyBalanceMetrics } from '@/http/metrics/get-monthly-balance-metrics'
-import { getPendingTransactionsMetrics } from '@/http/metrics/get-pending-transactions'
+import { getPendingTransactionsMetrics } from '@/http/metrics/get-pending-transactions-metrics'
 import { getRecentTransactionsMetrics } from '@/http/metrics/get-recent-transactions-metrics'
-import { getTopExpenseCategoriesMetrics } from '@/http/metrics/get-top-expenses-categories-metrics'
+import { getTopExpenseCategoriesMetrics } from '@/http/metrics/get-top-expense-categories-metrics'
 import { getTransactionsAmountMetrics } from '@/http/metrics/get-transactions-amount-metrics'
 import { getTransactionsBalanceAmountMetrics } from '@/http/metrics/get-transactions-balance-amount-metrics'
 import { getTransactionsPerMonthMetrics } from '@/http/metrics/get-transactions-per-month-metrics'

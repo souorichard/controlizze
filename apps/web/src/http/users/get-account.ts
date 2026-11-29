@@ -1,6 +1,6 @@
 import { api } from '../api-client'
 
-interface GetAccountResponse {
+export interface GetAccountResponse {
   user: {
     id: string
     name: string | null

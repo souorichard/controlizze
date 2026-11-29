@@ -1,7 +1,7 @@
 import type { Role } from '@controlizze/rbac'
 import { api } from '../api-client'
 
-interface GetOrgsResponse {
+export interface GetOrgsResponse {
   orgs: {
     id: string
     name: string

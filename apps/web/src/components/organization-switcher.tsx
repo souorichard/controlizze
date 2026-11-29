@@ -1,8 +1,8 @@
 'use client'
 
-import type { Role } from '@controlizze/rbac'
 import { Check, ChevronDown, CirclePlus } from 'lucide-react'
 import Link from 'next/link'
+import type { GetOrgsResponse } from '@/http/orgs/get-orgs'
 import { getInitials } from '@/utils/get-initials'
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import {
@@ -16,22 +16,8 @@ import {
 } from './ui/dropdown-menu'
 
 interface OrganizationSwitcherProps {
-  currentOrg:
-    | {
-        id: string
-        name: string
-        slug: string
-        avatarUrl: string | null
-        role: Role
-      }
-    | undefined
-  orgs: {
-    id: string
-    name: string
-    slug: string
-    avatarUrl: string | null
-    role: Role
-  }[]
+  currentOrg: GetOrgsResponse['orgs'][number] | undefined
+  orgs: GetOrgsResponse['orgs']
 }
 
 export function OrganizationSwitcher({

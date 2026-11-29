@@ -1,6 +1,6 @@
 'use server'
 
-import { verifyEmail } from '@/http/auth/verifiy-email'
+import { verifyEmail } from '@/http/auth/verify-email'
 import type { ActionResponse } from '@/interfaces/action'
 import { actionError } from '@/utils/action-error'
 

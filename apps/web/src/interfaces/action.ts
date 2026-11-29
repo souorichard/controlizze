@@ -1,10 +1,10 @@
-export interface ActionSuccess {
+interface ActionSuccess {
   success: true
   message?: string | null
   savedUrl?: string | null
 }
 
-export interface ActionError {
+interface ActionError {
   success: false
   message: string
 }

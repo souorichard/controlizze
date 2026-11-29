@@ -5,21 +5,13 @@ import { redirect } from 'next/navigation'
 import { getMembership } from '@/http/orgs/get-membership'
 import { getAccount } from '@/http/users/get-account'
 
-export async function isAuthenticated() {
-  const cookieStore = await cookies()
-
-  const token = cookieStore.get('auth-token')?.value
-
-  return !!token
-}
-
 export async function getCurrentOrg() {
   const cookieStore = await cookies()
 
   return cookieStore.get('org')?.value ?? null
 }
 
-export async function getCurrentMembership() {
+async function getCurrentMembership() {
   const org = await getCurrentOrg()
 
   if (!org) {
