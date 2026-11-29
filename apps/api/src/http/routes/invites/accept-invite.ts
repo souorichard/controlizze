@@ -32,7 +32,7 @@ export const acceptInvite: FastifyPluginAsyncZod = async (app) => {
       const userId = await request.getCurrentUserId()
 
       const [invite] = await db
-        .select()
+        .select({ id: schema.invites.id, email: schema.invites.email })
         .from(schema.invites)
         .where(
           and(
@@ -65,18 +65,32 @@ export const acceptInvite: FastifyPluginAsyncZod = async (app) => {
       }
 
       await db.transaction(async (tx) => {
-        await tx.insert(schema.members).values({
-          role: invite.role,
-          userId,
-          orgId: invite.orgId,
-        })
-
-        await tx
+        const [acceptedInvite] = await tx
           .update(schema.invites)
-          .set({
-            status: 'ACCEPTED',
+          .set({ status: 'ACCEPTED' })
+          .where(
+            and(
+              eq(schema.invites.id, invite.id),
+              eq(schema.invites.tokenHash, codeHash),
+              eq(schema.invites.email, user.email),
+              eq(schema.invites.status, 'PENDING'),
+              gt(schema.invites.expiresAt, new Date()),
+            ),
+          )
+          .returning({
+            role: schema.invites.role,
+            orgId: schema.invites.orgId,
           })
-          .where(eq(schema.invites.id, invite.id))
+
+        if (!acceptedInvite) {
+          throw new BadRequestError('Invalid or expired invite')
+        }
+
+        await tx.insert(schema.members).values({
+          role: acceptedInvite.role,
+          userId,
+          orgId: acceptedInvite.orgId,
+        })
       })
 
       return reply.status(204).send()

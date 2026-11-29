@@ -1,13 +1,17 @@
 import { compare } from 'bcryptjs'
-import dayjs from 'dayjs'
 import { eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { env } from '../../../env.ts'
+import { isEmailVerificationRequired } from '../../../utils/is-email-verification-required.ts'
 import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
+
+// Match the bcrypt cost used when storing passwords.
+const dummyPasswordHash =
+  '$2b$08$/yrEYI4qx0v70qhB77xqlOiyWwcU2FSRIxtKhUVTBK3q3D8Nlc6ki'
 
 export const authenticateWithPassword: FastifyPluginAsyncZod = async (app) => {
   app.post(
@@ -42,7 +46,7 @@ export const authenticateWithPassword: FastifyPluginAsyncZod = async (app) => {
       const [userFromEmail] = await db
         .select({
           id: schema.users.id,
-          hashPassword: schema.users.passwordHash,
+          passwordHash: schema.users.passwordHash,
           emailVerifiedAt: schema.users.emailVerifiedAt,
           createdAt: schema.users.createdAt,
         })
@@ -50,31 +54,17 @@ export const authenticateWithPassword: FastifyPluginAsyncZod = async (app) => {
         .where(eq(schema.users.email, email))
         .limit(1)
 
-      if (!userFromEmail) {
-        throw new BadRequestError('User not found')
-      }
+      const passwordMatches = await compare(
+        password,
+        userFromEmail?.passwordHash ?? dummyPasswordHash,
+      )
 
-      if (!userFromEmail.emailVerifiedAt) {
-        const hoursSinceCreation = dayjs().diff(
-          dayjs(userFromEmail.createdAt),
-          'hour',
-        )
-
-        if (hoursSinceCreation > 1) {
-          throw new ForbiddenError('Email verification is required')
-        }
-      }
-
-      if (!userFromEmail.hashPassword) {
-        throw new BadRequestError(
-          'User does not have a password registered; please use another authentication method',
-        )
-      }
-
-      const isPassword = await compare(password, userFromEmail.hashPassword)
-
-      if (!isPassword) {
+      if (!userFromEmail?.passwordHash || !passwordMatches) {
         throw new BadRequestError('Invalid credentials')
+      }
+
+      if (isEmailVerificationRequired(userFromEmail)) {
+        throw new ForbiddenError('Email verification is required')
       }
 
       const token = await reply.jwtSign(

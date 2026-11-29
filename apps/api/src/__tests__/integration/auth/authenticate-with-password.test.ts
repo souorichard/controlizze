@@ -1,11 +1,16 @@
-import dayjs from 'dayjs'
+import * as bcrypt from 'bcryptjs'
 import supertest from 'supertest'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestApp } from '../../helpers/app.ts'
 import { cleanDatabase } from '../../helpers/db.ts'
 import { makeUser } from '../../helpers/factories.ts'
 
-describe('POST /sessions/password', () => {
+vi.mock('bcryptjs', { spy: true })
+
+describe('POST /sessions', () => {
+  const createdAt = new Date('2026-07-01T15:00:00.000Z')
+  const gracePeriodEndsAt = new Date('2026-07-01T16:00:00.000Z')
+  const justBeforeGracePeriodEnds = new Date(gracePeriodEndsAt.getTime() - 1)
   let app: Awaited<ReturnType<typeof createTestApp>>
 
   beforeEach(async () => {
@@ -14,6 +19,8 @@ describe('POST /sessions/password', () => {
   })
 
   afterEach(async () => {
+    vi.useRealTimers()
+    vi.clearAllMocks()
     await app.close()
   })
 
@@ -30,62 +37,84 @@ describe('POST /sessions/password', () => {
     expect(typeof response.body.token).toBe('string')
   })
 
-  it('should not be able to authenticate with wrong password', async () => {
-    await makeUser()
+  it.each([
+    { account: 'unknown', password: '12345678' },
+    { account: 'passwordless', password: '12345678' },
+    { account: 'verified', password: 'wrong-password' },
+    { account: 'unverified', password: 'wrong-password' },
+  ])('rejects invalid credentials for a $account account after one bcrypt comparison', async ({
+    account,
+    password,
+  }) => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(gracePeriodEndsAt)
 
+    if (account !== 'unknown') {
+      await makeUser({
+        createdAt,
+        emailVerifiedAt: account === 'verified' ? createdAt : null,
+        ...(account === 'passwordless' ? { passwordHash: null } : {}),
+      })
+    }
+
+    const compare = vi.mocked(bcrypt.compare)
     const response = await supertest(app.server).post('/sessions').send({
       email: 'john@example.com',
-      password: 'wrong-password',
+      password,
     })
 
     expect(response.status).toBe(400)
+    expect(response.body).toEqual({ message: 'Invalid credentials' })
+    expect(compare).toHaveBeenCalledTimes(1)
+    const [attemptedPassword, bcryptHash] = compare.mock.calls[0]
+    expect(attemptedPassword).toBe(password)
+    expect(bcrypt.getRounds(bcryptHash)).toBe(8)
   })
 
-  it('should not be able to authenticate with non existing email', async () => {
-    const response = await supertest(app.server).post('/sessions').send({
-      email: 'nobody@example.com',
-      password: '12345678',
-    })
+  it('allows login just before one hour and requires verification at exactly one hour', async () => {
+    await makeUser({ emailVerifiedAt: null, createdAt })
+    vi.useFakeTimers({ toFake: ['Date'] })
 
-    expect(response.status).toBe(400)
-  })
-
-  it('should not be able to authenticate without password set', async () => {
-    await makeUser({ email: 'nopassword@example.com', passwordHash: null })
-
-    const response = await supertest(app.server).post('/sessions').send({
-      email: 'nopassword@example.com',
-      password: '12345678',
-    })
-
-    expect(response.status).toBe(400)
-  })
-
-  it('should not be able to authenticate without email verification after 1 hour', async () => {
-    await makeUser({
-      emailVerifiedAt: null,
-      createdAt: dayjs().subtract(2, 'hours').toDate(),
-    })
-
-    const response = await supertest(app.server).post('/sessions').send({
+    vi.setSystemTime(justBeforeGracePeriodEnds)
+    const before = await supertest(app.server).post('/sessions').send({
       email: 'john@example.com',
       password: '12345678',
     })
+    expect(before.status).toBe(200)
+    expect(before.body.token).toEqual(expect.any(String))
 
-    expect(response.status).toBe(403)
-  })
-
-  it('should be able to authenticate without email verification within 1 hour', async () => {
-    await makeUser({
-      emailVerifiedAt: null,
-      createdAt: new Date(),
-    })
-
-    const response = await supertest(app.server).post('/sessions').send({
+    vi.setSystemTime(gracePeriodEndsAt)
+    const at = await supertest(app.server).post('/sessions').send({
       email: 'john@example.com',
       password: '12345678',
     })
+    expect(at.status).toBe(403)
+    expect(at.body).toEqual({ message: 'Email verification is required' })
+  })
 
-    expect(response.status).toBe(200)
+  it('enforces the same one-hour grace period for an existing session', async () => {
+    const user = await makeUser({ emailVerifiedAt: null, createdAt })
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(justBeforeGracePeriodEnds)
+
+    const login = await supertest(app.server).post('/sessions').send({
+      email: user.email,
+      password: '12345678',
+    })
+    expect(login.status).toBe(200)
+    const authorization = `Bearer ${login.body.token}`
+
+    const before = await supertest(app.server)
+      .get('/me')
+      .set('Authorization', authorization)
+    expect(before.status).toBe(200)
+    expect(before.body.user.id).toBe(user.id)
+
+    vi.setSystemTime(gracePeriodEndsAt)
+    const at = await supertest(app.server)
+      .get('/me')
+      .set('Authorization', authorization)
+    expect(at.status).toBe(403)
+    expect(at.body).toEqual({ message: 'Email verification required' })
   })
 })

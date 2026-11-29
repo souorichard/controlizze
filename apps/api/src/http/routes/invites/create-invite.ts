@@ -32,6 +32,10 @@ export const createInvite: FastifyPluginAsyncZod = async (app) => {
           201: z.object({
             inviteId: z.uuid(),
           }),
+          502: z.object({
+            inviteId: z.uuid(),
+            message: z.string(),
+          }),
         },
       },
     },
@@ -51,22 +55,6 @@ export const createInvite: FastifyPluginAsyncZod = async (app) => {
       }
 
       const { email, role } = request.body
-
-      const [existingInvite] = await db
-        .select()
-        .from(schema.invites)
-        .where(
-          and(
-            eq(schema.invites.orgId, org.id),
-            eq(schema.invites.email, email),
-            eq(schema.invites.status, 'PENDING'),
-          ),
-        )
-        .limit(1)
-
-      if (existingInvite) {
-        throw new ConflictError('An invite has already been sent to this email')
-      }
 
       const [existingMember] = await db
         .select()
@@ -98,9 +86,16 @@ export const createInvite: FastifyPluginAsyncZod = async (app) => {
           authorId: userId,
           orgId: org.id,
         })
+        .onConflictDoNothing({
+          target: [schema.invites.email, schema.invites.orgId],
+        })
         .returning({
           id: schema.invites.id,
         })
+
+      if (!invite) {
+        throw new ConflictError('An invite already exists for this email')
+      }
 
       const [author] = await db
         .select({ name: schema.users.name })
@@ -108,13 +103,20 @@ export const createInvite: FastifyPluginAsyncZod = async (app) => {
         .where(eq(schema.users.id, userId))
         .limit(1)
 
-      await emails.sendInviteEmail({
+      const emailAccepted = await emails.sendInviteEmail({
         to: email,
         code,
         orgName: org.name,
-        authorName: author.name,
+        authorName: author?.name ?? null,
         role,
       })
+
+      if (!emailAccepted) {
+        return reply.status(502).send({
+          inviteId: invite.id,
+          message: 'Invite created, but email delivery could not be confirmed',
+        })
+      }
 
       return reply.status(201).send({
         inviteId: invite.id,

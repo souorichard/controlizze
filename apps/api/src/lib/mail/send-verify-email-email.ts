@@ -1,7 +1,8 @@
 import { env } from '../../env.ts'
-import { resend } from './resend.ts'
+import { escapeHtml } from './escape-html.ts'
+import { sendEmail } from './resend.ts'
 
-const LOGO_URL = `${env.WEB_URL}/logo-light.png`
+const LOGO_URL = escapeHtml(`${env.WEB_URL}/logo-light.png`)
 
 interface SendVerifyEmailEmailProps {
   to: string
@@ -14,7 +15,9 @@ export async function sendVerifyEmailEmail({
   code,
   userName,
 }: SendVerifyEmailEmailProps) {
-  const verifyUrl = `${env.WEB_URL}/auth/verify-email?code=${code}`
+  const verifyUrl = escapeHtml(
+    `${env.WEB_URL}/auth/verify-email?code=${encodeURIComponent(code)}`,
+  )
 
   const html = `<!DOCTYPE html>
     <html lang="en">
@@ -55,7 +58,7 @@ export async function sendVerifyEmailEmail({
                       <tr>
                         <td style="padding:36px 40px;">
 
-                          <p style="margin:0 0 8px;font-size:15px;color:#71717a;">Hi ${userName ?? 'there'},</p>
+                          <p style="margin:0 0 8px;font-size:15px;color:#71717a;">Hi ${escapeHtml(userName ?? 'there')},</p>
                           <p style="margin:0 0 28px;font-size:15px;color:#18181b;line-height:1.7;">
                             Thanks for signing up for Controlizze! Click the button below to verify your email address and activate your account.
                           </p>
@@ -108,8 +111,7 @@ export async function sendVerifyEmailEmail({
       </body>
     </html>`
 
-  await resend.emails.send({
-    from: 'Controlizze <onboarding@resend.dev>',
+  return sendEmail('email_verification', {
     to,
     subject: `Verify your Controlizze email`,
     html,

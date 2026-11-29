@@ -115,23 +115,31 @@ Estas convenções se aplicam a `apps/web`. Para a API e os demais pacotes do mo
 
 ## Backend
 
-- Preserve os padrões existentes de organização de rotas, schemas, middlewares e acesso ao banco de dados.
-- Respeite os contratos de validação definidos com Zod.
-- Preserve as regras de autenticação, autorização e isolamento entre organizações.
-- Reutilize consultas e utilitários existentes quando apropriado.
-- Evite consultas desnecessárias ao banco de dados.
-- Preserve a precisão monetária durante os cálculos.
-- Utilize os padrões existentes de conversão entre centavos e valores monetários.
-- Respeite os critérios existentes de datas, períodos, timezone e status de transações.
-- Garanta consistência entre métricas que representam os mesmos dados.
-- Não altere contratos de endpoints sem aprovação.
-- Não modifique schemas do banco de dados ou execute migrations sem aprovação.
+Estas convenções se aplicam a `apps/api`.
+
+### API architecture and HTTP boundary
+
+- Mantenha a arquitetura Fastify em camadas, organizada por domínio. `http/routes/` concentra schemas de entrada e saída, autenticação, autorização e montagem das respostas. `http/middlewares/` concentra verificações transversais. Use `http/schemas.ts` para schemas HTTP reutilizados por rotas.
+- Organize consultas e processamento de domínio em `services/` quando a extração tiver responsabilidade clara. Services e jobs ficam independentes dos handlers e dos schemas HTTP. `db/` mantém Drizzle, schema e migrations. `jobs/` concentra agendamento e execução, `lib/` integrações externas e `utils/` utilitários compartilhados.
+- Preserve as rotas, métodos, schemas de resposta e regras do domínio. Qualquer alteração de contrato HTTP, schema de banco ou execução de migrations requer aprovação. Mantenha o CORS alinhado aos métodos registrados, incluindo `PUT`, e preserve as políticas de origem, credenciais e headers.
+- Valide entradas com Zod na fronteira HTTP. Use UUIDs para identificadores UUID e inteiros positivos na paginação. Converta valores monetários com `realToCents` antes de validar a faixa `int32`, preservando sinais e arredondamento. Mantenha os cálculos em centavos e use os conversores existentes na resposta.
+- Centralize o mapeamento de erros em `http/error-handler.ts`. Use `400` para entrada inválida, `415` para mídia não suportada e `429` para rate limit global ou por rota, preservando `Retry-After`. Mantenha o envelope Zod com `statusCode`, `message` e `errors`, com caminhos em segmentos, inclusive índices de arrays. Falhas internas inesperadas retornam `500` genérico.
+- Use a organização autorizada pelo middleware nas consultas e escritas. O middleware retorna `401` para ausência de autenticação e `403` para falta de vínculo com a organização. Preserve os códigos de autorização definidos em cada rota. Na criação e edição de transações, valide o pertencimento da recorrência à organização. Recorrências inexistentes e de outra organização recebem o mesmo `400`.
+- Use `GET /health` para verificar a disponibilidade do processo, sem consultar o PostgreSQL.
+
+### API authentication and email
+
+- No login por senha, use `400` com `Invalid credentials` para conta inexistente, conta sem senha ou senha incorreta. Faça uma comparação bcrypt de custo equivalente nesses casos. Exija verificação de e-mail ao completar uma hora do cadastro no login e no middleware. No login, confirme a senha antes de informar essa exigência.
+- Consuma tokens de redefinição de senha e verificação de e-mail com `DELETE ... RETURNING`, filtrando hash, tipo e expiração na mesma transação que aplica o efeito. No aceite de convite, condicione o vínculo à transição de `PENDING` para `ACCEPTED` de um convite ainda válido, na mesma transação.
+- Identifique contas OAuth pelo par `provider` e `providerAccountId`. Novas contas exigem e-mail verificado pelo provedor e retornam `409` se já houver uma conta com esse e-mail. Preserve a verificação local e o cadastro atômico do usuário e da identidade antes de emitir o JWT. Consuma atomicamente o `state` de uso único, com validade de dez minutos, vinculado ao provedor e ao desafio PKCE `S256`.
+- Concentre o envio do Resend em `lib/mail/resend.ts` e confirme a aceitação pelo ID retornado. Escape os campos dinâmicos no HTML e codifique os códigos nos links. Registre apenas o tipo da mensagem e a categoria da falha, sem credenciais, destinatários, tokens ou links. Faça uma tentativa por envio.
+- Preserve o `201` sem corpo na recuperação de senha, inclusive para conta inexistente ou falha do provedor. O convite é gravado antes do envio e permanece persistido quando a aceitação do e-mail pelo Resend não pode ser confirmada.
 
 ### API Metrics
 
 Estas convenções se aplicam ao domínio de Metrics em `apps/api`.
 
-- Mantenha autenticação, verificação de e-mail, autorização, schemas, valores padrão e montagem da resposta nos handlers. Os services consultam, agregam e calculam usando o ID da organização autorizado pelo handler em todas as consultas da métrica.
+- Mantenha os valores padrão nos handlers e use o ID da organização autorizada em todas as consultas do service da métrica.
 - Use `getMetricsMonthPeriod` para calcular limites e chaves mensais em `America/Sao_Paulo`, com o mesmo fuso no agrupamento SQL. Use início inclusivo e fim exclusivo. Meses vazios têm totais zero e mantêm o saldo acumulado.
 - As métricas mensais abrangem todo o mês corrente. O acumulado atual vai até o início do próximo mês, a base acumulada anterior vai até o início do mês corrente e a abertura considera datas anteriores ao início da janela. As métricas mensais e acumuladas excluem `CANCELED`.
 - Pendências consideram somente `PENDING`, em qualquer data. Recentes incluem todos os status com `transactionDate` até o instante atual, inclusive. Aplique o limite após filtrar e ordenar por `transactionDate` e `createdAt`, ambos em ordem decrescente.
@@ -144,11 +152,25 @@ Estas convenções se aplicam ao domínio de Metrics em `apps/api`.
 
 Estas convenções se aplicam a Recurrences e Jobs em `apps/api`.
 
-- Mantenha validação e autorização nas rotas e o cálculo do calendário e a geração nos services. Use `America/Sao_Paulo`, intervalos inteiros positivos e `startDate` como âncora para meses e anos. Trate `endDate` como um instante inclusivo e exclua da geração os cursores posteriores ao encerramento.
+- Mantenha o cálculo do calendário e a geração nos services. Use `America/Sao_Paulo`, intervalos inteiros positivos e `startDate` como âncora para meses e anos. Trate `endDate` como um instante inclusivo e exclua da geração os cursores posteriores ao encerramento.
 - Gere o primeiro lançamento apenas para recorrências ativas e vencidas. Recalcule a agenda quando seus parâmetros mudarem ou houver retomada, preservando o histórico e deixando de fora o período pausado.
 - Revalide a ocorrência sob `FOR UPDATE SKIP LOCKED`. Grave os lançamentos e o avanço da agenda na mesma transação. Recupere até 10 ocorrências por recorrência e 100 por rodada. Em caso de conflito, confirme as ocorrências anteriores do lote, preserve o lançamento existente e mantenha o cursor na ocorrência ocupada. Registre a falha e prossiga com as demais recorrências.
 - Inicie os jobs após `listen()` e mantenha os handles. No encerramento, bloqueie novos disparos, aguarde as tarefas ativas e feche o pool depois dos jobs e do Fastify. Preserve a proteção local contra sobreposição e o isolamento de falhas.
-- Use `America/Sao_Paulo` explicitamente nos agendamentos. Execute a geração a cada cinco minutos e a limpeza OAuth a cada dez minutos. Em produção, limpe tokens expirados e atualize convites à meia-noite. Preserve as verificações de expiração nos fluxos que consomem credenciais.
+- Use `America/Sao_Paulo` explicitamente nos agendamentos. Execute a geração a cada cinco minutos e a limpeza OAuth a cada dez minutos. Em produção, limpe tokens expirados e atualize convites à meia-noite.
+
+### API contracts consumed by Web
+
+- No login por senha, o Web exibe a mensagem genérica retornada pela API. Fluxos protegidos podem receber `403` por e-mail ainda não verificado ao completar uma hora. Preserve o tratamento dos caminhos de validação como segmentos e o `Retry-After` quando consumir respostas `429`.
+- Em `POST /orgs/:slug/invites`, `201` com `inviteId` sinaliza aceitação do e-mail pelo Resend. `502` com `inviteId` e `message` sinaliza que o convite foi criado e que o envio ficou sem confirmação. Ao integrar o fluxo no Web, trate esse caso como convite existente com falha de envio. Repetir a criação retorna `409` sem novo envio. A API armazena o hash do código e o fluxo atual para gerar outro link é revogar o convite e criar outro.
+- No OAuth, mantenha a implantação coordenada. O Web envia `code`, `state` e `codeVerifier` à API sem retentativas automáticas. Leia o JWT no servidor e mantenha `auth-token` como cookie `HttpOnly`, `SameSite=Lax` e `Secure` em produção.
+
+### API deployment and pending validation
+
+- Confirme o destino de `DATABASE_URL` e aplique as migrations versionadas pendentes no ambiente aprovado. A migration [`0007_oauth_attempts`](apps/api/src/db/migrations/0007_oauth_attempts.sql) deve estar aplicada antes da ativação coordenada do Web e da API. As entregas seguintes de fronteira HTTP, credenciais e e-mails usam o schema existente.
+- Em produção, configure `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `API_URL` e `WEB_URL` na API. Configure a chave em `RESEND_API_KEY` e um endereço de domínio verificado no Resend em `RESEND_FROM_EMAIL`. Fora de produção, o endereço de testes do Resend é o padrão quando a variável do remetente estiver ausente.
+- Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` e `GITHUB_CLIENT_SECRET` na API. No Web, configure `NEXT_PUBLIC_GOOGLE_CLIENT_ID` e `NEXT_PUBLIC_GITHUB_CLIENT_ID` com os IDs correspondentes. Alinhe `API_URL` no Web com o endereço da API e `NEXT_PUBLIC_WEB_URL` com a origem `WEB_URL`. Siga [OAuth deployment](README.md#oauth-deployment) para HTTPS, callbacks, escopos, proteção dos logs e homologação com os provedores reais. Na homologação, valide também o rate limit com o IP de saída do Web.
+- Homologue o envio real dos três templates no Resend com destinatários de teste e domínio verificado. Confira os links de recuperação, verificação e convite no Web e o tratamento de convite persistido com `502` ao integrar a interface.
+- Use `.env.test` e confirme a conexão com o banco isolado `controlizze-db-test` na porta `5433` antes de executar testes de integração. Simule os serviços externos. A linha de base ao encerrar a reorganização é de 428 testes aprovados, sendo 60 unitários e 368 de integração. O Biome aponta oito problemas de formatação preexistentes nos metadados de migrations.
 
 ## Validation
 

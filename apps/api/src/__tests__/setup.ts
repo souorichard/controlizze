@@ -2,7 +2,7 @@ import { vi } from 'vitest'
 
 vi.mock('../lib/mail/index.ts', () => ({
   emails: {
-    sendInviteEmail: vi.fn(),
+    sendInviteEmail: vi.fn(async () => true),
     sendRecoverPasswordEmail: vi.fn(),
     sendVerifyEmailEmail: vi.fn(),
   },

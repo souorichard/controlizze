@@ -1,9 +1,9 @@
-import dayjs from 'dayjs'
 import { and, eq } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import fastifyPlugin from 'fastify-plugin'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
+import { isEmailVerificationRequired } from '../../utils/is-email-verification-required.ts'
 import { ForbiddenError } from '../errors/forbidden-error.ts'
 import { UnauthorizedError } from '../errors/unauthorized-error.ts'
 
@@ -33,12 +33,8 @@ export const auth = fastifyPlugin(async (app: FastifyInstance) => {
         throw new UnauthorizedError('User not found')
       }
 
-      if (!user.emailVerifiedAt) {
-        const hoursSinceCreation = dayjs().diff(dayjs(user.createdAt), 'hour')
-
-        if (hoursSinceCreation > 1) {
-          throw new ForbiddenError('Email verification required')
-        }
+      if (isEmailVerificationRequired(user)) {
+        throw new ForbiddenError('Email verification required')
       }
     }
 

@@ -1,7 +1,8 @@
 import { env } from '../../env.ts'
-import { resend } from './resend.ts'
+import { escapeHtml } from './escape-html.ts'
+import { sendEmail } from './resend.ts'
 
-const LOGO_URL = `${env.WEB_URL}/logo-light.png`
+const LOGO_URL = escapeHtml(`${env.WEB_URL}/logo-light.png`)
 
 interface SendInviteEmailProps {
   to: string
@@ -18,16 +19,21 @@ export async function sendInviteEmail({
   authorName,
   role,
 }: SendInviteEmailProps) {
-  const inviteUrl = `${env.WEB_URL}/invites?code=${code}`
-  const author = authorName ?? 'Someone'
-  const roleLabel = role.charAt(0).toUpperCase() + role.slice(1).toLowerCase()
+  const inviteUrl = escapeHtml(
+    `${env.WEB_URL}/invites?code=${encodeURIComponent(code)}`,
+  )
+  const organization = escapeHtml(orgName)
+  const author = escapeHtml(authorName ?? 'Someone')
+  const roleLabel = escapeHtml(
+    role.charAt(0).toUpperCase() + role.slice(1).toLowerCase(),
+  )
 
   const html = `<!DOCTYPE html>
     <html lang="en">
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>You've been invited to ${orgName}</title>
+        <title>You've been invited to ${organization}</title>
       </head>
       <body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,sans-serif;">
         <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f5;padding:40px 16px;">
@@ -51,7 +57,7 @@ export async function sendInviteEmail({
                       <tr>
                         <td style="background:#6366f1;padding:32px 40px;">
                           <p style="margin:0;font-size:13px;font-weight:500;color:rgba(255,255,255,0.7);letter-spacing:0.08em;text-transform:uppercase;">Organization invite</p>
-                          <h1 style="margin:8px 0 0;font-size:24px;font-weight:700;color:#ffffff;line-height:1.3;">${orgName}</h1>
+                          <h1 style="margin:8px 0 0;font-size:24px;font-weight:700;color:#ffffff;line-height:1.3;">${organization}</h1>
                         </td>
                       </tr>
                     </table>
@@ -64,7 +70,7 @@ export async function sendInviteEmail({
                           <p style="margin:0 0 8px;font-size:15px;color:#71717a;">Hi there,</p>
                           <p style="margin:0 0 28px;font-size:15px;color:#18181b;line-height:1.7;">
                             <strong style="color:#18181b;">${author}</strong> has invited you to join
-                            <strong style="color:#18181b;">${orgName}</strong> on Controlizze as
+                            <strong style="color:#18181b;">${organization}</strong> on Controlizze as
                             <strong style="color:#6366f1;">${roleLabel}</strong>.
                           </p>
 
@@ -76,7 +82,7 @@ export async function sendInviteEmail({
                                   <tr>
                                     <td style="padding-right:16px;">
                                       <p style="margin:0;font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:0.06em;">Organization</p>
-                                      <p style="margin:4px 0 0;font-size:14px;font-weight:600;color:#18181b;">${orgName}</p>
+                                      <p style="margin:4px 0 0;font-size:14px;font-weight:600;color:#18181b;">${organization}</p>
                                     </td>
                                     <td style="border-left:1px solid #e4e4e7;padding-left:16px;">
                                       <p style="margin:0;font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:0.06em;">Role</p>
@@ -136,8 +142,7 @@ export async function sendInviteEmail({
       </body>
     </html>`
 
-  await resend.emails.send({
-    from: 'Controlizze <onboarding@resend.dev>',
+  return sendEmail('invite', {
     to,
     subject: `You've been invited to join ${orgName}`,
     html,

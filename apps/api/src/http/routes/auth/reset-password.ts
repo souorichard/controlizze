@@ -40,38 +40,30 @@ export const resetPassword: FastifyPluginAsyncZod = async (app) => {
 
       const codeHash = hashToken(code)
 
-      const [tokenFromCode] = await db
-        .select({
-          id: schema.tokens.id,
-          userId: schema.tokens.userId,
-        })
-        .from(schema.tokens)
-        .where(
-          and(
-            eq(schema.tokens.tokenHash, codeHash),
-            eq(schema.tokens.type, 'PASSWORD_RECOVER'),
-            gt(schema.tokens.expiresAt, new Date()),
-          ),
-        )
-        .limit(1)
-
-      if (!tokenFromCode) {
-        throw new BadRequestError('Invalid or expired token')
-      }
-
-      const passwordHash = await hash(password, 8)
-
       await db.transaction(async (tx) => {
+        const [consumedToken] = await tx
+          .delete(schema.tokens)
+          .where(
+            and(
+              eq(schema.tokens.tokenHash, codeHash),
+              eq(schema.tokens.type, 'PASSWORD_RECOVER'),
+              gt(schema.tokens.expiresAt, new Date()),
+            ),
+          )
+          .returning({ userId: schema.tokens.userId })
+
+        if (!consumedToken) {
+          throw new BadRequestError('Invalid or expired token')
+        }
+
+        const passwordHash = await hash(password, 8)
+
         await tx
           .update(schema.users)
           .set({
             passwordHash,
           })
-          .where(eq(schema.users.id, tokenFromCode.userId))
-
-        await tx
-          .delete(schema.tokens)
-          .where(eq(schema.tokens.id, tokenFromCode.id))
+          .where(eq(schema.users.id, consumedToken.userId))
       })
 
       return reply.status(204).send()

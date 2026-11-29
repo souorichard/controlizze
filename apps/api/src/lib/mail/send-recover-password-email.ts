@@ -1,7 +1,8 @@
 import { env } from '../../env.ts'
-import { resend } from './resend.ts'
+import { escapeHtml } from './escape-html.ts'
+import { sendEmail } from './resend.ts'
 
-const LOGO_URL = `${env.WEB_URL}/logo-light.png`
+const LOGO_URL = escapeHtml(`${env.WEB_URL}/logo-light.png`)
 
 interface SendRecoverPasswordEmailProps {
   to: string
@@ -14,7 +15,9 @@ export async function sendRecoverPasswordEmail({
   code,
   userName,
 }: SendRecoverPasswordEmailProps) {
-  const recoverUrl = `${env.WEB_URL}/sessions/forgot-password/reset?code=${code}`
+  const recoverUrl = escapeHtml(
+    `${env.WEB_URL}/sessions/forgot-password/reset?code=${encodeURIComponent(code)}`,
+  )
 
   const html = `<!DOCTYPE html>
     <html lang="en">
@@ -55,7 +58,7 @@ export async function sendRecoverPasswordEmail({
                       <tr>
                         <td style="padding:36px 40px;">
 
-                          <p style="margin:0 0 8px;font-size:15px;color:#71717a;">Hi ${userName ?? 'there'},</p>
+                          <p style="margin:0 0 8px;font-size:15px;color:#71717a;">Hi ${escapeHtml(userName ?? 'there')},</p>
                           <p style="margin:0 0 28px;font-size:15px;color:#18181b;line-height:1.7;">
                             We received a request to reset your Controlizze password. Click the button below to create a new password.
                           </p>
@@ -108,8 +111,7 @@ export async function sendRecoverPasswordEmail({
       </body>
     </html>`
 
-  await resend.emails.send({
-    from: 'Controlizze <onboarding@resend.dev>',
+  return sendEmail('password_recovery', {
     to,
     subject: `Reset your Controlizze password`,
     html,
