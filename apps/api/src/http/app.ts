@@ -21,7 +21,7 @@ export function buildApp() {
 
   app.register(fastifyCors, {
     origin: env.NODE_ENV !== 'production' ? '*' : env.WEB_URL,
-    methods: ['POST', 'GET', 'PATCH', 'DELETE', 'OPTIONS'],
+    methods: ['POST', 'GET', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   })
 
   app.register(fastifyJwt, {
