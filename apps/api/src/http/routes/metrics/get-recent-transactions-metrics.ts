@@ -1,9 +1,7 @@
-import { desc, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { getRecentTransactions } from '../../../services/metrics/get-recent-transactions.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import { auth } from '../../middlewares/auth.ts'
 import { statusSchema, typeSchema } from '../../schemas.ts'
@@ -56,32 +54,7 @@ export const getRecentTransactionsMetrics: FastifyPluginAsyncZod = async (
       await request.verifyEmailVerification(userId)
       const { org } = await request.getUserMembership(slug, userId)
 
-      const transactions = await db
-        .select({
-          id: schema.transactions.id,
-          title: schema.transactions.title,
-          description: schema.transactions.description,
-          type: schema.transactions.type,
-          category: {
-            id: schema.categories.id,
-            name: schema.categories.name,
-            color: schema.categories.color,
-          },
-          amount: schema.transactions.amount,
-          status: schema.transactions.status,
-          transactionDate: schema.transactions.transactionDate,
-        })
-        .from(schema.transactions)
-        .leftJoin(
-          schema.categories,
-          eq(schema.transactions.categoryId, schema.categories.id),
-        )
-        .where(eq(schema.transactions.orgId, org.id))
-        .orderBy(
-          desc(schema.transactions.transactionDate),
-          desc(schema.transactions.createdAt),
-        )
-        .limit(limit)
+      const transactions = await getRecentTransactions(org.id, limit)
 
       return {
         transactions: transactions.map((transaction) => ({

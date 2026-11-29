@@ -1,6 +1,5 @@
-import dayjs from 'dayjs'
 import supertest from 'supertest'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { createTestApp } from '../../helpers/app.ts'
@@ -12,15 +11,20 @@ import {
   makeUser,
 } from '../../helpers/factories.ts'
 
+const reportDate = new Date('2026-07-15T15:00:00.000Z')
+
 describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
   let app: Awaited<ReturnType<typeof createTestApp>>
 
   beforeEach(async () => {
     app = await createTestApp()
     await cleanDatabase()
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(reportDate)
   })
 
   afterEach(async () => {
+    vi.useRealTimers()
     await app.close()
   })
 
@@ -78,8 +82,8 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
   it('should group expenses outside the top five and use the current month total', async () => {
     const user = await makeUser()
     const org = await makeOrganization(user.id)
-    const currentMonth = dayjs().startOf('month')
-    const nextMonth = currentMonth.add(1, 'month').startOf('month')
+    const currentMonth = new Date('2026-07-01T03:00:00.000Z')
+    const nextMonth = new Date('2026-08-01T03:00:00.000Z')
     const expenses = [
       { name: 'Rent', color: '#112233', amount: 901 },
       { name: 'Food', color: '#223344', amount: 802 },
@@ -91,19 +95,19 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
         name: 'Education',
         color: '#778899',
         amount: 307,
-        transactionDate: nextMonth.subtract(1, 'millisecond').toDate(),
+        transactionDate: new Date(nextMonth.getTime() - 1),
       },
       {
         name: 'Previous month',
         color: '#8899aa',
         amount: 1000,
-        transactionDate: currentMonth.subtract(1, 'millisecond').toDate(),
+        transactionDate: new Date(currentMonth.getTime() - 1),
       },
       {
         name: 'Next month',
         color: '#99aabb',
         amount: 1000,
-        transactionDate: nextMonth.toDate(),
+        transactionDate: nextMonth,
       },
     ]
 
@@ -116,7 +120,7 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
           type: 'EXPENSE' as const,
           amount,
           status: 'PAID' as const,
-          transactionDate: transactionDate ?? currentMonth.toDate(),
+          transactionDate: transactionDate ?? currentMonth,
           categoryId: category.id,
           ownerId: user.id,
           orgId: org.id,
@@ -169,6 +173,7 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
       {
         title: 'Supermarket',
         amount: 10000,
+        transactionDate: reportDate,
         categoryId: food.id,
         ownerId: user.id,
         orgId: org.id,
@@ -176,6 +181,7 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
       {
         title: 'Adjustment',
         amount: adjustment,
+        transactionDate: reportDate,
         categoryId: transport.id,
         ownerId: user.id,
         orgId: org.id,

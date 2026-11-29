@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { getTotalTransactionsAmount } from '../../../services/metrics/get-total-transactions-amount.ts'
+import { getTransactionsAmount } from '../../../services/metrics/get-transactions-amount.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import { auth } from '../../middlewares/auth.ts'
 import { typeSchema } from '../../schemas.ts'
@@ -38,22 +38,14 @@ export const getTransactionsAmountMetrics: FastifyPluginAsyncZod = async (
       await request.verifyEmailVerification(userId)
       const { org } = await request.getUserMembership(slug, userId)
 
-      const { totalAmount, totalLastMonthAmount } =
-        await getTotalTransactionsAmount(org.id, {
-          type,
-          accumulated,
-        })
-
-      const diffFromLastMonth =
-        totalLastMonthAmount > 0
-          ? ((totalAmount - totalLastMonthAmount) / totalLastMonthAmount) * 100
-          : null
+      const { amountInCents, diffFromLastMonth } = await getTransactionsAmount(
+        org.id,
+        { type, accumulated },
+      )
 
       return {
-        amount: centsToReal(totalAmount),
-        diffFromLastMonth: diffFromLastMonth
-          ? Number(diffFromLastMonth.toFixed(1))
-          : null,
+        amount: centsToReal(Number(amountInCents)),
+        diffFromLastMonth,
       }
     },
   )

@@ -1,8 +1,6 @@
-import { and, count, eq, sum } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { getPendingTransactions } from '../../../services/metrics/get-pending-transactions.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import { auth } from '../../middlewares/auth.ts'
 
@@ -34,18 +32,7 @@ export const getPendingTransactionsMetrics: FastifyPluginAsyncZod = async (
       await request.verifyEmailVerification(userId)
       const { org } = await request.getUserMembership(slug, userId)
 
-      const [result] = await db
-        .select({
-          total: sum(schema.transactions.amount),
-          count: count(),
-        })
-        .from(schema.transactions)
-        .where(
-          and(
-            eq(schema.transactions.orgId, org.id),
-            eq(schema.transactions.status, 'PENDING'),
-          ),
-        )
+      const result = await getPendingTransactions(org.id)
 
       return {
         amount: centsToReal(Number(result?.total ?? 0)),

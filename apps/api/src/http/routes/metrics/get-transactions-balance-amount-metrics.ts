@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { getTotalTransactionsAmount } from '../../../services/metrics/get-total-transactions-amount.ts'
+import { getTransactionsBalance } from '../../../services/metrics/get-transactions-balance.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import { auth } from '../../middlewares/auth.ts'
 
@@ -31,36 +31,12 @@ export const getTransactionsBalanceAmountMetrics: FastifyPluginAsyncZod =
         await request.verifyEmailVerification(userId)
         const { org } = await request.getUserMembership(slug, userId)
 
-        const [income, expense] = await Promise.all([
-          getTotalTransactionsAmount(org.id, {
-            type: 'INCOME',
-            accumulated: true,
-          }),
-
-          getTotalTransactionsAmount(org.id, {
-            type: 'EXPENSE',
-            accumulated: true,
-          }),
-        ])
-
-        const totalBalanceAmount = income.totalAmount - expense.totalAmount
-
-        const totalBalanceLastMonthAmount =
-          income.totalLastMonthAmount - expense.totalLastMonthAmount
-
-        const diffFromLastMonth =
-          totalBalanceLastMonthAmount !== 0
-            ? ((totalBalanceAmount - totalBalanceLastMonthAmount) /
-                Math.abs(totalBalanceLastMonthAmount)) *
-              100
-            : null
+        const { amountInCents, diffFromLastMonth } =
+          await getTransactionsBalance(org.id)
 
         return {
-          amount: centsToReal(totalBalanceAmount),
-          diffFromLastMonth:
-            diffFromLastMonth !== null
-              ? Number(diffFromLastMonth.toFixed(1))
-              : null,
+          amount: centsToReal(Number(amountInCents)),
+          diffFromLastMonth,
         }
       },
     )

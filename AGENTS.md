@@ -127,6 +127,19 @@ Estas convenções se aplicam a `apps/web`. Para a API e os demais pacotes do mo
 - Não altere contratos de endpoints sem aprovação.
 - Não modifique schemas do banco de dados ou execute migrations sem aprovação.
 
+### API Metrics
+
+Estas convenções se aplicam ao domínio de Metrics em `apps/api`.
+
+- Mantenha autenticação, verificação de e-mail, autorização, schemas, valores padrão e montagem da resposta nos handlers. Os services consultam, agregam e calculam usando o ID da organização autorizado pelo handler em todas as consultas da métrica.
+- Use `getMetricsMonthPeriod` para calcular limites e chaves mensais em `America/Sao_Paulo`, com o mesmo fuso no agrupamento SQL. Use início inclusivo e fim exclusivo. Meses vazios têm totais zero e mantêm o saldo acumulado.
+- As métricas mensais abrangem todo o mês corrente. O acumulado atual vai até o início do próximo mês, a base acumulada anterior vai até o início do mês corrente e a abertura considera datas anteriores ao início da janela. As métricas mensais e acumuladas excluem `CANCELED`.
+- Pendências consideram somente `PENDING`, em qualquer data. Recentes incluem todos os status com `transactionDate` até o instante atual, inclusive. Aplique o limite após filtrar e ordenar por `transactionDate` e `createdAt`, ambos em ordem decrescente.
+- Mantenha os valores em centavos inteiros e use `BigInt` nas somas e subtrações em TypeScript. No saldo de abertura, converta a despesa para `bigint` antes de inverter seu sinal no SQL. Converta centavos com `centsToReal` na montagem da resposta HTTP. A resposta usa `Number`, que pode perder precisão de centavos em totais muito grandes.
+- Calcule `diffFromLastMonth` sobre a diferença exata em centavos e arredonde a porcentagem para uma casa decimal. Retorne `null` para base anterior menor ou igual a zero em `transactions-amount` e para base zero em `transactions-balance`. Use o valor absoluto da base anterior no saldo. Preserve `0` como variação válida.
+- Leia os totais relacionados de uma métrica na mesma instrução SQL, incluindo o total atual e o anterior ou a abertura e a série mensal. Reutilize agregações com semântica equivalente. O snapshot é consistente dentro da instrução. Requisições independentes podem observar snapshots diferentes.
+- Controle o relógio nos cenários temporais dos testes de regressão. Cubra fronteiras temporais, meses vazios, status, isolamento entre organizações, precisão, `0` e `null`, contagem de consultas e consistência sob escrita concorrente.
+
 ## Validation
 
 Após implementar uma alteração autorizada:
