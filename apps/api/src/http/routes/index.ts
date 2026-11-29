@@ -8,6 +8,7 @@ import {
   resetPassword,
   verifyEmail,
 } from './auth/index.ts'
+import { oauthAttempts } from './auth/oauth-attempts.ts'
 import { resendVerification } from './auth/resend-verification.ts'
 import {
   createCategory,
@@ -105,6 +106,10 @@ export const routes: Route[] = [
   {
     plugin: authenticateWithPassword,
     prefix: '/sessions',
+  },
+  {
+    plugin: oauthAttempts,
+    prefix: '/sessions/oauth/attempts',
   },
   {
     plugin: authenticateWithGoogle,

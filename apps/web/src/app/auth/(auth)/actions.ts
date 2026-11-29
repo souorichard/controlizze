@@ -1,7 +1,7 @@
 'use server'
 
-import { redirect } from 'next/navigation'
 import { env } from '@/env'
+import { redirectToOAuthProvider } from '@/lib/oauth'
 
 export async function signInWithGoogleAction() {
   const googleSignInUrl = new URL(
@@ -15,13 +15,12 @@ export async function signInWithGoogleAction() {
   )
   googleSignInUrl.searchParams.set(
     'redirect_uri',
-    `${env.NEXT_PUBLIC_WEB_URL}/api/auth/callback/google`,
+    new URL('/api/auth/callback/google', env.NEXT_PUBLIC_WEB_URL).href,
   )
   googleSignInUrl.searchParams.set('scope', 'openid email profile')
   googleSignInUrl.searchParams.set('response_type', 'code')
-  googleSignInUrl.searchParams.set('access_type', 'offline') // optional, for refresh token
-
-  redirect(googleSignInUrl.toString())
+  googleSignInUrl.searchParams.set('access_type', 'offline')
+  await redirectToOAuthProvider('GOOGLE', googleSignInUrl)
 }
 
 export async function signInWithGithubAction() {
@@ -33,9 +32,9 @@ export async function signInWithGithubAction() {
   )
   githubSignInUrl.searchParams.set(
     'redirect_uri',
-    `${env.NEXT_PUBLIC_WEB_URL}/api/auth/callback/github`,
+    new URL('/api/auth/callback/github', env.NEXT_PUBLIC_WEB_URL).href,
   )
   githubSignInUrl.searchParams.set('scope', 'user:email')
 
-  redirect(githubSignInUrl.toString())
+  await redirectToOAuthProvider('GITHUB', githubSignInUrl)
 }

@@ -1,7 +1,12 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  logging: {
+    serverFunctions: false,
+    incomingRequests: {
+      ignore: [/^\/api\/auth\/callback\/(?:google|github)(?:[/?]|$)/],
+    },
+  },
   experimental: {
     turbopackFileSystemCacheForDev: false,
   },

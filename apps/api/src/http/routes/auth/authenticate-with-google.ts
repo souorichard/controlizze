@@ -6,17 +6,21 @@ import { schema } from '../../../db/schema/index.ts'
 import { env } from '../../../env.ts'
 import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { ConflictError } from '../../errors/conflict-error.ts'
+import {
+  consumeOAuthAttempt,
+  oauthErrorHandler,
+  oauthExchangeSchema,
+} from './oauth-attempt.ts'
 
 export const authenticateWithGoogle: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/',
     {
+      errorHandler: oauthErrorHandler,
       schema: {
         tags: ['Authentication'],
         summary: 'Authenticate with Google',
-        body: z.object({
-          code: z.string(),
-        }),
+        body: oauthExchangeSchema,
         response: {
           200: z.object({
             token: z.string(),
@@ -34,7 +38,13 @@ export const authenticateWithGoogle: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const { code } = request.body
+      reply.header('Cache-Control', 'no-store')
+      const { code, codeVerifier } = request.body
+      const provider = 'GOOGLE'
+
+      if (!(await consumeOAuthAttempt(provider, request.body))) {
+        throw new BadRequestError('Invalid or expired OAuth attempt')
+      }
 
       const signal = AbortSignal.timeout(10_000)
       const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
@@ -43,8 +53,9 @@ export const authenticateWithGoogle: FastifyPluginAsyncZod = async (app) => {
         body: new URLSearchParams({
           client_id: env.GOOGLE_CLIENT_ID,
           client_secret: env.GOOGLE_CLIENT_SECRET,
-          redirect_uri: `${env.WEB_URL}/api/auth/callback/google`,
+          redirect_uri: new URL('/api/auth/callback/google', env.WEB_URL).href,
           code,
+          code_verifier: codeVerifier,
           grant_type: 'authorization_code',
         }),
         redirect: 'error',
@@ -97,8 +108,6 @@ export const authenticateWithGoogle: FastifyPluginAsyncZod = async (app) => {
       }
 
       const { id: providerAccountId, name, picture: avatarUrl } = profile.data
-      const provider = 'GOOGLE'
-
       const accountQuery = db
         .select({ userId: schema.authAccounts.userId })
         .from(schema.authAccounts)

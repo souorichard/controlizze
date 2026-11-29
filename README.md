@@ -98,6 +98,18 @@ The API uses JWT (JSON Web Tokens) for authentication. Include the token in the 
 Authorization: Bearer {token}
 ```
 
+## OAuth deployment
+
+Apply the `0007_oauth_attempts` migration before activating the new OAuth Web and API versions together. The API requires `code`, `state` and `codeVerifier` for both providers. Complete any in-flight sign-ins by starting again after deployment. Existing sessions continue to use the `auth-token` cookie and receive the hardened attributes on their next sign-in.
+
+Use the same Web origin in `NEXT_PUBLIC_WEB_URL` (Web), `WEB_URL` (API) and both registered provider callbacks. Use HTTPS in production and between Web and API. Local HTTP is supported on a loopback origin in development. Register `/api/auth/callback/google` and `/api/auth/callback/github` as distinct callbacks. Google needs `openid email profile`. GitHub needs `user:email` for new registrations, including users with private addresses. Reauthorize grants that lack this scope.
+
+Keep callback query strings, OAuth request and response bodies, and authentication headers and cookies out of proxy, access and tracing logs. The application rate limit for registering and cancelling attempts is per API instance and source IP. Validate the limit against the Web server's egress IP in the deployment environment.
+
+Run the Web OAuth tests from `apps/web` with `node --experimental-strip-types --test src/lib/oauth-flow.test.mjs`.
+
+Before enabling the release, verify real Google and GitHub sign-ins in staging using test accounts. Confirm consent and cancellation, PKCE exchange, a private verified GitHub email, and an expired or reused callback. Check that the browser returns to a clean local URL and that HTTPS session cookies survive normal navigation and are removed on logout. The GitHub callback can be checked via the existing action in a staging harness. Its button remains disabled in the shipped UI.
+
 ## Built With
 
 - **Framework**: [Fastify](https://www.fastify.io/) v5.8

@@ -5,6 +5,7 @@ import { schema } from '../../../db/schema/index.ts'
 import { createTestApp } from '../../helpers/app.ts'
 import { cleanDatabase } from '../../helpers/db.ts'
 import { makeUser } from '../../helpers/factories.ts'
+import { createTestOAuthAttempt } from '../../helpers/oauth.ts'
 
 const tokenUrl = 'https://oauth2.googleapis.com/token'
 const profileUrl = 'https://www.googleapis.com/oauth2/v2/userinfo'
@@ -37,8 +38,11 @@ describe('POST /sessions/google', () => {
     await app.close()
   })
 
-  function signIn(code = 'first') {
-    return supertest(app.server).post('/sessions/google').send({ code })
+  async function signIn(code = 'first') {
+    const proof = await createTestOAuthAttempt(app, provider)
+    return supertest(app.server)
+      .post('/sessions/google')
+      .send({ code, ...proof })
   }
 
   function mockIdentities(

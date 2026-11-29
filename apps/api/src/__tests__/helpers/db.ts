@@ -8,6 +8,7 @@ export async function cleanDatabase() {
 
   await db.delete(schema.invites)
   await db.delete(schema.tokens)
+  await db.delete(schema.oauthAttempts)
   await db.delete(schema.transactions)
   await db.delete(schema.recurrences)
   await db.delete(schema.categories)

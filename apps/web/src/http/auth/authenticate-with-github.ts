@@ -1,23 +1,12 @@
+import type { OAuthExchange } from '@/lib/oauth-flow'
 import { api } from '../api-client'
 
-interface AuthenticateWithGithubRequest {
-  code: string
-}
-
-interface AuthenticateWithGithubResponse {
-  token: string
-}
-
-export async function authenticateWithGithub({
-  code,
-}: AuthenticateWithGithubRequest): Promise<AuthenticateWithGithubResponse> {
-  const response = await api
+export async function authenticateWithGithub(body: OAuthExchange) {
+  return api
     .post('/sessions/github', {
-      json: {
-        code,
-      },
+      json: body,
+      retry: 0,
+      redirect: 'error',
     })
-    .json<AuthenticateWithGithubResponse>()
-
-  return response
+    .json<{ token: string }>()
 }

@@ -1,23 +1,12 @@
+import type { OAuthExchange } from '@/lib/oauth-flow'
 import { api } from '../api-client'
 
-interface AuthenticateWithGoogleRequest {
-  code: string
-}
-
-interface AuthenticateWithGoogleResponse {
-  token: string
-}
-
-export async function authenticateWithGoogle({
-  code,
-}: AuthenticateWithGoogleRequest): Promise<AuthenticateWithGoogleResponse> {
-  const response = await api
+export async function authenticateWithGoogle(body: OAuthExchange) {
+  return api
     .post('/sessions/google', {
-      json: {
-        code,
-      },
+      json: body,
+      retry: 0,
+      redirect: 'error',
     })
-    .json<AuthenticateWithGoogleResponse>()
-
-  return response
+    .json<{ token: string }>()
 }

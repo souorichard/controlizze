@@ -6,17 +6,21 @@ import { schema } from '../../../db/schema/index.ts'
 import { env } from '../../../env.ts'
 import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { ConflictError } from '../../errors/conflict-error.ts'
+import {
+  consumeOAuthAttempt,
+  oauthErrorHandler,
+  oauthExchangeSchema,
+} from './oauth-attempt.ts'
 
 export const authenticateWithGithub: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/',
     {
+      errorHandler: oauthErrorHandler,
       schema: {
         tags: ['Authentication'],
         summary: 'Authenticate with Github',
-        body: z.object({
-          code: z.string(),
-        }),
+        body: oauthExchangeSchema,
         response: {
           200: z.object({
             token: z.string(),
@@ -34,7 +38,13 @@ export const authenticateWithGithub: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const { code } = request.body
+      reply.header('Cache-Control', 'no-store')
+      const { code, codeVerifier } = request.body
+      const provider = 'GITHUB'
+
+      if (!(await consumeOAuthAttempt(provider, request.body))) {
+        throw new BadRequestError('Invalid or expired OAuth attempt')
+      }
 
       const signal = AbortSignal.timeout(10_000)
       const tokenResponse = await fetch(
@@ -45,8 +55,10 @@ export const authenticateWithGithub: FastifyPluginAsyncZod = async (app) => {
           body: new URLSearchParams({
             client_id: env.GITHUB_CLIENT_ID,
             client_secret: env.GITHUB_CLIENT_SECRET,
-            redirect_uri: `${env.WEB_URL}/api/auth/callback/github`,
+            redirect_uri: new URL('/api/auth/callback/github', env.WEB_URL)
+              .href,
             code,
+            code_verifier: codeVerifier,
           }),
           redirect: 'error',
           signal,
@@ -115,8 +127,6 @@ export const authenticateWithGithub: FastifyPluginAsyncZod = async (app) => {
         name,
         avatar_url: avatarUrl,
       } = profile.data
-      const provider = 'GITHUB'
-
       const accountQuery = db
         .select({ userId: schema.authAccounts.userId })
         .from(schema.authAccounts)

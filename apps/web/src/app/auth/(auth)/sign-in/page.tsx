@@ -9,7 +9,20 @@ export const metadata: Metadata = {
   title: 'Access your account',
 }
 
-export default function SignInPage() {
+const notices = new Map([
+  ['sign-in-cancelled', 'Sign-in was cancelled.'],
+  ['sign-in-expired', 'This sign-in attempt has expired. Please try again.'],
+  ['sign-in-failed', 'We could not sign you in. Please try again.'],
+  ['use-original-sign-in', 'Please sign in with your original sign-in method.'],
+])
+
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string | string[] }>
+}) {
+  const { notice } = await searchParams
+  const message = typeof notice === 'string' ? notices.get(notice) : undefined
   return (
     <div className="max-w-lg w-full space-y-10">
       <div className="space-y-2">
@@ -21,6 +34,12 @@ export default function SignInPage() {
           life
         </p>
       </div>
+
+      {message && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {message}
+        </p>
+      )}
 
       <div className="space-y-6">
         <SocialLogins />

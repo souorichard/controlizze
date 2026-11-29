@@ -5,6 +5,7 @@ import { schema } from '../../../db/schema/index.ts'
 import { createTestApp } from '../../helpers/app.ts'
 import { cleanDatabase } from '../../helpers/db.ts'
 import { makeUser } from '../../helpers/factories.ts'
+import { createTestOAuthAttempt } from '../../helpers/oauth.ts'
 
 const tokenUrl = 'https://github.com/login/oauth/access_token'
 const profileUrl = 'https://api.github.com/user'
@@ -50,8 +51,11 @@ describe('POST /sessions/github', () => {
     await app.close()
   })
 
-  function signIn(code = 'first') {
-    return supertest(app.server).post('/sessions/github').send({ code })
+  async function signIn(code = 'first') {
+    const proof = await createTestOAuthAttempt(app, provider)
+    return supertest(app.server)
+      .post('/sessions/github')
+      .send({ code, ...proof })
   }
 
   function mockIdentities(

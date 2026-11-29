@@ -1,6 +1,5 @@
-import { getCookie } from 'cookies-next'
-import type { CookiesFn } from 'cookies-next/server'
 import ky from 'ky'
+import { cookies } from 'next/headers'
 import { env } from '@/env'
 
 export const api = ky.create({
@@ -8,15 +7,7 @@ export const api = ky.create({
   hooks: {
     beforeRequest: [
       async ({ request }) => {
-        let cookieStore: CookiesFn | undefined
-
-        if (typeof window === 'undefined') {
-          const { cookies: serverCookie } = await import('next/headers')
-
-          cookieStore = serverCookie
-        }
-
-        const token = await getCookie('auth-token', { cookies: cookieStore })
+        const token = (await cookies()).get('auth-token')?.value
 
         if (token) {
           request.headers.set('Authorization', `Bearer ${token}`)
