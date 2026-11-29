@@ -5,6 +5,7 @@ import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { env } from '../../../env.ts'
 import { BadRequestError } from '../../errors/bad-request-error.ts'
+import { ConflictError } from '../../errors/conflict-error.ts'
 
 export const authenticateWithGoogle: FastifyPluginAsyncZod = async (app) => {
   app.post(
@@ -35,109 +36,131 @@ export const authenticateWithGoogle: FastifyPluginAsyncZod = async (app) => {
     async (request, reply) => {
       const { code } = request.body
 
-      const googleOAuthUrl = new URL('https://oauth2.googleapis.com/token')
-
-      googleOAuthUrl.searchParams.set('client_id', env.GOOGLE_CLIENT_ID)
-      googleOAuthUrl.searchParams.set('client_secret', env.GOOGLE_CLIENT_SECRET)
-      googleOAuthUrl.searchParams.set(
-        'redirect_uri',
-        `${env.WEB_URL}/api/auth/callback/google`,
-      )
-      googleOAuthUrl.searchParams.set('code', code)
-      googleOAuthUrl.searchParams.set('grant_type', 'authorization_code')
-
-      const googleAccessTokenResponse = await fetch(googleOAuthUrl, {
+      const signal = AbortSignal.timeout(10_000)
+      const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-      })
+        headers: { Accept: 'application/json' },
+        body: new URLSearchParams({
+          client_id: env.GOOGLE_CLIENT_ID,
+          client_secret: env.GOOGLE_CLIENT_SECRET,
+          redirect_uri: `${env.WEB_URL}/api/auth/callback/google`,
+          code,
+          grant_type: 'authorization_code',
+        }),
+        redirect: 'error',
+        signal,
+      }).catch(() => null)
+      const tokenData: unknown = await tokenResponse?.json().catch(() => null)
+      const rejection = z
+        .object({ error: z.enum(['invalid_grant', 'access_denied']) })
+        .safeParse(tokenData)
 
-      const googleAccessTokenData = await googleAccessTokenResponse.json()
+      if (
+        rejection.success &&
+        (tokenResponse?.ok || tokenResponse?.status === 400)
+      ) {
+        throw new BadRequestError('Invalid or expired OAuth code')
+      }
 
-      const { access_token: googleAccessToken } = z
+      const tokenResult = z
         .object({
-          id_token: z.string(),
-          access_token: z.string(),
-          expires_in: z.number(),
-          refresh_token: z.string().optional(),
-          token_type: z.literal('Bearer'),
-          scope: z.string(),
+          access_token: z.string().min(1),
+          token_type: z.string().toLowerCase().pipe(z.literal('bearer')),
+          error: z.never().optional(),
         })
-        .parse(googleAccessTokenData)
+        .safeParse(tokenData)
 
-      const googleUserResponse = await fetch(
+      if (!tokenResponse?.ok || !tokenResult.success) {
+        throw new Error('Google OAuth token exchange failed')
+      }
+
+      const profileResponse = await fetch(
         'https://www.googleapis.com/oauth2/v2/userinfo',
         {
-          headers: {
-            Authorization: `Bearer ${googleAccessToken}`,
-          },
+          headers: { Authorization: `Bearer ${tokenResult.data.access_token}` },
+          redirect: 'error',
+          signal,
         },
-      )
-
-      const googleUserData = await googleUserResponse.json()
-
-      const {
-        id: googleId,
-        name,
-        email,
-        picture: avatarUrl,
-      } = z
+      ).catch(() => null)
+      const profile = z
         .object({
-          id: z.string(),
-          name: z.string().optional(),
-          given_name: z.string().optional(),
-          family_name: z.string().optional(),
-          email: z.email().nullable(),
-          verified_email: z.boolean(),
-          picture: z.url().nullable(),
-          locale: z.string().optional(),
+          id: z.string().min(1),
+          name: z.string().nullish().catch(null),
+          email: z.email().nullish().catch(null),
+          verified_email: z.boolean().optional().catch(false),
+          picture: z.url().nullish().catch(null),
         })
-        .parse(googleUserData)
+        .safeParse(await profileResponse?.json().catch(() => null))
 
-      if (email === null) {
-        throw new BadRequestError(
-          'We could not retrieve your email from Google. Please make sure your email is public in your Google account settings.',
-        )
+      if (!profileResponse?.ok || !profile.success) {
+        throw new Error('Google OAuth profile request failed')
       }
 
-      let [user] = await db
-        .select({ id: schema.users.id })
-        .from(schema.users)
-        .where(eq(schema.users.email, email))
-        .limit(1)
+      const { id: providerAccountId, name, picture: avatarUrl } = profile.data
+      const provider = 'GOOGLE'
 
-      if (!user) {
-        user = await db.insert(schema.users).values({
-          name,
-          email,
-          avatarUrl,
-        })
-      }
-
-      let [authAccount] = await db
-        .select()
+      const accountQuery = db
+        .select({ userId: schema.authAccounts.userId })
         .from(schema.authAccounts)
         .where(
           and(
-            eq(schema.authAccounts.provider, 'GOOGLE'),
-            eq(schema.authAccounts.userId, user.id),
+            eq(schema.authAccounts.provider, provider),
+            eq(schema.authAccounts.providerAccountId, providerAccountId),
           ),
         )
         .limit(1)
 
-      if (!authAccount) {
-        authAccount = await db.insert(schema.authAccounts).values({
-          provider: 'GOOGLE',
-          providerAccountId: googleId,
-          userId: user.id,
-        })
+      const [linkedAccount] = await accountQuery.execute()
+      let userId = linkedAccount?.userId
+
+      if (!userId) {
+        const { email, verified_email: emailVerified } = profile.data
+
+        if (!email || emailVerified !== true) {
+          throw new BadRequestError('A verified email is required')
+        }
+
+        try {
+          userId = await db.transaction(async (tx) => {
+            const [user] = await tx
+              .insert(schema.users)
+              .values({ name, email, avatarUrl })
+              .onConflictDoNothing({ target: schema.users.email })
+              .returning({ id: schema.users.id })
+
+            if (!user)
+              throw new ConflictError('A user with this email already exists')
+
+            const [account] = await tx
+              .insert(schema.authAccounts)
+              .values({ provider, providerAccountId, userId: user.id })
+              .onConflictDoNothing({
+                target: [
+                  schema.authAccounts.provider,
+                  schema.authAccounts.providerAccountId,
+                ],
+              })
+              .returning({ id: schema.authAccounts.id })
+
+            if (!account)
+              throw new ConflictError('This OAuth account is already linked')
+
+            return user.id
+          })
+        } catch (error) {
+          if (!(error instanceof ConflictError)) throw error
+
+          const [account] = await accountQuery.execute()
+
+          if (!account) throw error
+
+          userId = account.userId
+        }
       }
 
       const token = await reply.jwtSign(
         {
-          sub: user.id,
+          sub: userId,
         },
         {
           sign: {
