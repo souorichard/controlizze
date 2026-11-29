@@ -4,9 +4,12 @@ interface ActionSuccess {
   savedUrl?: string | null
 }
 
-interface ActionError {
+export interface ActionError {
   success: false
   message: string
+  status?: number
+  errors?: { path: string[]; message: string }[]
+  retryAfter?: string
 }
 
 export type ActionResponse = ActionSuccess | ActionError

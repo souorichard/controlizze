@@ -1,6 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -19,6 +20,7 @@ interface OrgFormProps {
 
 export function OrgForm({ viewMode = 'card' }: OrgFormProps) {
   const router = useRouter()
+  const queryClient = useQueryClient()
 
   const {
     register,
@@ -41,6 +43,7 @@ export function OrgForm({ viewMode = 'card' }: OrgFormProps) {
       return
     }
 
+    await queryClient.invalidateQueries({ queryKey: ['orgs'] })
     toast.success(message)
     router.back()
   }

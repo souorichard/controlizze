@@ -69,7 +69,7 @@ it('uses the configured sender and escapes all dynamic fields in the invite HTML
 })
 
 it.each([
-  [sendRecoverPasswordEmail, '/sessions/forgot-password/reset'],
+  [sendRecoverPasswordEmail, '/auth/forgot-password/reset'],
   [sendVerifyEmailEmail, '/auth/verify-email'],
 ] as const)('escapes account names and encodes codes for the %s template', async (sendMessage, path) => {
   await expect(sendMessage({ to, code, userName })).resolves.toBe(true)
@@ -80,6 +80,16 @@ it.each([
   expect(message.html).not.toContain(userName)
   expect(message.html).toContain(
     `href="https://controlizze.example${path}?code=abc%26%22%3E%3Cdef"`,
+  )
+})
+
+it('states the one-hour lifetime in the verification email', async () => {
+  await sendVerifyEmailEmail({ to, code, userName })
+
+  expect(send).toHaveBeenCalledOnce()
+  const [message] = send.mock.calls[0]
+  expect(message.html).toContain(
+    'This link expires in <strong>1 hour</strong>.',
   )
 })
 

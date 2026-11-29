@@ -61,7 +61,7 @@ export function VerifyEmailWrapper({ code }: VerifyEmailWrapperProps) {
             Email verified successfully!
           </h1>
           <p className="text-muted-foreground">
-            Please wait, you will be redirected to the login page
+            Please wait while we redirect you.
           </p>
         </div>
       </div>

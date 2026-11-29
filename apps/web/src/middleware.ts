@@ -1,12 +1,17 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
+import { emailVerificationPath } from './utils/email-verification'
 import { getUrl } from './utils/get-url'
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get('auth-token')
   const { pathname } = request.nextUrl
 
-  if (pathname.includes('/auth') && token) {
+  if (
+    pathname !== emailVerificationPath &&
+    pathname.includes('/auth') &&
+    token
+  ) {
     return NextResponse.redirect(new URL(getUrl('/')))
   }
 

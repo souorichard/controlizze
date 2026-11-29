@@ -83,6 +83,12 @@ Estas convenções se aplicam a `apps/web`. Para a API e os demais pacotes do mo
 - Mantenha os imports em uma direção. `app/` compõe features e componentes compartilhados. Features usam os módulos compartilhados e a camada HTTP. Componentes e utilitários compartilhados são independentes de `app/` e das features. Use imports diretos e verifique o grafo ao mover arquivos ou introduzir uma dependência entre features, para evitar ciclos.
 - Componha a interface com as partes existentes de `Card` e `List`. Extraia abstrações quando houver reutilização concreta e uma responsabilidade clara. Mantenha a lógica específica de domínio dentro da feature.
 
+#### Tests
+
+- Use Vitest no ambiente Node, na mesma versão resolvida pela API. Coloque os arquivos `*.test.ts` junto aos módulos testados e importe as APIs de teste de `vitest`.
+- Use o alias `@/` para `src/` conforme o tsconfig. Simule integrações externas nos testes unitários.
+- Execute `pnpm --filter @controlizze/web test` para uma rodada e `pnpm --filter @controlizze/web test:watch` para acompanhar alterações.
+
 ## UI and design system
 
 - Preserve a identidade visual do Controlizze.

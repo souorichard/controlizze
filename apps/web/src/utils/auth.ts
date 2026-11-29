@@ -4,6 +4,25 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getMembership } from '@/http/orgs/get-membership'
 import { getAccount } from '@/http/users/get-account'
+import { actionError } from './action-error'
+import {
+  emailVerificationRequiredUrl,
+  isEmailVerificationRequired,
+} from './email-verification'
+
+async function handleAuthError(error: unknown): Promise<never> {
+  if (error instanceof HTTPError) {
+    if (error.response.status === 401) {
+      redirect('/api/auth/sign-out')
+    }
+
+    if (isEmailVerificationRequired(await actionError(error))) {
+      redirect(emailVerificationRequiredUrl)
+    }
+  }
+
+  throw error
+}
 
 export async function getCurrentOrg() {
   const cookieStore = await cookies()
@@ -18,9 +37,12 @@ async function getCurrentMembership() {
     return null
   }
 
-  const { membership } = await getMembership(org as string)
-
-  return membership
+  try {
+    const { membership } = await getMembership(org)
+    return membership
+  } catch (error) {
+    return await handleAuthError(error)
+  }
 }
 
 export async function ability() {
@@ -51,10 +73,6 @@ export async function auth() {
 
     return { user }
   } catch (error) {
-    if (error instanceof HTTPError && error.response.status === 401) {
-      redirect('/api/auth/sign-out')
-    }
-
-    throw error
+    return await handleAuthError(error)
   }
 }

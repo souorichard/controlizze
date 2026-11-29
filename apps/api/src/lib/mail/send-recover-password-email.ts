@@ -16,7 +16,7 @@ export async function sendRecoverPasswordEmail({
   userName,
 }: SendRecoverPasswordEmailProps) {
   const recoverUrl = escapeHtml(
-    `${env.WEB_URL}/sessions/forgot-password/reset?code=${encodeURIComponent(code)}`,
+    `${env.WEB_URL}/auth/forgot-password/reset?code=${encodeURIComponent(code)}`,
   )
 
   const html = `<!DOCTYPE html>

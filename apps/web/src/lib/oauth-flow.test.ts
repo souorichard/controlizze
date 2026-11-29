@@ -1,9 +1,10 @@
-import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import test from 'node:test'
+import { expect, test } from 'vitest'
 import { authCookieOptions, sessionCookieOptions } from './auth-cookies.ts'
 import {
   createPkce,
+  type OAuthAttemptProof,
+  type OAuthExchange,
   oauthAttemptMaxAge,
   oauthCookieName,
   oauthRedirectUrl,
@@ -18,11 +19,10 @@ test('generates independent PKCE verifiers with a base64url SHA-256 challenge', 
   const first = createPkce()
   const second = createPkce()
 
-  assert.match(first.codeVerifier, /^[A-Za-z0-9_-]{43}$/)
-  assert.match(first.codeChallenge, /^[A-Za-z0-9_-]{43}$/)
-  assert.notEqual(first.codeVerifier, second.codeVerifier)
-  assert.equal(
-    first.codeChallenge,
+  expect(first.codeVerifier).toMatch(/^[A-Za-z0-9_-]{43}$/)
+  expect(first.codeChallenge).toMatch(/^[A-Za-z0-9_-]{43}$/)
+  expect(first.codeVerifier).not.toBe(second.codeVerifier)
+  expect(first.codeChallenge).toBe(
     createHash('sha256')
       .update(first.codeVerifier, 'ascii')
       .digest('base64url'),
@@ -32,42 +32,46 @@ test('generates independent PKCE verifiers with a base64url SHA-256 challenge', 
 test('uses HttpOnly host-only cookies with appropriate HTTPS and lifetime settings', () => {
   const development = authCookieOptions('http://localhost:3000', 'development')
   const production = authCookieOptions('https://example.test', 'production')
-  assert.deepEqual(development, {
+  expect(development).toStrictEqual({
     httpOnly: true,
     secure: false,
     sameSite: 'lax',
     path: '/',
   })
-  assert.deepEqual(production, { ...development, secure: true })
-  assert.throws(() => authCookieOptions('http://localhost:3000', 'production'))
-  assert.throws(() => authCookieOptions('http://example.test', 'development'))
-  assert.deepEqual(sessionCookieOptions('https://example.test', 'production'), {
+  expect(production).toStrictEqual({ ...development, secure: true })
+  expect(() =>
+    authCookieOptions('http://localhost:3000', 'production'),
+  ).toThrow()
+  expect(() =>
+    authCookieOptions('http://example.test', 'development'),
+  ).toThrow()
+  expect(
+    sessionCookieOptions('https://example.test', 'production'),
+  ).toStrictEqual({
     ...production,
     maxAge: 604800,
   })
-  assert.equal(oauthAttemptMaxAge, 600)
-  assert.match(
-    oauthCookieName('GOOGLE', state, production.secure),
+  expect(oauthAttemptMaxAge).toBe(600)
+  expect(oauthCookieName('GOOGLE', state, production.secure)).toMatch(
     /^__Host-oauth-google-/,
   )
-  assert.match(
-    oauthCookieName('GOOGLE', state, development.secure),
+  expect(oauthCookieName('GOOGLE', state, development.secure)).toMatch(
     /^oauth-google-/,
   )
 })
 
+type OAuthOperations = Parameters<typeof resolveOAuthCallback>[3]
+type ExchangeResult = Awaited<ReturnType<OAuthOperations['exchange']>>
+
 function makeOperations(
-  entries = [],
-  result = { token: 'local-session-token' },
+  entries: [string, string][] = [],
+  result: ExchangeResult | Error = { token: 'local-session-token' },
 ) {
   const cookies = new Map(entries)
-  const reads = []
-  const cancellations = []
-  const exchanges = []
-  return {
-    reads,
-    cancellations,
-    exchanges,
+  const reads: string[] = []
+  const cancellations: OAuthAttemptProof[] = []
+  const exchanges: OAuthExchange[] = []
+  const operations: OAuthOperations = {
     readVerifier(name) {
       reads.push(name)
       return cookies.get(name)
@@ -81,6 +85,7 @@ function makeOperations(
       return result
     },
   }
+  return { ...operations, reads, cancellations, exchanges }
 }
 
 test('valid callbacks exchange only the proof for their provider and attempt', async () => {
@@ -103,15 +108,15 @@ test('valid callbacks exchange only the proof for their provider and attempt', a
     true,
     operations,
   )
-  assert.deepEqual(success, {
+  expect(success).toStrictEqual({
     cookieName: google,
     token: 'local-session-token',
   })
-  assert.deepEqual(operations.exchanges, [
+  expect(operations.exchanges).toStrictEqual([
     { state, code: 'google-code', codeVerifier: verifier },
   ])
-  assert.deepEqual(operations.reads, [google])
-  assert.deepEqual(operations.cancellations, [])
+  expect(operations.reads).toStrictEqual([google])
+  expect(operations.cancellations).toStrictEqual([])
 
   const parallel = await resolveOAuthCallback(
     new URLSearchParams({ state: otherState, code: 'other-code' }),
@@ -119,8 +124,8 @@ test('valid callbacks exchange only the proof for their provider and attempt', a
     true,
     operations,
   )
-  assert.equal(parallel.cookieName, other)
-  assert.equal(operations.exchanges[1].codeVerifier, 'E'.repeat(43))
+  expect(parallel.cookieName).toBe(other)
+  expect(operations.exchanges[1].codeVerifier).toBe('E'.repeat(43))
 })
 
 test('missing, duplicated or malformed states and mismatched cookies do not reach the API', async () => {
@@ -137,24 +142,22 @@ test('missing, duplicated or malformed states and mismatched cookies do not reac
     new URLSearchParams({ state: 'invalid', code: 'code' }),
     new URLSearchParams({ state: otherState, code: 'code' }),
   ]) {
-    assert.deepEqual(
+    expect(
       await resolveOAuthCallback(params, 'GOOGLE', false, operations),
-      {
-        notice: 'sign-in-expired',
-      },
-    )
+    ).toStrictEqual({
+      notice: 'sign-in-expired',
+    })
   }
-  assert.deepEqual(
+  expect(
     await resolveOAuthCallback(
       new URLSearchParams({ state, code: 'code' }),
       'GITHUB',
       false,
       operations,
     ),
-    { notice: 'sign-in-expired' },
-  )
-  assert.deepEqual(operations.cancellations, [])
-  assert.deepEqual(operations.exchanges, [])
+  ).toStrictEqual({ notice: 'sign-in-expired' })
+  expect(operations.cancellations).toStrictEqual([])
+  expect(operations.exchanges).toStrictEqual([])
 })
 
 test('cancellation and malformed callbacks close only the matched attempt', async () => {
@@ -170,7 +173,7 @@ test('cancellation and malformed callbacks close only the matched attempt', asyn
     false,
     operations,
   )
-  assert.deepEqual(cancelled, { cookieName, notice: 'sign-in-cancelled' })
+  expect(cancelled).toStrictEqual({ cookieName, notice: 'sign-in-cancelled' })
 
   for (const params of [
     new URLSearchParams({ state }),
@@ -186,16 +189,15 @@ test('cancellation and malformed callbacks close only the matched attempt', asyn
       iss: 'https://wrong.example.test',
     }),
   ]) {
-    assert.deepEqual(
+    expect(
       await resolveOAuthCallback(params, 'GOOGLE', false, operations),
-      {
-        cookieName,
-        notice: 'sign-in-failed',
-      },
-    )
+    ).toStrictEqual({
+      cookieName,
+      notice: 'sign-in-failed',
+    })
   }
-  assert.equal(operations.cancellations.length, 5)
-  assert.deepEqual(operations.exchanges, [])
+  expect(operations.cancellations.length).toBe(5)
+  expect(operations.exchanges).toStrictEqual([])
 })
 
 test('a timeout or conflict leaves the session untouched and returns a local notice', async () => {
@@ -208,29 +210,26 @@ test('a timeout or conflict leaves the session untouched and returns a local not
   const conflict = makeOperations([[cookieName, verifier]], {
     notice: 'use-original-sign-in',
   })
-  assert.deepEqual(
+  expect(
     await resolveOAuthCallback(params, 'GITHUB', true, timeout),
-    {
-      cookieName,
-      notice: 'sign-in-failed',
-    },
-  )
-  assert.deepEqual(
+  ).toStrictEqual({
+    cookieName,
+    notice: 'sign-in-failed',
+  })
+  expect(
     await resolveOAuthCallback(params, 'GITHUB', true, conflict),
-    {
-      cookieName,
-      notice: 'use-original-sign-in',
-    },
-  )
-  assert.equal(timeout.exchanges.length, 1)
-  assert.equal(conflict.exchanges.length, 1)
+  ).toStrictEqual({
+    cookieName,
+    notice: 'use-original-sign-in',
+  })
+  expect(timeout.exchanges.length).toBe(1)
+  expect(conflict.exchanges.length).toBe(1)
 })
 
 test('redirects to a fresh URL without callback parameters or a caller-supplied destination', () => {
   const configured = 'https://example.test'
-  assert.equal(oauthRedirectUrl(configured).href, 'https://example.test/')
-  assert.equal(
-    oauthRedirectUrl(configured, 'sign-in-cancelled').href,
+  expect(oauthRedirectUrl(configured).href).toBe('https://example.test/')
+  expect(oauthRedirectUrl(configured, 'sign-in-cancelled').href).toBe(
     'https://example.test/auth/sign-in?notice=sign-in-cancelled',
   )
 })

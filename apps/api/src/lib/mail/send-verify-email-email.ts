@@ -88,7 +88,7 @@ export async function sendVerifyEmailEmail({
                       <tr>
                         <td style="border-top:1px solid #f4f4f5;padding:20px 40px;">
                           <p style="margin:0;font-size:12px;color:#a1a1aa;line-height:1.7;">
-                            This link expires in <strong>24 hours</strong>. If you didn't create a Controlizze account, you can safely ignore this email.
+                            This link expires in <strong>1 hour</strong>. If you didn't create a Controlizze account, you can safely ignore this email.
                           </p>
                         </td>
                       </tr>

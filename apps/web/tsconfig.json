@@ -2,6 +2,7 @@
   "extends": "@controlizze/tsconfig/next.json",
   "include": ["src/**/*", "@types/*.d.ts"],
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "paths": {
       "@/*": ["./src/*"]
     }

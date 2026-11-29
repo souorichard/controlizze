@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidateTag } from 'next/cache'
+import { updateTag } from 'next/cache'
 import { createOrg } from '@/http/orgs/create-org'
 import { getOrgs } from '@/http/orgs/get-orgs'
 import type { ActionResponse } from '@/interfaces/action'
@@ -14,9 +14,9 @@ export async function createOrgAction({
   try {
     await createOrg({ name, description })
 
-    revalidateTag('orgs', 'max')
+    updateTag('orgs')
   } catch (error) {
-    await actionError(error)
+    return await actionError(error)
   }
 
   return {

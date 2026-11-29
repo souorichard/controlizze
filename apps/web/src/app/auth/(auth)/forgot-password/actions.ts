@@ -19,6 +19,7 @@ export async function requestPasswordRecoverAction({
 
   return {
     success: true,
-    message: 'Password recovery email sent successfully!',
+    message:
+      'If an account exists for this email, check your inbox for password reset instructions.',
   }
 }

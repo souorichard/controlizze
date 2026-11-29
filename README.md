@@ -106,7 +106,7 @@ Use the same Web origin in `NEXT_PUBLIC_WEB_URL` (Web), `WEB_URL` (API) and both
 
 Keep callback query strings, OAuth request and response bodies, and authentication headers and cookies out of proxy, access and tracing logs. The application rate limit for registering and cancelling attempts is per API instance and source IP. Validate the limit against the Web server's egress IP in the deployment environment.
 
-Run the Web OAuth tests from `apps/web` with `node --experimental-strip-types --test src/lib/oauth-flow.test.mjs`.
+Run the Web OAuth tests with `pnpm --filter @controlizze/web test src/lib/oauth-flow.test.ts`.
 
 Before enabling the release, verify real Google and GitHub sign-ins in staging using test accounts. Confirm consent and cancellation, PKCE exchange, a private verified GitHub email, and an expired or reused callback. Check that the browser returns to a clean local URL and that HTTPS session cookies survive normal navigation and are removed on logout. The GitHub callback can be checked via the existing action in a staging harness. Its button remains disabled in the shipped UI.
 
