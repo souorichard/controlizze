@@ -236,8 +236,11 @@ describe('OAuth attempts', () => {
       .post(createPath)
       .send({ provider: 'GOOGLE', codeChallenge: 'C'.repeat(43) })
     expect(limited.status).toBe(429)
-    expect(limited.headers['retry-after']).toBeDefined()
-    expect(limited.body).toEqual({ message: 'Too many OAuth requests' })
+    const retryAfter = limited.headers['retry-after']
+    expect(Number(retryAfter)).toBeGreaterThan(0)
+    expect(limited.body).toEqual({
+      message: `Too many requests, please try again in ${retryAfter} seconds`,
+    })
     expect(await db.select().from(schema.oauthAttempts)).toHaveLength(1)
   })
 })

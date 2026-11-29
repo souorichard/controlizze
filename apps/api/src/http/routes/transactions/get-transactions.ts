@@ -30,8 +30,8 @@ export const getTransactions: FastifyPluginAsyncZod = async (app) => {
           categorySlug: z.string().optional(),
           startDate: z.coerce.date().optional(),
           endDate: z.coerce.date().optional(),
-          page: z.coerce.number().min(1).default(1),
-          perPage: z.coerce.number().min(1).max(50).default(10),
+          page: z.coerce.number().int().min(1).default(1),
+          perPage: z.coerce.number().int().min(1).max(50).default(10),
         }),
         response: {
           200: z.object({

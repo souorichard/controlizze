@@ -4,13 +4,15 @@ import z from 'zod'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { calculateNextExecutionDate } from '../../../services/recurrences/calculate-next-execution-date.ts'
-import { realToCents } from '../../../utils/amount-converter.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
+  amountInCentsSchema,
   frequencySchema,
+  recurrenceDateSchema,
+  recurrenceIntervalSchema,
   recurrenceStatusSchema,
   typeSchema,
 } from '../../schemas.ts'
@@ -32,12 +34,12 @@ export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
             description: z.string().nullable().optional(),
             type: typeSchema.default('EXPENSE'),
             categoryId: z.uuid(),
-            amount: z.coerce.number(),
+            amount: amountInCentsSchema,
             status: recurrenceStatusSchema.default('ACTIVE'),
             frequency: frequencySchema.default('MONTHLY'),
-            interval: z.coerce.number(),
-            startDate: z.coerce.date(),
-            endDate: z.coerce.date().optional(),
+            interval: recurrenceIntervalSchema,
+            startDate: recurrenceDateSchema,
+            endDate: recurrenceDateSchema.optional(),
           })
           .superRefine((data, ctx) => {
             if (data.endDate && data.endDate <= data.startDate) {
@@ -75,7 +77,7 @@ export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
         description,
         type,
         categoryId,
-        amount,
+        amount: amountInCents,
         status,
         frequency,
         interval,
@@ -101,17 +103,26 @@ export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
       }
 
       const recurrence = await db.transaction(async (tx) => {
-        const amountInCents = realToCents(amount)
         const now = new Date()
-        const shouldCreateFirstTransaction = startDate <= now
+        const shouldCreateFirstTransaction =
+          status === 'ACTIVE' && startDate <= now
 
-        const nextExecutionDate = shouldCreateFirstTransaction
-          ? calculateNextExecutionDate({
-              date: startDate,
-              frequency,
-              interval,
-            })
-          : startDate
+        let nextExecutionDate = startDate
+        try {
+          const following = calculateNextExecutionDate({
+            date: startDate,
+            frequency,
+            interval,
+          })
+          if (shouldCreateFirstTransaction) nextExecutionDate = following
+        } catch (error) {
+          if (error instanceof RangeError) {
+            throw new BadRequestError(
+              'Recurrence exceeds the supported date range',
+            )
+          }
+          throw error
+        }
 
         const [createdRecurrence] = await tx
           .insert(schema.recurrences)

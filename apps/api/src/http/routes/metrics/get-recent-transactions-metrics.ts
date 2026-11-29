@@ -20,7 +20,7 @@ export const getRecentTransactionsMetrics: FastifyPluginAsyncZod = async (
           slug: z.string(),
         }),
         querystring: z.object({
-          limit: z.coerce.number().min(1).max(10).optional().default(5),
+          limit: z.coerce.number().int().min(1).max(10).optional().default(5),
         }),
         response: {
           200: z.object({

@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod'
 import { env } from '../env.ts'
 import { BadRequestError } from './errors/bad-request-error.ts'
@@ -9,15 +9,24 @@ import { UnauthorizedError } from './errors/unauthorized-error.ts'
 
 type FastifyErrorHandler = FastifyInstance['errorHandler']
 
+export function sendRateLimitError(reply: FastifyReply) {
+  const retryAfter = reply.getHeader('Retry-After')
+  const message =
+    retryAfter === undefined
+      ? 'Too many requests'
+      : `Too many requests, please try again in ${retryAfter} seconds`
+
+  return reply.status(429).send({ message })
+}
+
 export const errorHandler: FastifyErrorHandler = (error, _, reply) => {
   if (hasZodFastifySchemaValidationErrors(error)) {
     return reply.status(400).send({
       statusCode: 400,
       message: 'Validation error',
-      // biome-ignore lint/suspicious/noExplicitAny: Zod/Fastify validation error shape is dynamic and not fully typed here
-      errors: error.validation.map((err: any) => ({
-        path: err.params?.issue?.path ?? [],
-        message: err.message,
+      errors: error.validation.map(({ instancePath, message }) => ({
+        path: instancePath.split('/').filter(Boolean),
+        message,
       })),
     })
   }
@@ -40,6 +49,26 @@ export const errorHandler: FastifyErrorHandler = (error, _, reply) => {
 
   if (error instanceof UnauthorizedError) {
     return reply.status(401).send({ message: error.message })
+  }
+
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'statusCode' in error &&
+    error.statusCode === 429
+  ) {
+    return sendRateLimitError(reply)
+  }
+
+  if (error instanceof Error && 'code' in error) {
+    switch (error.code) {
+      case 'FST_ERR_CTP_INVALID_JSON_BODY':
+      case 'FST_ERR_CTP_EMPTY_JSON_BODY':
+      case 'FST_ERR_CTP_INVALID_CONTENT_LENGTH':
+        return reply.status(400).send({ message: error.message })
+      case 'FST_ERR_CTP_INVALID_MEDIA_TYPE':
+        return reply.status(415).send({ message: error.message })
+    }
   }
 
   if (env.NODE_ENV !== 'production') {

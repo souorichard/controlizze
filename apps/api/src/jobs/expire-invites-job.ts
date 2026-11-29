@@ -1,10 +1,10 @@
 import { and, eq, lt } from 'drizzle-orm'
 import { db } from '../db/index.ts'
 import { invites } from '../db/schema/invites.ts'
-import { createJob } from '../utils/create-job.ts'
+import { createJob } from './create-job.ts'
 
 export function expireInvitesJob() {
-  createJob({
+  return createJob({
     name: 'ExpireInvitesJob',
     fn: async () => {
       await db

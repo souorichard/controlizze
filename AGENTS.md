@@ -140,6 +140,16 @@ Estas convenções se aplicam ao domínio de Metrics em `apps/api`.
 - Leia os totais relacionados de uma métrica na mesma instrução SQL, incluindo o total atual e o anterior ou a abertura e a série mensal. Reutilize agregações com semântica equivalente. O snapshot é consistente dentro da instrução. Requisições independentes podem observar snapshots diferentes.
 - Controle o relógio nos cenários temporais dos testes de regressão. Cubra fronteiras temporais, meses vazios, status, isolamento entre organizações, precisão, `0` e `null`, contagem de consultas e consistência sob escrita concorrente.
 
+### API Recurrences and Jobs
+
+Estas convenções se aplicam a Recurrences e Jobs em `apps/api`.
+
+- Mantenha validação e autorização nas rotas e o cálculo do calendário e a geração nos services. Use `America/Sao_Paulo`, intervalos inteiros positivos e `startDate` como âncora para meses e anos. Trate `endDate` como um instante inclusivo e exclua da geração os cursores posteriores ao encerramento.
+- Gere o primeiro lançamento apenas para recorrências ativas e vencidas. Recalcule a agenda quando seus parâmetros mudarem ou houver retomada, preservando o histórico e deixando de fora o período pausado.
+- Revalide a ocorrência sob `FOR UPDATE SKIP LOCKED`. Grave os lançamentos e o avanço da agenda na mesma transação. Recupere até 10 ocorrências por recorrência e 100 por rodada. Em caso de conflito, confirme as ocorrências anteriores do lote, preserve o lançamento existente e mantenha o cursor na ocorrência ocupada. Registre a falha e prossiga com as demais recorrências.
+- Inicie os jobs após `listen()` e mantenha os handles. No encerramento, bloqueie novos disparos, aguarde as tarefas ativas e feche o pool depois dos jobs e do Fastify. Preserve a proteção local contra sobreposição e o isolamento de falhas.
+- Use `America/Sao_Paulo` explicitamente nos agendamentos. Execute a geração a cada cinco minutos e a limpeza OAuth a cada dez minutos. Em produção, limpe tokens expirados e atualize convites à meia-noite. Preserve as verificações de expiração nos fluxos que consomem credenciais.
+
 ## Validation
 
 Após implementar uma alteração autorizada:

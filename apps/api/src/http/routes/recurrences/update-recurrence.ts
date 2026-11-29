@@ -4,13 +4,20 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
-import { realToCents } from '../../../utils/amount-converter.ts'
+import {
+  calculateExecutionDateOnOrAfter,
+  calculateNextExecutionDate,
+} from '../../../services/recurrences/calculate-next-execution-date.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
+import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { NotFoundError } from '../../errors/not-found-error.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
+  amountInCentsSchema,
   frequencySchema,
+  recurrenceDateSchema,
+  recurrenceIntervalSchema,
   recurrenceStatusSchema,
   typeSchema,
 } from '../../schemas.ts'
@@ -25,7 +32,7 @@ export const updateRecurrence: FastifyPluginAsyncZod = async (app) => {
         security: [{ bearerAuth: [] }],
         params: z.object({
           slug: z.string(),
-          recurrenceId: z.string(),
+          recurrenceId: z.uuid(),
         }),
         body: z
           .object({
@@ -33,12 +40,12 @@ export const updateRecurrence: FastifyPluginAsyncZod = async (app) => {
             description: z.string().nullable().optional(),
             type: typeSchema,
             categoryId: z.uuid(),
-            amount: z.coerce.number(),
+            amount: amountInCentsSchema,
             status: recurrenceStatusSchema,
             frequency: frequencySchema,
-            interval: z.coerce.number(),
-            startDate: z.coerce.date(),
-            endDate: z.coerce.date().optional(),
+            interval: recurrenceIntervalSchema,
+            startDate: recurrenceDateSchema,
+            endDate: recurrenceDateSchema.optional(),
           })
           .superRefine((data, ctx) => {
             if (data.endDate && data.endDate <= data.startDate) {
@@ -68,7 +75,7 @@ export const updateRecurrence: FastifyPluginAsyncZod = async (app) => {
         description,
         type,
         categoryId,
-        amount,
+        amount: amountInCents,
         status,
         frequency,
         interval,
@@ -93,52 +100,96 @@ export const updateRecurrence: FastifyPluginAsyncZod = async (app) => {
         throw new NotFoundError('Category not found')
       }
 
-      const [recurrence] = await db
-        .select({
-          id: schema.recurrences.id,
-          ownerId: schema.recurrences.ownerId,
-        })
-        .from(schema.recurrences)
-        .where(
-          and(
-            eq(schema.recurrences.id, recurrenceId),
-            eq(schema.recurrences.orgId, org.id),
-          ),
-        )
-        .limit(1)
+      await db.transaction(async (tx) => {
+        const [recurrence] = await tx
+          .select({
+            id: schema.recurrences.id,
+            ownerId: schema.recurrences.ownerId,
+            frequency: schema.recurrences.frequency,
+            interval: schema.recurrences.interval,
+            startDate: schema.recurrences.startDate,
+            endDate: schema.recurrences.endDate,
+            status: schema.recurrences.status,
+            lastGeneratedAt: schema.recurrences.lastGeneratedAt,
+          })
+          .from(schema.recurrences)
+          .where(
+            and(
+              eq(schema.recurrences.id, recurrenceId),
+              eq(schema.recurrences.orgId, org.id),
+            ),
+          )
+          .for('update')
 
-      if (!recurrence) {
-        throw new NotFoundError('Recurrence not found')
-      }
+        if (!recurrence) {
+          throw new NotFoundError('Recurrence not found')
+        }
 
-      const authRecurrence = recurrenceSchema.parse(recurrence)
+        const authRecurrence = recurrenceSchema.parse(recurrence)
 
-      if (cannot('update', authRecurrence)) {
-        throw new UnauthorizedError(
-          'You do not have permission to update this recurrence',
-        )
-      }
+        if (cannot('update', authRecurrence)) {
+          throw new UnauthorizedError(
+            'You do not have permission to update this recurrence',
+          )
+        }
 
-      await db
-        .update(schema.recurrences)
-        .set({
-          title,
-          description,
-          type,
-          categoryId,
-          amount: realToCents(amount),
-          status,
-          frequency,
-          interval,
-          startDate,
-          endDate: endDate ?? null,
-        })
-        .where(
-          and(
-            eq(schema.recurrences.id, recurrenceId),
-            eq(schema.recurrences.orgId, org.id),
-          ),
-        )
+        const scheduleChanged =
+          recurrence.frequency !== frequency ||
+          recurrence.interval !== interval ||
+          recurrence.startDate.getTime() !== startDate.getTime() ||
+          recurrence.endDate?.getTime() !== endDate?.getTime()
+        const resumed = recurrence.status !== 'ACTIVE' && status === 'ACTIVE'
+        let nextExecutionDate: Date | undefined
+        if (scheduleChanged || resumed) {
+          const now = new Date()
+          const referenceDate =
+            recurrence.lastGeneratedAt && recurrence.lastGeneratedAt >= now
+              ? new Date(recurrence.lastGeneratedAt.getTime() + 1)
+              : now
+
+          try {
+            nextExecutionDate = calculateExecutionDateOnOrAfter(
+              { startDate, frequency, interval },
+              referenceDate,
+            )
+            calculateNextExecutionDate({
+              date: nextExecutionDate,
+              startDate,
+              frequency,
+              interval,
+            })
+          } catch (error) {
+            if (error instanceof RangeError) {
+              throw new BadRequestError(
+                'Recurrence exceeds the supported date range',
+              )
+            }
+            throw error
+          }
+        }
+
+        await tx
+          .update(schema.recurrences)
+          .set({
+            title,
+            description,
+            type,
+            categoryId,
+            amount: amountInCents,
+            status,
+            frequency,
+            interval,
+            startDate,
+            endDate: endDate ?? null,
+            nextExecutionDate,
+          })
+          .where(
+            and(
+              eq(schema.recurrences.id, recurrenceId),
+              eq(schema.recurrences.orgId, org.id),
+            ),
+          )
+      })
 
       return reply.status(204).send()
     },

@@ -23,8 +23,8 @@ export const getCategories: FastifyPluginAsyncZod = async (app) => {
             .string()
             .min(3, 'Name must be at least 3 characters')
             .optional(),
-          page: z.coerce.number().min(1).default(1),
-          perPage: z.coerce.number().min(1).max(50).default(10),
+          page: z.coerce.number().int().min(1).default(1),
+          perPage: z.coerce.number().int().min(1).max(50).default(10),
         }),
         response: {
           200: z.object({

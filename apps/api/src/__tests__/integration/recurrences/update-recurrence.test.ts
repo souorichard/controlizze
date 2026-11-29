@@ -1,6 +1,9 @@
 // src/__tests__/integration/recurrences/update-recurrence.test.ts
 import supertest from 'supertest'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { db } from '../../../db/index.ts'
+import { schema } from '../../../db/schema/index.ts'
+import { generateRecurrences } from '../../../services/recurrences/generate-recurrences.ts'
 import { createTestApp } from '../../helpers/app.ts'
 import { authenticate } from '../../helpers/auth.ts'
 import { cleanDatabase } from '../../helpers/db.ts'
@@ -9,6 +12,7 @@ import {
   makeMember,
   makeOrganization,
   makeRecurrence,
+  makeTransaction,
   makeUser,
 } from '../../helpers/factories.ts'
 
@@ -47,6 +51,197 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       })
 
     expect(response.status).toBe(204)
+  })
+
+  it('recalculates the next execution when the schedule changes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-07-15T15:00:00.000Z'))
+
+    try {
+      const user = await makeUser()
+      const org = await makeOrganization(user.id)
+      const category = await makeCategory(user.id, org.id)
+      const nextExecutionDate = new Date('2026-07-10T15:00:00.000Z')
+      const recurrence = await makeRecurrence(user.id, org.id, category.id, {
+        startDate: new Date('2026-06-10T15:00:00.000Z'),
+        nextExecutionDate,
+      })
+      const token = await authenticate(app)
+      const startDate = new Date('2026-08-01T15:00:00.000Z')
+
+      const response = await supertest(app.server)
+        .put(`/orgs/${org.slug}/recurrences/${recurrence.id}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          title: recurrence.title,
+          type: 'INCOME',
+          categoryId: category.id,
+          amount: 5000,
+          status: 'ACTIVE',
+          frequency: 'WEEKLY',
+          interval: 2,
+          startDate: startDate.toISOString(),
+        })
+
+      expect(response.status).toBe(204)
+      expect(await db.select().from(schema.recurrences)).toMatchObject([
+        {
+          id: recurrence.id,
+          frequency: 'WEEKLY',
+          interval: 2,
+          startDate,
+          nextExecutionDate: startDate,
+        },
+      ])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps a paused backlog suspended and resumes at the next anchored occurrence', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-07-15T16:00:00.000Z'))
+
+    try {
+      const user = await makeUser()
+      const org = await makeOrganization(user.id)
+      const category = await makeCategory(user.id, org.id)
+      const startDate = new Date('2026-07-01T15:00:00.000Z')
+      const lastGeneratedAt = new Date('2026-07-14T15:00:00.000Z')
+      const recurrence = await makeRecurrence(user.id, org.id, category.id, {
+        startDate,
+        frequency: 'DAILY',
+        lastGeneratedAt,
+        nextExecutionDate: new Date('2026-07-15T15:00:00.000Z'),
+      })
+      const existing = await makeTransaction(user.id, org.id, {
+        recurrenceId: recurrence.id,
+        transactionDate: lastGeneratedAt,
+        status: 'PAID',
+      })
+      const token = await authenticate(app)
+      const request = (status: 'ACTIVE' | 'PAUSED') =>
+        supertest(app.server)
+          .put(`/orgs/${org.slug}/recurrences/${recurrence.id}`)
+          .set('Authorization', `Bearer ${token}`)
+          .send({
+            title: recurrence.title,
+            type: 'INCOME',
+            categoryId: category.id,
+            amount: 5000,
+            status,
+            frequency: 'DAILY',
+            interval: 1,
+            startDate: startDate.toISOString(),
+          })
+
+      expect((await request('PAUSED')).status).toBe(204)
+      vi.setSystemTime(new Date('2026-07-20T16:00:00.000Z'))
+      await expect(generateRecurrences()).resolves.toBe(0)
+      expect((await request('ACTIVE')).status).toBe(204)
+      const resumedAt = new Date('2026-07-21T15:00:00.000Z')
+      expect(await db.select().from(schema.recurrences)).toMatchObject([
+        {
+          id: recurrence.id,
+          status: 'ACTIVE',
+          lastGeneratedAt,
+          nextExecutionDate: resumedAt,
+        },
+      ])
+      await expect(generateRecurrences()).resolves.toBe(0)
+      expect(await db.select().from(schema.transactions)).toEqual([existing])
+
+      vi.setSystemTime(resumedAt)
+      await expect(generateRecurrences()).resolves.toBe(1)
+      const entries = await db.select().from(schema.transactions)
+      expect(entries).toHaveLength(2)
+      expect(entries).toContainEqual(existing)
+      expect(entries).toContainEqual(
+        expect.objectContaining({
+          recurrenceId: recurrence.id,
+          transactionDate: resumedAt,
+          status: 'PENDING',
+        }),
+      )
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('preserves the overdue cursor when only recurring transaction details change', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-07-15T15:00:00.000Z'))
+
+    try {
+      const user = await makeUser()
+      const org = await makeOrganization(user.id)
+      const category = await makeCategory(user.id, org.id)
+      const startDate = new Date('2026-07-01T15:00:00.000Z')
+      const nextExecutionDate = new Date('2026-07-10T15:00:00.000Z')
+      const recurrence = await makeRecurrence(user.id, org.id, category.id, {
+        startDate,
+        nextExecutionDate,
+        frequency: 'DAILY',
+      })
+      const token = await authenticate(app)
+      const response = await supertest(app.server)
+        .put(`/orgs/${org.slug}/recurrences/${recurrence.id}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          title: 'Renamed recurrence',
+          type: 'INCOME',
+          categoryId: category.id,
+          amount: 5000,
+          status: 'ACTIVE',
+          frequency: 'DAILY',
+          interval: 1,
+          startDate: startDate.toISOString(),
+        })
+
+      expect(response.status).toBe(204)
+      expect(await db.select().from(schema.recurrences)).toMatchObject([
+        { id: recurrence.id, title: 'Renamed recurrence', nextExecutionDate },
+      ])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it.each([
+    0, -1, 1.5,
+  ])('rejects invalid interval %s on update', async (interval) => {
+    const user = await makeUser()
+    const org = await makeOrganization(user.id)
+    const category = await makeCategory(user.id, org.id)
+    const recurrence = await makeRecurrence(user.id, org.id, category.id)
+    const token = await authenticate(app)
+    const response = await supertest(app.server)
+      .put(`/orgs/${org.slug}/recurrences/${recurrence.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        title: recurrence.title,
+        type: 'INCOME',
+        categoryId: category.id,
+        amount: 5000,
+        status: 'ACTIVE',
+        frequency: 'MONTHLY',
+        interval,
+        startDate: recurrence.startDate.toISOString(),
+      })
+
+    expect(response.status).toBe(400)
+    expect(response.body).toEqual({
+      statusCode: 400,
+      message: 'Validation error',
+      errors: [{ path: ['interval'], message: expect.any(String) }],
+    })
+    expect(await db.select().from(schema.recurrences)).toMatchObject([
+      {
+        id: recurrence.id,
+        interval: recurrence.interval,
+        nextExecutionDate: recurrence.nextExecutionDate,
+      },
+    ])
   })
 
   it('should be able to update own recurrence as MEMBER', async () => {

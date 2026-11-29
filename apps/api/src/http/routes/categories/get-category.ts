@@ -18,7 +18,7 @@ export const getCategory: FastifyPluginAsyncZod = async (app) => {
         security: [{ bearerAuth: [] }],
         params: z.object({
           slug: z.string(),
-          categoryId: z.string(),
+          categoryId: z.uuid(),
         }),
         response: {
           200: z.object({

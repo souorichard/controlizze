@@ -65,6 +65,8 @@ export const oauthErrorHandler: FastifyInstance['errorHandler'] = (
     error.statusCode >= 400 &&
     error.statusCode < 500
   ) {
+    if (error.statusCode === 429) return errorHandler(error, request, reply)
+
     return reply
       .status(error.statusCode)
       .send({ message: 'OAuth request rejected' })

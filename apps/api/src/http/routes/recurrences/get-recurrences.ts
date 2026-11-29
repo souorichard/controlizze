@@ -32,8 +32,8 @@ export const getRecurrences: FastifyPluginAsyncZod = async (app) => {
           type: typeSchema.optional(),
           status: recurrenceStatusSchema.optional(),
           frequency: frequencySchema.optional(),
-          page: z.coerce.number().min(1).default(1),
-          perPage: z.coerce.number().min(1).max(50).default(10),
+          page: z.coerce.number().int().min(1).default(1),
+          perPage: z.coerce.number().int().min(1).max(50).default(10),
         }),
         response: {
           200: z.object({

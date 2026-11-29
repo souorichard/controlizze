@@ -19,7 +19,7 @@ export const deleteRecurrence: FastifyPluginAsyncZod = async (app) => {
         security: [{ bearerAuth: [] }],
         params: z.object({
           slug: z.string(),
-          recurrenceId: z.string(),
+          recurrenceId: z.uuid(),
         }),
         response: {
           204: z.void(),

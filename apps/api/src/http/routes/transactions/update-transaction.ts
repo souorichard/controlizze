@@ -4,13 +4,12 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
-import { realToCents } from '../../../utils/amount-converter.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { NotFoundError } from '../../errors/not-found-error.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
-import { statusSchema, typeSchema } from '../../schemas.ts'
+import { amountInCentsSchema, statusSchema, typeSchema } from '../../schemas.ts'
 import { validateTransactionRecurrence } from './validate-transaction-recurrence.ts'
 
 export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
@@ -30,7 +29,7 @@ export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
           description: z.string().nullable().optional(),
           type: typeSchema,
           categoryId: z.uuid(),
-          amount: z.coerce.number(),
+          amount: amountInCentsSchema,
           status: statusSchema,
           transactionDate: z.coerce.date().optional(),
           recurrenceId: z.uuid().nullable().optional(),
@@ -54,7 +53,7 @@ export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
         description,
         type,
         categoryId,
-        amount,
+        amount: amountInCents,
         status,
         transactionDate,
         recurrenceId,
@@ -112,7 +111,7 @@ export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
           description,
           type,
           categoryId,
-          amount: realToCents(amount),
+          amount: amountInCents,
           status,
           transactionDate: transactionDate ?? new Date(),
           recurrenceId,

@@ -1,13 +1,13 @@
-import { lt } from 'drizzle-orm'
+import { lte } from 'drizzle-orm'
 import { db } from '../db/index.ts'
 import { tokens } from '../db/schema/tokens.ts'
-import { createJob } from '../utils/create-job.ts'
+import { createJob } from './create-job.ts'
 
 export function cleanExpiredTokensJob() {
-  createJob({
+  return createJob({
     name: 'CleanExpiredTokensJob',
     fn: async () => {
-      await db.delete(tokens).where(lt(tokens.expiresAt, new Date()))
+      await db.delete(tokens).where(lte(tokens.expiresAt, new Date()))
     },
     schedule: {
       production: '0 0 * * *',

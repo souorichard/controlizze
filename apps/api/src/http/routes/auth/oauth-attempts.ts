@@ -6,6 +6,7 @@ import z from 'zod'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { hashToken } from '../../../utils/hash-token.ts'
+import { sendRateLimitError } from '../../error-handler.ts'
 import {
   consumeOAuthAttempt,
   oauthAttemptProofSchema,
@@ -27,10 +28,8 @@ export const oauthAttempts: FastifyPluginAsyncZod = async (app) => {
     const result = await limit(request)
 
     if (!result.isAllowed && result.isExceeded) {
-      return reply
-        .header('Retry-After', result.ttlInSeconds)
-        .status(429)
-        .send({ message: 'Too many OAuth requests' })
+      reply.header('Retry-After', result.ttlInSeconds)
+      return sendRateLimitError(reply)
     }
   })
 
