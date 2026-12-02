@@ -5,8 +5,8 @@ import {
   ListItemContent,
   ListItemIcon,
   ListItemLeading,
-} from './list'
-import { Skeleton } from './ui/skeleton'
+} from '../list'
+import { Skeleton } from '../ui/skeleton'
 
 interface TransactionListItemSkeletonProps extends ComponentProps<'div'> {
   showActions?: boolean

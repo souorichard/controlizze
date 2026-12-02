@@ -11,8 +11,8 @@ import {
   ListItemIcon,
   ListItemLeading,
   ListItemTitle,
-} from './list'
-import { StatusBadge } from './status-badge'
+} from '../list'
+import { StatusBadge } from '../status-badge'
 
 interface TransactionListItemProps extends ComponentProps<'div'> {
   transaction: Transaction

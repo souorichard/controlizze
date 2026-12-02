@@ -10,8 +10,8 @@ import {
   MetricCardIcon,
   MetricCardLabel,
   MetricCardValue,
-} from '@/components/metric-card'
-import { MetricCardSkeleton } from '@/components/metric-card-skeleton'
+} from '@/components/metric-card/metric-card'
+import { MetricCardSkeleton } from '@/components/metric-card/metric-card-skeleton'
 import { cn } from '@/lib/utils'
 import type { PendingTransactions } from '../../types'
 
