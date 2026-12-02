@@ -1,11 +1,12 @@
 'use client'
 
-import { CircleAlert, Loader2 } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import Link from 'next/link'
 import type { ComponentProps } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/card'
 import { List } from '@/components/list'
 import { TransactionListItem } from '@/components/transaction-list-item'
+import { TransactionListItemSkeleton } from '@/components/transaction-list-item-skeleton'
 import { useOrg } from '@/hooks/use-org'
 import type { Transaction } from '@/interfaces/transaction'
 import { cn } from '@/lib/utils'
@@ -42,9 +43,10 @@ export function RecentTransactionsCard({
 
       <CardContent flush>
         {isLoading ? (
-          <div className="h-62.5 px-5 py-3 flex items-center justify-center gap-2 bg-popover/80">
-            <Loader2 className="size-3.5 text-muted-foreground animate-spin" />
-          </div>
+          Array.from({ length: 5 }).map((_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: This is a skeleton component, so using the index as a key is acceptable here.
+            <TransactionListItemSkeleton key={i} />
+          ))
         ) : isError ? (
           <div className="h-62.5 px-5 py-3 flex items-center justify-center gap-2 bg-popover/80">
             <div className="size-7 flex items-center justify-center bg-danger/10 rounded-md">

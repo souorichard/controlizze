@@ -10,7 +10,7 @@ export function ListItem({ className, ...props }: ComponentProps<'div'>) {
     <div
       data-slot="list-item"
       className={cn(
-        'h-15 px-5 flex items-center gap-4 transition-colors not-last:border-b hover:bg-surface',
+        'group h-15 px-5 flex items-center gap-4 transition-colors not-last:border-b hover:bg-surface',
         className,
       )}
       {...props}

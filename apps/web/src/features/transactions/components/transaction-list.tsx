@@ -1,8 +1,10 @@
-import { CircleAlert, Loader2 } from 'lucide-react'
+import { CircleAlert, EllipsisVertical } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Card, CardContent } from '@/components/card'
 import { List } from '@/components/list'
 import { TransactionListItem } from '@/components/transaction-list-item'
+import { TransactionListItemSkeleton } from '@/components/transaction-list-item-skeleton'
+import { Button } from '@/components/ui/button'
 import type { Transaction } from '@/interfaces/transaction'
 
 interface TransactionListProps extends ComponentProps<'div'> {
@@ -24,9 +26,10 @@ export function TransactionList({
     <Card className={className} {...props}>
       <CardContent flush>
         {isLoading ? (
-          <div className="h-62.5 px-5 py-3 flex items-center justify-center gap-2 bg-popover/80">
-            <Loader2 className="size-3.5 text-muted-foreground animate-spin" />
-          </div>
+          Array.from({ length: 10 }).map((_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: This is a skeleton component, so using the index as a key is acceptable here.
+            <TransactionListItemSkeleton key={i} showActions />
+          ))
         ) : isError ? (
           <div className="h-62.5 px-5 py-3 flex items-center justify-center gap-2 bg-popover/80">
             <div className="size-7 flex items-center justify-center bg-danger/10 rounded-md">
@@ -51,6 +54,11 @@ export function TransactionList({
               <TransactionListItem
                 key={transaction.id}
                 transaction={transaction}
+                actions={
+                  <Button size="icon" variant="ghost">
+                    <EllipsisVertical className="size-4" />
+                  </Button>
+                }
               />
             ))}
           </List>

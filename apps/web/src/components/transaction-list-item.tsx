@@ -1,5 +1,5 @@
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import type { Transaction } from '@/interfaces/transaction'
 import { dayjs } from '@/lib/dayjs'
 import { cn } from '@/lib/utils'
@@ -16,11 +16,13 @@ import { StatusBadge } from './status-badge'
 
 interface TransactionListItemProps extends ComponentProps<'div'> {
   transaction: Transaction
+  actions?: ReactNode
 }
 
 export function TransactionListItem({
   className,
   transaction,
+  actions,
   ...props
 }: TransactionListItemProps) {
   const isIncome = transaction.type === 'income'
@@ -91,6 +93,12 @@ export function TransactionListItem({
           })}
         </p>
       </ListItemCell>
+
+      {actions && (
+        <ListItemCell className="w-8 shrink-0 md:opacity-0 md:transition-opacity md:group-hover:opacity-100">
+          {actions}
+        </ListItemCell>
+      )}
     </ListItem>
   )
 }
