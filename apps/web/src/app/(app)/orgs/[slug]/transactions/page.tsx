@@ -5,7 +5,7 @@ import {
   ContainerContentHeader,
   ContainerContentTitle,
 } from '@/components/container'
-import { TransactionsView } from './_components/transactions-view'
+import { TransactionView } from '@/features/transactions/components/transaction-view'
 
 export const metadata: Metadata = {
   title: 'Transactions',
@@ -21,7 +21,7 @@ export default function TransactionsPage() {
         </ContainerContentDescription>
       </ContainerContentHeader>
 
-      <TransactionsView />
+      <TransactionView />
     </ContainerContent>
   )
 }

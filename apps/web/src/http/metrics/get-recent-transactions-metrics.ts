@@ -1,21 +1,13 @@
 import type { Transaction } from '@/interfaces/transaction'
 import { api } from '../api-client'
 
-type RecentTransaction = Omit<
-  Transaction,
-  'owner' | 'createdAt' | 'description' | 'category'
-> & {
-  description: Transaction['description'] | null
-  category: Transaction['category'] | null
-}
-
 interface GetRecentTransactionsMetricsRequest {
   org: string
   limit?: string
 }
 
 interface GetRecentTransactionsMetricsResponse {
-  transactions: RecentTransaction[]
+  transactions: Transaction[]
 }
 
 export async function getRecentTransactionsMetrics({

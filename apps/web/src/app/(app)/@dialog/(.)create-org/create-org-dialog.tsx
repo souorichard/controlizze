@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { OrgForm } from '@/features/organizations/components/org-form'
+import { OrgForm } from '@/features/orgs/components/org-form'
 
 export function CreateOrgDialog() {
   return (

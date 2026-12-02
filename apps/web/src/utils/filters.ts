@@ -1,9 +1,9 @@
 import type { ReadonlyURLSearchParams } from 'next/navigation'
-import type { TransactionsFilter } from '@/interfaces/transaction'
+import type { TransactionFilters } from '@/interfaces/transaction-filters'
 
 export function getTransactionsFilter(
   searchParams: ReadonlyURLSearchParams,
-): TransactionsFilter {
+): TransactionFilters {
   const page = searchParams.get('page') ?? '1'
   const perPage = searchParams.get('perPage') ?? '10'
 
@@ -14,7 +14,7 @@ export function getTransactionsFilter(
   const startDate = searchParams.get('startDate')
   const endDate = searchParams.get('endDate')
 
-  const filters: TransactionsFilter = { page, perPage }
+  const filters: TransactionFilters = { page, perPage }
 
   if (title) filters.title = title
   if (type === 'expense' || type === 'income') filters.type = type

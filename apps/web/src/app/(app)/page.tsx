@@ -10,7 +10,7 @@ import {
   ContainerMain,
 } from '@/components/container'
 import { Header } from '@/components/header'
-import { OrgSelector } from '@/features/organizations/components/org-selector'
+import { OrgSelector } from '@/features/orgs/components/org-selector'
 
 export const metadata: Metadata = {
   title: 'Home',

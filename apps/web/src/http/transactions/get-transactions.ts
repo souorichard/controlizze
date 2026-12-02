@@ -1,12 +1,10 @@
-import type {
-  HttpTransactionsFilter,
-  Transaction,
-} from '@/interfaces/transaction'
+import type { Transaction } from '@/interfaces/transaction'
+import type { HttpTransactionFilters } from '@/interfaces/transaction-filters'
 import { api } from '../api-client'
 
 interface GetTransactionsRequest {
   org: string
-  filters: HttpTransactionsFilter
+  filters: HttpTransactionFilters
 }
 
 interface GetTransactionsResponse {

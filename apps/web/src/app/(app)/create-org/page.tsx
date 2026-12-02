@@ -9,7 +9,7 @@ import {
   ContainerMain,
 } from '@/components/container'
 import { Header } from '@/components/header'
-import { OrgForm } from '@/features/organizations/components/org-form'
+import { OrgForm } from '@/features/orgs/components/org-form'
 
 export const metadata: Metadata = {
   title: 'Create organization',

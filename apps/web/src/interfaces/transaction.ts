@@ -1,15 +1,19 @@
+export type TransactionType = 'income' | 'expense'
+
+export type TransactionStatus = 'pending' | 'paid' | 'canceled'
+
 export interface Transaction {
   id: string
   title: string
-  description: string
-  type: Type
+  description: string | null
+  type: TransactionType
   category: {
     id: string
     name: string
     color: string
-  }
+  } | null
   amount: number
-  status: Status
+  status: TransactionStatus
   transactionDate: string
   owner: {
     id: string
@@ -17,26 +21,4 @@ export interface Transaction {
     avatarUrl: string | null
   }
   createdAt: string
-}
-
-export interface TransactionsFilter {
-  page?: string
-  perPage?: string
-  title?: string
-  type?: Type
-  status?: Status
-  category?: string
-  startDate?: string
-  endDate?: string
-}
-
-export interface HttpTransactionsFilter {
-  page?: number
-  perPage?: number
-  title?: string
-  type?: HttpType
-  status?: HttpStatus
-  categorySlug?: string
-  startDate?: string
-  endDate?: string
 }
