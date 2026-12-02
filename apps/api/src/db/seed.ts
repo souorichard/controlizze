@@ -1,403 +1,398 @@
 import { hash } from 'bcryptjs'
+import { uuidv7 } from 'uuidv7'
+import { env } from '../env.ts'
+import { getMetricsMonthPeriod } from '../services/metrics/get-metrics-month-period.ts'
+import {
+  calculateNextExecutionDate,
+  parseRecurrenceDateInput,
+} from '../services/recurrences/calculate-next-execution-date.ts'
+import { realToCents } from '../utils/amount-converter.ts'
 import { createAvatar } from '../utils/create-avatar.ts'
 import { createSlug } from '../utils/create-slug.ts'
 import { db } from './index.ts'
 import { schema } from './schema/index.ts'
 
-async function cleanDatabase() {
-  console.log('🧹 Cleaning existing data...')
+type SeedTransaction = Omit<
+  typeof schema.transactions.$inferInsert,
+  'id' | 'orgId' | 'ownerId'
+> & { ownerId?: string }
 
-  try {
-    // Delete in reverse order of creation (respecting foreign keys)
-    await db.delete(schema.transactions)
-    await db.delete(schema.recurrences)
-    await db.delete(schema.members)
-    await db.delete(schema.categories)
-    await db.delete(schema.organizations)
-    await db.delete(schema.authAccounts)
-    await db.delete(schema.tokens)
-    await db.delete(schema.users)
+function dateInMonth(month: string, day: number) {
+  const date = parseRecurrenceDateInput(
+    `${month}-${String(day).padStart(2, '0')}T09:00:00`,
+  )
 
-    console.log('✅ Database cleaned successfully')
-  } catch (error) {
-    console.error('❌ Error cleaning database:', error)
-    throw error
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
+    throw new Error('Invalid demo transaction date.')
   }
+
+  return date
 }
 
 async function seed() {
-  console.log('🌱 Starting database seed...')
-
-  await cleanDatabase()
-
-  try {
-    // 1. Create test users
-    console.log('📝 Creating test users...')
-
-    const passwordHash = await hash('hashed_password_123', 8)
-
-    const user1 = await db
-      .insert(schema.users)
-      .values({
-        name: 'John Doe',
-        email: 'john@example.com',
-        passwordHash,
-        avatarUrl: createAvatar('John Doe', 'bottts-neutral'),
-      })
-      .returning()
-      .then((result) => result[0])
-
-    const user2 = await db
-      .insert(schema.users)
-      .values({
-        name: 'Jane Smith',
-        email: 'jane@example.com',
-        passwordHash,
-        avatarUrl: createAvatar('Jane Smith', 'bottts-neutral'),
-      })
-      .returning()
-      .then((result) => result[0])
-
-    const user3 = await db
-      .insert(schema.users)
-      .values({
-        name: 'Bob Johnson',
-        email: 'bob@example.com',
-        passwordHash,
-        avatarUrl: createAvatar('Bob Johnson', 'bottts-neutral'),
-      })
-      .returning()
-      .then((result) => result[0])
-
-    console.log(`✅ Created ${3} users`)
-
-    // 2. Create test organizations
-    console.log('🏢 Creating test organizations...')
-    const orgSlug1 = createSlug('Acme Corp')
-    const org1 = await db
-      .insert(schema.organizations)
-      .values({
-        name: 'Acme Corp',
-        slug: orgSlug1,
-        ownerId: user1.id,
-        avatarUrl: createAvatar('Acme Corp', 'glass'),
-      })
-      .returning()
-      .then((result) => result[0])
-
-    const orgSlug2 = createSlug('Tech Startup')
-    const org2 = await db
-      .insert(schema.organizations)
-      .values({
-        name: 'Tech Startup',
-        slug: orgSlug2,
-        ownerId: user2.id,
-        avatarUrl: createAvatar('Tech Startup', 'glass'),
-      })
-      .returning()
-      .then((result) => result[0])
-
-    console.log(`✅ Created ${2} organizations`)
-
-    // 3. Create test members
-    console.log('👥 Creating test members...')
-    await db.insert(schema.members).values([
-      { userId: user1.id, orgId: org1.id, role: 'OWNER' },
-      { userId: user2.id, orgId: org1.id, role: 'ADMIN' },
-      { userId: user3.id, orgId: org1.id, role: 'MEMBER' },
-      { userId: user2.id, orgId: org2.id, role: 'OWNER' },
-      { userId: user1.id, orgId: org2.id, role: 'MEMBER' },
-    ])
-
-    console.log(`✅ Created ${5} members`)
-
-    // 4. Create test categories
-    console.log('📂 Creating test categories...')
-    const categoryExpenseFood = await db
-      .insert(schema.categories)
-      .values({
-        name: 'Food',
-        slug: createSlug('Food'),
-        color: '#FF6B6B',
-        orgId: org1.id,
-        ownerId: user1.id,
-      })
-      .returning()
-      .then((result) => result[0])
-
-    const categoryExpenseTransport = await db
-      .insert(schema.categories)
-      .values({
-        name: 'Transport',
-        slug: createSlug('Transport'),
-        color: '#4ECDC4',
-        orgId: org1.id,
-        ownerId: user1.id,
-      })
-      .returning()
-      .then((result) => result[0])
-
-    const categoryExpenseUtilities = await db
-      .insert(schema.categories)
-      .values({
-        name: 'Utilities',
-        slug: createSlug('Utilities'),
-        color: '#45B7D1',
-        orgId: org1.id,
-        ownerId: user1.id,
-      })
-      .returning()
-      .then((result) => result[0])
-
-    const categoryIncomeSalary = await db
-      .insert(schema.categories)
-      .values({
-        name: 'Salary',
-        slug: createSlug('Salary'),
-        color: '#96CEB4',
-        orgId: org1.id,
-        ownerId: user1.id,
-      })
-      .returning()
-      .then((result) => result[0])
-
-    const categoryIncomeBonuses = await db
-      .insert(schema.categories)
-      .values({
-        name: 'Bonus',
-        slug: createSlug('Bonus'),
-        color: '#FFEAA7',
-        orgId: org1.id,
-        ownerId: user1.id,
-      })
-      .returning()
-      .then((result) => result[0])
-
-    console.log(`✅ Created ${5} categories`)
-
-    // 5. Create test transactions
-    console.log('💳 Creating test transactions...')
-
-    const transactions = []
-    const startSeedDate = new Date()
-    startSeedDate.setMonth(startSeedDate.getMonth() - 3) // 3 months ago
-    startSeedDate.setDate(1) // Start from beginning of month
-
-    const foodTitles = [
-      'Lunch at the Restaurant',
-      'Breakfast',
-      'Fast Food',
-      'Pizza Delivery',
-      'Grocery Shopping',
-      'Açaí by the Beach',
-      'Steakhouse',
-      'Local Bakery',
-    ]
-
-    const transportTitles = [
-      'Gasoline',
-      'Uber',
-      'Bus Ticket',
-      'Car Maintenance',
-      'Parking',
-      'Taxi',
-    ]
-
-    const utilityTitles = [
-      'Electric Bill',
-      'Water Bill',
-      'Internet',
-      'Monthly Rent',
-      'Condo Fee',
-      'Property Insurance',
-    ]
-
-    const daysInMonth = (year: number, month: number) => {
-      return new Date(year, month + 1, 0).getDate()
-    }
-
-    for (let i = 0; i < 4; i++) {
-      // 4 months: 3 months ago + current month
-      const month = new Date(startSeedDate)
-      month.setMonth(month.getMonth() + i)
-      const year = month.getFullYear()
-      const monthNum = month.getMonth()
-      const maxDays = daysInMonth(year, monthNum)
-
-      // Salary - every month on the 5th
-      transactions.push({
-        title: 'Monthly Salary',
-        type: 'INCOME' as const,
-        categoryId: categoryIncomeSalary.id,
-        amount: 500000,
-        status: 'PAID' as const,
-        transactionDate: new Date(year, monthNum, 5),
-        ownerId: user1.id,
-        orgId: org1.id,
-      })
-
-      // Bonus - every 3 months on the 10th
-      if (i % 3 === 0) {
-        transactions.push({
-          title: 'Project Bonus',
-          type: 'INCOME' as const,
-          categoryId: categoryIncomeBonuses.id,
-          amount: 50000,
-          status: 'PAID' as const,
-          transactionDate: new Date(year, monthNum, 10),
-          ownerId: user1.id,
-          orgId: org1.id,
-        })
-      }
-
-      // Multiple daily food expenses
-      for (let day = 1; day <= maxDays; day++) {
-        if (Math.random() > 0.3) {
-          // 70% chance of food expense each day
-          transactions.push({
-            title: foodTitles[Math.floor(Math.random() * foodTitles.length)],
-            type: 'EXPENSE' as const,
-            categoryId: categoryExpenseFood.id,
-            amount: Math.floor(Math.random() * 3000) + 2000,
-            status: 'PAID' as const,
-            transactionDate: new Date(year, monthNum, day),
-            ownerId: user1.id,
-            orgId: org1.id,
-          })
-        }
-
-        // Multiple daily transport expenses
-        if (Math.random() > 0.4) {
-          // 60% chance of transport expense each day
-          transactions.push({
-            title:
-              transportTitles[
-                Math.floor(Math.random() * transportTitles.length)
-              ],
-            type: 'EXPENSE' as const,
-            categoryId: categoryExpenseTransport.id,
-            amount: Math.floor(Math.random() * 2500) + 1500,
-            status: 'PAID' as const,
-            transactionDate: new Date(year, monthNum, day),
-            ownerId: user2.id,
-            orgId: org1.id,
-          })
-        }
-      }
-
-      // Utilities - specific days of the month
-      const utilityDay = Math.min(20, maxDays)
-      transactions.push({
-        title: utilityTitles[Math.floor(Math.random() * utilityTitles.length)],
-        type: 'EXPENSE' as const,
-        categoryId: categoryExpenseUtilities.id,
-        amount: Math.floor(Math.random() * 5000) + 10000,
-        status: i === 3 ? ('PENDING' as const) : ('PAID' as const),
-        transactionDate: new Date(year, monthNum, utilityDay),
-        ownerId: user1.id,
-        orgId: org1.id,
-      })
-    }
-
-    await db.insert(schema.transactions).values(transactions)
-
-    console.log(`✅ Created ${transactions.length} transactions`)
-
-    // 6. Create test recurrences
-    console.log('🔄 Creating test recurrences...')
-    const startDate = new Date()
-    const endDate = new Date(startDate.getTime() + 365 * 24 * 60 * 60 * 1000) // 1 year from now
-
-    // Calculate next execution dates
-    const monthlyNextExecution = new Date(startDate)
-    monthlyNextExecution.setMonth(monthlyNextExecution.getMonth() + 1)
-
-    const weeklyNextExecution = new Date(startDate)
-    weeklyNextExecution.setDate(weeklyNextExecution.getDate() + 7)
-
-    const dailyNextExecution = new Date(startDate)
-    dailyNextExecution.setDate(dailyNextExecution.getDate() + 1)
-
-    await db.insert(schema.recurrences).values([
-      {
-        title: 'Monthly Rent',
-        description: 'House rent payment',
-        type: 'EXPENSE',
-        categoryId: categoryExpenseUtilities.id,
-        amount: 150000, // $1500.00
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
-        interval: 1,
-        startDate,
-        endDate,
-        nextExecutionDate: monthlyNextExecution,
-        lastGeneratedAt: null,
-        ownerId: user1.id,
-        orgId: org1.id,
-      },
-      {
-        title: 'Weekly Groceries',
-        description: 'Grocery shopping',
-        type: 'EXPENSE',
-        categoryId: categoryExpenseFood.id,
-        amount: 12000, // $120.00
-        status: 'ACTIVE',
-        frequency: 'WEEKLY',
-        interval: 1,
-        startDate,
-        endDate,
-        nextExecutionDate: weeklyNextExecution,
-        lastGeneratedAt: null,
-        ownerId: user1.id,
-        orgId: org1.id,
-      },
-      {
-        title: 'Daily Coffee',
-        description: 'Breakfast',
-        type: 'EXPENSE',
-        categoryId: categoryExpenseFood.id,
-        amount: 500, // $5.00
-        status: 'ACTIVE',
-        frequency: 'DAILY',
-        interval: 1,
-        startDate,
-        endDate,
-        nextExecutionDate: dailyNextExecution,
-        lastGeneratedAt: null,
-        ownerId: user2.id,
-        orgId: org1.id,
-      },
-      {
-        title: 'Gym Membership',
-        description: 'Gym monthly fee',
-        type: 'EXPENSE',
-        categoryId: categoryExpenseUtilities.id,
-        amount: 5000, // $50.00
-        status: 'PAUSED',
-        frequency: 'MONTHLY',
-        interval: 1,
-        startDate,
-        nextExecutionDate: monthlyNextExecution,
-        lastGeneratedAt: null,
-        ownerId: user2.id,
-        orgId: org1.id,
-      },
-    ])
-
-    console.log(`✅ Created ${4} recurrences`)
-
-    console.log('✨ Database seed completed successfully!')
-  } catch (error) {
-    console.error('❌ Error seeding database:', error)
-    throw error
+  const databaseUrl = new URL(env.DATABASE_URL)
+  if (
+    env.NODE_ENV === 'production' ||
+    !['localhost', '127.0.0.1', '[::1]'].includes(databaseUrl.hostname) ||
+    databaseUrl.searchParams.has('host')
+  ) {
+    throw new Error(
+      'The demo seed requires a local database outside production.',
+    )
   }
+
+  const now = new Date()
+  const {
+    months: [
+      fiveMonthsAgo,
+      fourMonthsAgo,
+      threeMonthsAgo,
+      twoMonthsAgo,
+      previousMonth,
+      currentMonth,
+    ],
+  } = getMetricsMonthPeriod(6, now)
+
+  const recordedThisMonth = (day: number) =>
+    new Date(
+      Math.min(dateInMonth(currentMonth.key, day).getTime(), now.getTime()),
+    )
+
+  const marina = {
+    id: uuidv7(),
+    name: 'John Doe',
+    email: 'john@example.com',
+    role: 'OWNER',
+    emailVerifiedAt: now,
+  } as const
+  const rafael = {
+    id: uuidv7(),
+    name: 'Rafael Nunes',
+    email: 'rafael@example.com',
+    role: 'ADMIN',
+    emailVerifiedAt: now,
+  } as const
+  const luiza = {
+    id: uuidv7(),
+    name: 'Luiza Prado',
+    email: 'luiza@example.com',
+    role: 'MEMBER',
+    emailVerifiedAt: now,
+  } as const
+  const users = [marina, rafael, luiza]
+  const passwordHash = await hash('password_123', 8)
+
+  const organization = {
+    id: uuidv7(),
+    name: 'Oficina Ipê Móveis',
+    description:
+      'Marcenaria de Campinas (SP) que fabrica e instala móveis sob medida para residências e comércios locais.',
+    ownerId: marina.id,
+  }
+  const orgId = organization.id
+
+  const categories = {
+    projects: { id: uuidv7(), name: 'Projetos sob medida', color: '#4F46E5' },
+    maintenance: { id: uuidv7(), name: 'Reparos e ajustes', color: '#7C3AED' },
+    materials: { id: uuidv7(), name: 'Madeira e ferragens', color: '#A16207' },
+    equipment: {
+      id: uuidv7(),
+      name: 'Máquinas e ferramentas',
+      color: '#BE185D',
+    },
+    rent: { id: uuidv7(), name: 'Aluguel da oficina', color: '#2563EB' },
+    labor: { id: uuidv7(), name: 'Montagem terceirizada', color: '#0F766E' },
+    accounting: { id: uuidv7(), name: 'Contabilidade', color: '#9F1239' },
+    freight: { id: uuidv7(), name: 'Fretes e entregas', color: '#0369A1' },
+    electricity: { id: uuidv7(), name: 'Energia elétrica', color: '#C2410C' },
+  }
+
+  const schedule = {
+    startDate: previousMonth.start,
+    frequency: 'MONTHLY',
+    interval: 1,
+  } as const
+  const recurrenceFields = {
+    ...schedule,
+    type: 'EXPENSE',
+    status: 'ACTIVE',
+    orgId,
+    ownerId: rafael.id,
+    lastGeneratedAt: currentMonth.start,
+    nextExecutionDate: calculateNextExecutionDate({
+      ...schedule,
+      date: currentMonth.start,
+    }),
+  } as const
+
+  const rentId = uuidv7()
+  const rent = {
+    title: 'Aluguel da oficina no Jardim do Trevo',
+    description: 'Mensalidade do galpão usado para produção e estoque.',
+    categoryId: categories.rent.id,
+    amount: 1800,
+  }
+  const accountingId = uuidv7()
+  const accounting = {
+    title: 'Honorários contábeis mensais',
+    description:
+      'Escrituração, folha de pagamento e emissão das guias fiscais.',
+    categoryId: categories.accounting.id,
+    amount: 480,
+  }
+
+  const transactions: SeedTransaction[] = [
+    {
+      title: 'Entrada do armário do apartamento no Cambuí',
+      description: 'PIX de 50% para iniciar o corte e reservar a montagem.',
+      type: 'INCOME',
+      categoryId: categories.projects.id,
+      amount: 5500,
+      status: 'PAID',
+      transactionDate: dateInMonth(fiveMonthsAgo.key, 9),
+    },
+    {
+      title: 'MDF e ferragens para o apartamento no Cambuí',
+      description: 'Chapas de MDF carvalho e corrediças para o armário.',
+      type: 'EXPENSE',
+      categoryId: categories.materials.id,
+      amount: 2380,
+      status: 'PAID',
+      transactionDate: dateInMonth(fiveMonthsAgo.key, 12),
+      ownerId: luiza.id,
+    },
+    {
+      title: 'Montagem do armário no Cambuí',
+      description: 'Duas diárias de montagem e ajuste das portas no local.',
+      type: 'EXPENSE',
+      categoryId: categories.labor.id,
+      amount: 1675,
+      status: 'PAID',
+      transactionDate: dateInMonth(fourMonthsAgo.key, 11),
+    },
+    {
+      title: 'Saldo do armário do apartamento no Cambuí',
+      description: 'Parcela final de R$ 5.500 após a vistoria da instalação.',
+      type: 'INCOME',
+      categoryId: categories.projects.id,
+      amount: 5500,
+      status: 'PAID',
+      transactionDate: dateInMonth(fourMonthsAgo.key, 14),
+    },
+    {
+      title: 'Compra de seccionadora seminova',
+      description: 'Compra à vista da máquina para ampliar o corte interno.',
+      type: 'EXPENSE',
+      categoryId: categories.equipment.id,
+      amount: 8450,
+      status: 'PAID',
+      transactionDate: dateInMonth(threeMonthsAgo.key, 8),
+      ownerId: luiza.id,
+    },
+    {
+      title: 'Ajuste dos expositores da Livraria Manacá',
+      description: 'Troca de corrediças e reforço das prateleiras do balcão.',
+      type: 'INCOME',
+      categoryId: categories.maintenance.id,
+      amount: 2200,
+      status: 'PAID',
+      transactionDate: dateInMonth(threeMonthsAgo.key, 21),
+    },
+    {
+      title: 'Laminados e perfis para o balcão da Padaria Girassol',
+      description: 'Compra de revestimento e perfis de acabamento do balcão.',
+      type: 'EXPENSE',
+      categoryId: categories.materials.id,
+      amount: 3160,
+      status: 'PAID',
+      transactionDate: dateInMonth(twoMonthsAgo.key, 6),
+      ownerId: luiza.id,
+    },
+    {
+      title: 'Entrega do balcão da Padaria Girassol',
+      description:
+        'Pagamento do pedido após a entrega e a conferência no salão.',
+      type: 'INCOME',
+      categoryId: categories.projects.id,
+      amount: 7700,
+      status: 'PAID',
+      transactionDate: dateInMonth(twoMonthsAgo.key, 24),
+    },
+    {
+      ...rent,
+      type: 'EXPENSE',
+      status: 'PAID',
+      recurrenceId: rentId,
+      transactionDate: previousMonth.start,
+      ownerId: rafael.id,
+    },
+    {
+      ...accounting,
+      type: 'EXPENSE',
+      status: 'PAID',
+      recurrenceId: accountingId,
+      transactionDate: previousMonth.start,
+      ownerId: rafael.id,
+    },
+    {
+      title: 'Sinal dos armários da Clínica Horizonte',
+      description: 'Entrada de 50% para os armários da recepção e das salas.',
+      type: 'INCOME',
+      categoryId: categories.projects.id,
+      amount: 8400,
+      status: 'PAID',
+      transactionDate: dateInMonth(previousMonth.key, 16),
+    },
+    {
+      ...rent,
+      type: 'EXPENSE',
+      status: 'PAID',
+      recurrenceId: rentId,
+      transactionDate: currentMonth.start,
+      ownerId: rafael.id,
+    },
+    {
+      ...accounting,
+      type: 'EXPENSE',
+      status: 'PENDING',
+      recurrenceId: accountingId,
+      transactionDate: currentMonth.start,
+      ownerId: rafael.id,
+    },
+    {
+      title: 'Chapas e dobradiças para a Clínica Horizonte',
+      description: 'Lote final de MDF branco e dobradiças com amortecimento.',
+      type: 'EXPENSE',
+      categoryId: categories.materials.id,
+      amount: 2350,
+      status: 'PAID',
+      transactionDate: recordedThisMonth(3),
+      ownerId: luiza.id,
+    },
+    {
+      title: 'Pedido duplicado de puxadores',
+      description: 'Fornecedor cancelou o segundo pedido antes da cobrança.',
+      type: 'EXPENSE',
+      categoryId: categories.materials.id,
+      amount: 690,
+      status: 'CANCELED',
+      transactionDate: recordedThisMonth(4),
+      ownerId: luiza.id,
+    },
+    {
+      title: 'Frete dos armários até a Clínica Horizonte',
+      description:
+        'Veículo com motorista para transportar os módulos embalados.',
+      type: 'EXPENSE',
+      categoryId: categories.freight.id,
+      amount: 320,
+      status: 'PAID',
+      transactionDate: recordedThisMonth(9),
+      ownerId: luiza.id,
+    },
+    {
+      title: 'Montagem dos armários da Clínica Horizonte',
+      description: 'Serviço de dois montadores para fixação e alinhamento.',
+      type: 'EXPENSE',
+      categoryId: categories.labor.id,
+      amount: 1250,
+      status: 'PAID',
+      transactionDate: recordedThisMonth(10),
+    },
+    {
+      title: 'Energia elétrica da marcenaria',
+      description: 'Fatura das máquinas de corte, aspiração e iluminação.',
+      type: 'EXPENSE',
+      categoryId: categories.electricity.id,
+      amount: 265.4,
+      status: 'PENDING',
+      transactionDate: dateInMonth(currentMonth.key, 12),
+      ownerId: rafael.id,
+    },
+    {
+      title: 'Saldo dos armários da Clínica Horizonte',
+      description: 'Quitação dos 50% restantes após o aceite da instalação.',
+      type: 'INCOME',
+      categoryId: categories.projects.id,
+      amount: 8400,
+      status: 'PAID',
+      transactionDate: recordedThisMonth(14),
+    },
+    {
+      title: 'Entrada do gabinete do apartamento no Taquaral',
+      description: 'Sinal de 40% para iniciar a fabricação do gabinete.',
+      type: 'INCOME',
+      categoryId: categories.projects.id,
+      amount: 2100,
+      status: 'PENDING',
+      transactionDate: dateInMonth(currentMonth.key, 22),
+    },
+  ]
+
+  await db.transaction(async (tx) => {
+    await tx.delete(schema.transactions)
+    await tx.delete(schema.recurrences)
+    await tx.delete(schema.members)
+    await tx.delete(schema.categories)
+    await tx.delete(schema.organizations)
+    await tx.delete(schema.authAccounts)
+    await tx.delete(schema.tokens)
+    await tx.delete(schema.users)
+
+    await tx.insert(schema.users).values(
+      users.map(({ id, name, email }) => ({
+        id,
+        name,
+        email,
+        passwordHash,
+        emailVerifiedAt: now,
+        avatarUrl: createAvatar(name, 'bottts-neutral'),
+      })),
+    )
+    await tx.insert(schema.organizations).values({
+      ...organization,
+      slug: createSlug(organization.name),
+      avatarUrl: createAvatar(organization.name, 'glass'),
+    })
+    await tx
+      .insert(schema.members)
+      .values(users.map(({ id, role }) => ({ userId: id, orgId, role })))
+    await tx.insert(schema.categories).values(
+      Object.values(categories).map((category) => ({
+        ...category,
+        slug: createSlug(category.name),
+        orgId,
+        ownerId: marina.id,
+      })),
+    )
+    await tx.insert(schema.recurrences).values(
+      [
+        { id: rentId, ...rent },
+        { id: accountingId, ...accounting },
+      ].map((recurrence) => ({
+        ...recurrence,
+        ...recurrenceFields,
+        amount: realToCents(recurrence.amount),
+      })),
+    )
+    await tx.insert(schema.transactions).values(
+      transactions.map(({ ownerId = marina.id, amount, ...transaction }) => ({
+        ...transaction,
+        orgId,
+        ownerId,
+        amount: realToCents(amount),
+      })),
+    )
+  })
+
+  console.log(`Demo seed completed with ${transactions.length} transactions.`)
 }
 
-seed()
-  .catch((error) => {
-    console.error('Fatal error:', error)
-    process.exit(1)
-  })
-  .finally(async () => {
-    await db.$client.end()
-  })
+try {
+  await seed()
+} catch (error) {
+  console.error('Database seed failed:', error)
+  process.exitCode = 1
+} finally {
+  await db.$client.end()
+}
