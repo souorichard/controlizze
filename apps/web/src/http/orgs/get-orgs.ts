@@ -7,7 +7,7 @@ export interface GetOrgsResponse {
     name: string
     slug: string
     avatarUrl: string | null
-    role: Lowercase<Role>
+    role: Role
   }[]
 }
 

@@ -11,7 +11,7 @@ export const members = pgTable(
       .primaryKey()
       .$defaultFn(() => uuidv7()),
 
-    role: roleEnum().notNull().default('MEMBER'),
+    role: roleEnum().notNull().default('member'),
 
     userId: uuid()
       .notNull()

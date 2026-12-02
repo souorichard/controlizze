@@ -38,7 +38,7 @@ export const verifyEmail: FastifyPluginAsyncZod = async (app) => {
           .where(
             and(
               eq(schema.tokens.tokenHash, codeHash),
-              eq(schema.tokens.type, 'EMAIL_VERIFICATION'),
+              eq(schema.tokens.type, 'email_verification'),
               gt(schema.tokens.expiresAt, new Date()),
             ),
           )

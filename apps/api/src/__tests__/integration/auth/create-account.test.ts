@@ -72,7 +72,7 @@ describe('POST /accounts', () => {
         .where(eq(schema.tokens.userId, user.id)),
     ).toEqual([
       expect.objectContaining({
-        type: 'EMAIL_VERIFICATION',
+        type: 'email_verification',
         tokenHash: hashToken(verificationCode),
       }),
     ])

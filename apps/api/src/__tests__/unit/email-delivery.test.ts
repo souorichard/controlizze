@@ -44,7 +44,7 @@ afterEach(() => {
 
 it('uses the configured sender and escapes all dynamic fields in the invite HTML', async () => {
   const orgName = '"><a href="https://example.com">R&D</a>'
-  const role = '<ADMIN>'
+  const role = '<admin>'
 
   await expect(
     sendInviteEmail({ to, code, orgName, authorName: userName, role }),

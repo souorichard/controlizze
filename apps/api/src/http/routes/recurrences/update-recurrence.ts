@@ -138,7 +138,7 @@ export const updateRecurrence: FastifyPluginAsyncZod = async (app) => {
           recurrence.interval !== interval ||
           recurrence.startDate.getTime() !== startDate.getTime() ||
           recurrence.endDate?.getTime() !== endDate?.getTime()
-        const resumed = recurrence.status !== 'ACTIVE' && status === 'ACTIVE'
+        const resumed = recurrence.status !== 'active' && status === 'active'
         let nextExecutionDate: Date | undefined
         if (scheduleChanged || resumed) {
           const now = new Date()

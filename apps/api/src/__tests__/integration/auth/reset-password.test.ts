@@ -29,7 +29,7 @@ describe('POST /sessions/forgot-password/reset', () => {
 
     await db.insert(schema.tokens).values({
       tokenHash: hashToken(code),
-      type: 'PASSWORD_RECOVER',
+      type: 'password_recover',
       userId: user.id,
       expiresAt: dayjs().add(1, 'hour').toDate(),
     })
@@ -67,7 +67,7 @@ describe('POST /sessions/forgot-password/reset', () => {
 
     await db.insert(schema.tokens).values({
       tokenHash: hashToken(code),
-      type: 'PASSWORD_RECOVER',
+      type: 'password_recover',
       userId: user.id,
       expiresAt: dayjs().subtract(1, 'hour').toDate(),
     })

@@ -37,7 +37,7 @@ export const authenticateWithGoogle: FastifyPluginAsyncZod = async (app) => {
     async (request, reply) => {
       reply.header('Cache-Control', 'no-store')
       const { code, codeVerifier } = request.body
-      const provider = 'GOOGLE'
+      const provider = 'google'
 
       if (!(await consumeOAuthAttempt(provider, request.body))) {
         throw new BadRequestError('Invalid or expired OAuth attempt')

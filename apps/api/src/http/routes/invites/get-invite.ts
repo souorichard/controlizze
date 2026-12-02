@@ -23,8 +23,8 @@ export const getInvite: FastifyPluginAsyncZod = async (app) => {
             invite: z.object({
               id: z.uuid(),
               email: z.email(),
-              role: roleSchema.transform((v) => v.toLowerCase()),
-              status: inviteStatusSchema.transform((v) => v.toLowerCase()),
+              role: roleSchema,
+              status: inviteStatusSchema,
               expiresAt: z.date(),
               author: z
                 .object({

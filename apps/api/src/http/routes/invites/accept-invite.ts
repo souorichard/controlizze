@@ -37,7 +37,7 @@ export const acceptInvite: FastifyPluginAsyncZod = async (app) => {
         .where(
           and(
             eq(schema.invites.tokenHash, codeHash),
-            eq(schema.invites.status, 'PENDING'),
+            eq(schema.invites.status, 'pending'),
             gt(schema.invites.expiresAt, new Date()),
           ),
         )
@@ -67,13 +67,13 @@ export const acceptInvite: FastifyPluginAsyncZod = async (app) => {
       await db.transaction(async (tx) => {
         const [acceptedInvite] = await tx
           .update(schema.invites)
-          .set({ status: 'ACCEPTED' })
+          .set({ status: 'accepted' })
           .where(
             and(
               eq(schema.invites.id, invite.id),
               eq(schema.invites.tokenHash, codeHash),
               eq(schema.invites.email, user.email),
-              eq(schema.invites.status, 'PENDING'),
+              eq(schema.invites.status, 'pending'),
               gt(schema.invites.expiresAt, new Date()),
             ),
           )

@@ -53,7 +53,7 @@ export const createOrg: FastifyPluginAsyncZod = async (app) => {
         await tx.insert(schema.members).values({
           userId,
           orgId: createdOrg.id,
-          role: 'OWNER',
+          role: 'owner',
         })
 
         return createdOrg

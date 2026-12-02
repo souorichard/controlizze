@@ -37,7 +37,7 @@ export const rejectInvite: FastifyPluginAsyncZod = async (app) => {
         .where(
           and(
             eq(schema.invites.tokenHash, codeHash),
-            eq(schema.invites.status, 'PENDING'),
+            eq(schema.invites.status, 'pending'),
             gt(schema.invites.expiresAt, new Date()),
           ),
         )
@@ -67,7 +67,7 @@ export const rejectInvite: FastifyPluginAsyncZod = async (app) => {
       await db
         .update(schema.invites)
         .set({
-          status: 'REJECTED',
+          status: 'rejected',
         })
         .where(eq(schema.invites.id, invite.id))
 

@@ -26,27 +26,27 @@ describe('GET /orgs/:slug/metrics/transactions-amount', () => {
     await db.insert(schema.transactions).values([
       {
         title: 'Salary',
-        type: 'INCOME',
+        type: 'income',
         amount: 500000,
-        status: 'PAID',
+        status: 'paid',
         transactionDate: new Date(),
         ownerId: user.id,
         orgId: org.id,
       },
       {
         title: 'Bonus',
-        type: 'INCOME',
+        type: 'income',
         amount: 300000,
-        status: 'PAID',
+        status: 'paid',
         transactionDate: new Date(),
         ownerId: user.id,
         orgId: org.id,
       },
       {
         title: 'Rent',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 100000,
-        status: 'PAID',
+        status: 'paid',
         transactionDate: new Date(),
         ownerId: user.id,
         orgId: org.id,
@@ -56,7 +56,7 @@ describe('GET /orgs/:slug/metrics/transactions-amount', () => {
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/metrics/transactions-amount?type=INCOME`)
+      .get(`/orgs/${org.slug}/metrics/transactions-amount?type=income`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
@@ -70,18 +70,18 @@ describe('GET /orgs/:slug/metrics/transactions-amount', () => {
     await db.insert(schema.transactions).values([
       {
         title: 'Rent',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 200000,
-        status: 'PAID',
+        status: 'paid',
         transactionDate: new Date(),
         ownerId: user.id,
         orgId: org.id,
       },
       {
         title: 'Salary',
-        type: 'INCOME',
+        type: 'income',
         amount: 500000,
-        status: 'PAID',
+        status: 'paid',
         transactionDate: new Date(),
         ownerId: user.id,
         orgId: org.id,
@@ -91,7 +91,7 @@ describe('GET /orgs/:slug/metrics/transactions-amount', () => {
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/metrics/transactions-amount?type=EXPENSE`)
+      .get(`/orgs/${org.slug}/metrics/transactions-amount?type=expense`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
@@ -104,9 +104,9 @@ describe('GET /orgs/:slug/metrics/transactions-amount', () => {
 
     await db.insert(schema.transactions).values({
       title: 'Salary',
-      type: 'INCOME',
+      type: 'income',
       amount: 500000,
-      status: 'PAID',
+      status: 'paid',
       transactionDate: new Date(),
       ownerId: user.id,
       orgId: org.id,
@@ -115,7 +115,7 @@ describe('GET /orgs/:slug/metrics/transactions-amount', () => {
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/metrics/transactions-amount?type=INCOME`)
+      .get(`/orgs/${org.slug}/metrics/transactions-amount?type=income`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
@@ -129,18 +129,18 @@ describe('GET /orgs/:slug/metrics/transactions-amount', () => {
     await db.insert(schema.transactions).values([
       {
         title: 'Salary',
-        type: 'INCOME',
+        type: 'income',
         amount: 500000,
-        status: 'PAID',
+        status: 'paid',
         transactionDate: new Date(),
         ownerId: user.id,
         orgId: org.id,
       },
       {
         title: 'Canceled',
-        type: 'INCOME',
+        type: 'income',
         amount: 100000,
-        status: 'CANCELED',
+        status: 'canceled',
         transactionDate: new Date(),
         ownerId: user.id,
         orgId: org.id,
@@ -150,7 +150,7 @@ describe('GET /orgs/:slug/metrics/transactions-amount', () => {
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/metrics/transactions-amount?type=INCOME`)
+      .get(`/orgs/${org.slug}/metrics/transactions-amount?type=income`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
@@ -162,7 +162,7 @@ describe('GET /orgs/:slug/metrics/transactions-amount', () => {
     const org = await makeOrganization(user.id)
 
     const response = await supertest(app.server).get(
-      `/orgs/${org.slug}/metrics/transactions-amount?type=INCOME`,
+      `/orgs/${org.slug}/metrics/transactions-amount?type=income`,
     )
 
     expect(response.status).toBe(401)

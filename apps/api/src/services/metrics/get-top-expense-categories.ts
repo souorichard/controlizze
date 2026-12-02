@@ -27,8 +27,8 @@ export async function getTopExpenseCategories(organizationId: string) {
     .where(
       and(
         eq(schema.transactions.orgId, organizationId),
-        eq(schema.transactions.type, 'EXPENSE'),
-        ne(schema.transactions.status, 'CANCELED'),
+        eq(schema.transactions.type, 'expense'),
+        ne(schema.transactions.status, 'canceled'),
         gte(schema.transactions.transactionDate, start),
         lt(schema.transactions.transactionDate, endExclusive),
       ),

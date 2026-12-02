@@ -10,7 +10,7 @@ export async function generateRecurrences() {
   const now = new Date()
   let processed = 0
   const eligible = and(
-    eq(schema.recurrences.status, 'ACTIVE'),
+    eq(schema.recurrences.status, 'active'),
     gt(schema.recurrences.interval, 0),
     lte(schema.recurrences.nextExecutionDate, now),
     or(
@@ -81,7 +81,7 @@ export async function generateRecurrences() {
               type: recurrence.type,
               categoryId: recurrence.categoryId,
               amount: recurrence.amount,
-              status: 'PENDING',
+              status: 'pending',
               transactionDate: executionDate,
               recurrenceId: recurrence.id,
               ownerId: recurrence.ownerId,

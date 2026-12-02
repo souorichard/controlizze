@@ -44,7 +44,7 @@ describe('DELETE /orgs/:slug/recurrences/:recurrenceId', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const recurrence = await makeRecurrence(member.id, org.id, category.id)
 
@@ -63,7 +63,7 @@ describe('DELETE /orgs/:slug/recurrences/:recurrenceId', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const recurrence = await makeRecurrence(owner.id, org.id, category.id)
 

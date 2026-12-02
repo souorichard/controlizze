@@ -32,7 +32,7 @@ describe('GET /orgs/:slug/membership', () => {
 
     expect(response.status).toBe(200)
     expect(response.body.membership).toMatchObject({
-      role: 'OWNER',
+      role: 'owner',
       userId: user.id,
       orgId: org.id,
     })
@@ -43,7 +43,7 @@ describe('GET /orgs/:slug/membership', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'member@example.com')
 
@@ -53,7 +53,7 @@ describe('GET /orgs/:slug/membership', () => {
 
     expect(response.status).toBe(200)
     expect(response.body.membership).toMatchObject({
-      role: 'MEMBER',
+      role: 'member',
       userId: member.id,
       orgId: org.id,
     })

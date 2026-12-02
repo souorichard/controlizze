@@ -59,8 +59,8 @@ describe('GET /pending-invites', () => {
     const member = await makeUser({ email: 'member@example.com' })
 
     await makeInvite(org1.id, owner.id, member.email)
-    await makeInvite(org2.id, owner.id, member.email, { status: 'ACCEPTED' })
-    await makeInvite(org3.id, owner.id, member.email, { status: 'REJECTED' })
+    await makeInvite(org2.id, owner.id, member.email, { status: 'accepted' })
+    await makeInvite(org3.id, owner.id, member.email, { status: 'rejected' })
 
     const token = await authenticate(app, 'member@example.com')
 

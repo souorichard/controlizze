@@ -41,7 +41,7 @@ async function setupOrganization() {
       makeRecurrence(user.id, org.id, category.id, {
         startDate: previousDay,
         nextExecutionDate: reportDate,
-        frequency: 'DAILY',
+        frequency: 'daily',
         ...overrides,
       }),
   }
@@ -65,18 +65,18 @@ it('generates only active occurrences due at the cutoff and advances their sched
   const due = await createRecurrence({
     title: 'Utility bill',
     description: 'Monthly utility charge',
-    type: 'EXPENSE',
+    type: 'expense',
     amount: 12345,
   })
   const future = await createRecurrence({
     nextExecutionDate: new Date('2026-07-15T15:00:00.001Z'),
   })
   const paused = await createRecurrence({
-    status: 'PAUSED',
+    status: 'paused',
     nextExecutionDate: previousDay,
   })
   const canceled = await createRecurrence({
-    status: 'CANCELED',
+    status: 'canceled',
     nextExecutionDate: previousDay,
   })
 
@@ -87,7 +87,7 @@ it('generates only active occurrences due at the cutoff and advances their sched
       description: due.description,
       type: due.type,
       amount: due.amount,
-      status: 'PENDING',
+      status: 'pending',
       transactionDate: reportDate,
       recurrenceId: due.id,
       categoryId: due.categoryId,
@@ -96,7 +96,7 @@ it('generates only active occurrences due at the cutoff and advances their sched
     },
   ])
   expect(await readSchedule(due.id)).toEqual({
-    status: 'ACTIVE',
+    status: 'active',
     lastGeneratedAt: reportDate,
     nextExecutionDate: nextDay,
   })
@@ -165,7 +165,7 @@ it('recovers the final occurrence at the inclusive end date and leaves the exhau
   await expect(generateRecurrences()).resolves.toBe(0)
   expect(transactions).not.toHaveBeenCalled()
   expect(await readSchedule(recurrence.id)).toEqual({
-    status: 'ACTIVE',
+    status: 'active',
     lastGeneratedAt: previousDay,
     nextExecutionDate: reportDate,
   })
@@ -199,7 +199,7 @@ it('uses the original monthly day while recovering missed occurrences', async ()
   const march = new Date('2026-03-31T15:00:00.000Z')
   const recurrence = await createRecurrence({
     startDate,
-    frequency: 'MONTHLY',
+    frequency: 'monthly',
     lastGeneratedAt: startDate,
     nextExecutionDate: february,
   })
@@ -410,10 +410,10 @@ it('skips a stale candidate after another runner reaches the recovery limit', as
 it.each([
   {
     change: 'paused',
-    statement: "UPDATE recurrences SET status = 'PAUSED' WHERE id = $1",
+    statement: "UPDATE recurrences SET status = 'paused' WHERE id = $1",
     args: [],
     schedule: {
-      status: 'PAUSED',
+      status: 'paused',
       lastGeneratedAt: null,
       nextExecutionDate: reportDate,
     },
@@ -431,7 +431,7 @@ it.each([
     statement: 'UPDATE recurrences SET next_execution_date = $2 WHERE id = $1',
     args: [previousDay],
     schedule: {
-      status: 'ACTIVE',
+      status: 'active',
       lastGeneratedAt: null,
       nextExecutionDate: previousDay,
     },
@@ -442,7 +442,7 @@ it.each([
     statement: 'UPDATE recurrences SET next_execution_date = $2 WHERE id = $1',
     args: [nextDay],
     schedule: {
-      status: 'ACTIVE',
+      status: 'active',
       lastGeneratedAt: null,
       nextExecutionDate: nextDay,
     },
@@ -453,7 +453,7 @@ it.each([
     statement: 'UPDATE recurrences SET end_date = $2 WHERE id = $1',
     args: [new Date('2026-07-15T14:59:59.999Z')],
     schedule: {
-      status: 'ACTIVE',
+      status: 'active',
       lastGeneratedAt: null,
       nextExecutionDate: reportDate,
     },
@@ -465,7 +465,7 @@ it.each([
       'UPDATE recurrences SET title = $2, amount = $3, interval = $4 WHERE id = $1',
     args: ['Edited recurrence', 4321, 2],
     schedule: {
-      status: 'ACTIVE',
+      status: 'active',
       lastGeneratedAt: reportDate,
       nextExecutionDate: new Date('2026-07-17T15:00:00.000Z'),
     },
@@ -473,7 +473,7 @@ it.each([
       {
         title: 'Edited recurrence',
         amount: 4321,
-        status: 'PENDING',
+        status: 'pending',
         transactionDate: reportDate,
       },
     ],

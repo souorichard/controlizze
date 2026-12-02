@@ -21,16 +21,16 @@ export const recurrences = pgTable(
 
     title: text().notNull(),
     description: text(),
-    type: typeEnum().notNull().default('EXPENSE'),
+    type: typeEnum().notNull().default('expense'),
 
     categoryId: uuid().references(() => categories.id, {
       onDelete: 'set null',
     }),
 
     amount: integer().notNull(),
-    status: recurrencesStatusEnum().notNull().default('ACTIVE'),
+    status: recurrencesStatusEnum().notNull().default('active'),
 
-    frequency: frequencyEnum().notNull().default('MONTHLY'),
+    frequency: frequencyEnum().notNull().default('monthly'),
     interval: integer().notNull().default(1),
 
     startDate: timestamp({ withTimezone: true }).notNull(),

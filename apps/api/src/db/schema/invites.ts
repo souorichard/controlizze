@@ -14,9 +14,9 @@ export const invites = pgTable(
     tokenHash: text().notNull(),
 
     email: text().notNull(),
-    role: roleEnum().notNull().default('MEMBER'),
+    role: roleEnum().notNull().default('member'),
 
-    status: inviteStatusEnum().notNull().default('PENDING'),
+    status: inviteStatusEnum().notNull().default('pending'),
 
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

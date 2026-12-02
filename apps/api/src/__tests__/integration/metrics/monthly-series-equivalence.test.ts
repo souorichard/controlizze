@@ -119,9 +119,9 @@ describe('Monthly metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-06-01T02:59:59.999Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 3456,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
 
@@ -176,14 +176,14 @@ describe('Monthly metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 10000,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
     const edited = await makeTransaction(user.id, org.id, {
       transactionDate: new Date('2026-06-01T02:59:59.999Z'),
-      type: 'INCOME',
+      type: 'income',
       amount: 5000,
     })
 
@@ -237,65 +237,65 @@ describe('Monthly metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-05-01T02:59:59.999Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 12345,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-04-15T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 90000,
-        status: 'CANCELED',
+        status: 'canceled',
       },
       {
         date: '2026-05-01T03:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 10010,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-05-20T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 2524,
-        status: 'PENDING',
+        status: 'pending',
       },
       {
         date: '2026-06-15T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 90000,
-        status: 'CANCELED',
+        status: 'canceled',
       },
       {
         date: '2026-07-01T03:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 1001,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-08-01T02:59:59.999Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 2345,
-        status: 'PENDING',
+        status: 'pending',
       },
       {
         date: '2026-08-01T03:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 90000,
-        status: 'PENDING',
+        status: 'pending',
       },
     ])
     await addEntries(user.id, other.id, [
       {
         date: '2026-04-15T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 90000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-20T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 90000,
-        status: 'PENDING',
+        status: 'pending',
       },
     ])
 
@@ -331,15 +331,15 @@ describe('Monthly metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-05-01T02:59:59.999Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: -2_147_483_648,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-06-15T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 12_345,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
 
@@ -365,27 +365,27 @@ describe('Monthly metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-06-30T23:59:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 1000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-01T00:30:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 1234,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-01T03:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 500,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-08-01T00:30:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 700,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
 
@@ -393,7 +393,7 @@ describe('Monthly metrics equivalence', () => {
       metrics('transactions-per-month?months=1'),
       metrics('monthly-balance?months=1'),
       metrics('top-expense-categories'),
-      metrics('transactions-amount?type=EXPENSE'),
+      metrics('transactions-amount?type=expense'),
     ])
 
     expect(totals.status).toBe(200)
@@ -445,33 +445,33 @@ describe('Monthly metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-05-15T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 1000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-06-01T02:59:59.999Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 100,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-06-01T03:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 300,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-01T02:59:59.999Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 250,
-        status: 'PENDING',
+        status: 'pending',
       },
       {
         date: '2026-07-01T03:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 450,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
 
@@ -480,7 +480,7 @@ describe('Monthly metrics equivalence', () => {
         metrics('transactions-per-month?months=1'),
         metrics('monthly-balance?months=1'),
         metrics('top-expense-categories'),
-        metrics('transactions-amount?type=EXPENSE'),
+        metrics('transactions-amount?type=expense'),
         metrics('transactions-balance'),
       ])
 
@@ -517,27 +517,27 @@ describe('Monthly metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2018-11-01T02:59:59.999Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 2000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2018-12-01T01:59:59.999Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 701,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2018-12-01T02:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 1420,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2019-01-01T02:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 9000,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
     const [totals, balances] = await Promise.all([

@@ -52,10 +52,10 @@ test('uses HttpOnly host-only cookies with appropriate HTTPS and lifetime settin
     maxAge: 604800,
   })
   expect(oauthAttemptMaxAge).toBe(600)
-  expect(oauthCookieName('GOOGLE', state, production.secure)).toMatch(
+  expect(oauthCookieName('google', state, production.secure)).toMatch(
     /^__Host-oauth-google-/,
   )
-  expect(oauthCookieName('GOOGLE', state, development.secure)).toMatch(
+  expect(oauthCookieName('google', state, development.secure)).toMatch(
     /^oauth-google-/,
   )
 })
@@ -89,9 +89,9 @@ function makeOperations(
 }
 
 test('valid callbacks exchange only the proof for their provider and attempt', async () => {
-  const google = oauthCookieName('GOOGLE', state, true)
-  const github = oauthCookieName('GITHUB', state, true)
-  const other = oauthCookieName('GOOGLE', otherState, true)
+  const google = oauthCookieName('google', state, true)
+  const github = oauthCookieName('github', state, true)
+  const other = oauthCookieName('google', otherState, true)
   const operations = makeOperations([
     [google, verifier],
     [github, 'D'.repeat(43)],
@@ -104,7 +104,7 @@ test('valid callbacks exchange only the proof for their provider and attempt', a
       code: 'google-code',
       iss: 'https://accounts.google.com',
     }),
-    'GOOGLE',
+    'google',
     true,
     operations,
   )
@@ -120,7 +120,7 @@ test('valid callbacks exchange only the proof for their provider and attempt', a
 
   const parallel = await resolveOAuthCallback(
     new URLSearchParams({ state: otherState, code: 'other-code' }),
-    'GOOGLE',
+    'google',
     true,
     operations,
   )
@@ -129,7 +129,7 @@ test('valid callbacks exchange only the proof for their provider and attempt', a
 })
 
 test('missing, duplicated or malformed states and mismatched cookies do not reach the API', async () => {
-  const google = oauthCookieName('GOOGLE', state, false)
+  const google = oauthCookieName('google', state, false)
   const operations = makeOperations([[google, verifier]])
 
   for (const params of [
@@ -143,7 +143,7 @@ test('missing, duplicated or malformed states and mismatched cookies do not reac
     new URLSearchParams({ state: otherState, code: 'code' }),
   ]) {
     expect(
-      await resolveOAuthCallback(params, 'GOOGLE', false, operations),
+      await resolveOAuthCallback(params, 'google', false, operations),
     ).toStrictEqual({
       notice: 'sign-in-expired',
     })
@@ -151,7 +151,7 @@ test('missing, duplicated or malformed states and mismatched cookies do not reac
   expect(
     await resolveOAuthCallback(
       new URLSearchParams({ state, code: 'code' }),
-      'GITHUB',
+      'github',
       false,
       operations,
     ),
@@ -161,7 +161,7 @@ test('missing, duplicated or malformed states and mismatched cookies do not reac
 })
 
 test('cancellation and malformed callbacks close only the matched attempt', async () => {
-  const cookieName = oauthCookieName('GOOGLE', state, false)
+  const cookieName = oauthCookieName('google', state, false)
   const operations = makeOperations([[cookieName, verifier]])
   const cancelled = await resolveOAuthCallback(
     new URLSearchParams({
@@ -169,7 +169,7 @@ test('cancellation and malformed callbacks close only the matched attempt', asyn
       error: 'access_denied',
       error_description: 'private detail',
     }),
-    'GOOGLE',
+    'google',
     false,
     operations,
   )
@@ -190,7 +190,7 @@ test('cancellation and malformed callbacks close only the matched attempt', asyn
     }),
   ]) {
     expect(
-      await resolveOAuthCallback(params, 'GOOGLE', false, operations),
+      await resolveOAuthCallback(params, 'google', false, operations),
     ).toStrictEqual({
       cookieName,
       notice: 'sign-in-failed',
@@ -201,7 +201,7 @@ test('cancellation and malformed callbacks close only the matched attempt', asyn
 })
 
 test('a timeout or conflict leaves the session untouched and returns a local notice', async () => {
-  const cookieName = oauthCookieName('GITHUB', state, true)
+  const cookieName = oauthCookieName('github', state, true)
   const params = new URLSearchParams({ state, code: 'code' })
   const timeout = makeOperations(
     [[cookieName, verifier]],
@@ -211,13 +211,13 @@ test('a timeout or conflict leaves the session untouched and returns a local not
     notice: 'use-original-sign-in',
   })
   expect(
-    await resolveOAuthCallback(params, 'GITHUB', true, timeout),
+    await resolveOAuthCallback(params, 'github', true, timeout),
   ).toStrictEqual({
     cookieName,
     notice: 'sign-in-failed',
   })
   expect(
-    await resolveOAuthCallback(params, 'GITHUB', true, conflict),
+    await resolveOAuthCallback(params, 'github', true, conflict),
   ).toStrictEqual({
     cookieName,
     notice: 'use-original-sign-in',

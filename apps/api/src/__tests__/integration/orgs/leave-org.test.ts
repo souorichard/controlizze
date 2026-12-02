@@ -26,7 +26,7 @@ describe('DELETE /orgs/:slug/leave', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'member@example.com')
 

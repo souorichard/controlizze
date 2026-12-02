@@ -16,13 +16,13 @@ const future = new Date('2026-07-01T16:00:00.000Z')
 describe.each([
   {
     endpoint: '/sessions/forgot-password/reset',
-    type: 'PASSWORD_RECOVER',
-    otherType: 'EMAIL_VERIFICATION',
+    type: 'password_recover',
+    otherType: 'email_verification',
   },
   {
     endpoint: '/sessions/verify-email',
-    type: 'EMAIL_VERIFICATION',
-    otherType: 'PASSWORD_RECOVER',
+    type: 'email_verification',
+    otherType: 'password_recover',
   },
 ] as const)('credential consumption at $endpoint', ({
   endpoint,
@@ -65,7 +65,7 @@ describe.each([
 
   function consume(code: string, password = 'newpassword123') {
     const request = supertest(app.server).post(endpoint).query({ code })
-    return type === 'PASSWORD_RECOVER' ? request.send({ password }) : request
+    return type === 'password_recover' ? request.send({ password }) : request
   }
 
   function readToken(id: string) {
@@ -86,7 +86,7 @@ describe.each([
   ) {
     const updated = await readUser(original.id)
 
-    if (type === 'PASSWORD_RECOVER') {
+    if (type === 'password_recover') {
       expect(updated.passwordHash).not.toBeNull()
       expect(await compare(password, updated.passwordHash ?? '')).toBe(true)
       expect(updated.emailVerifiedAt).toBeNull()
@@ -121,7 +121,7 @@ describe.each([
 
     const winningRequest = responses.findIndex(({ status }) => status === 204)
     await expectEffect(user, passwords[winningRequest])
-    if (type === 'PASSWORD_RECOVER') {
+    if (type === 'password_recover') {
       const updated = await readUser(user.id)
       const losingPassword = passwords[1 - winningRequest]
       expect(await compare(losingPassword, updated.passwordHash ?? '')).toBe(

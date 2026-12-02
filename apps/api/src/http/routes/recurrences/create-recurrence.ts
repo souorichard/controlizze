@@ -32,11 +32,11 @@ export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
           .object({
             title: z.string(),
             description: z.string().nullable().optional(),
-            type: typeSchema.default('EXPENSE'),
+            type: typeSchema.default('expense'),
             categoryId: z.uuid(),
             amount: amountInCentsSchema,
-            status: recurrenceStatusSchema.default('ACTIVE'),
-            frequency: frequencySchema.default('MONTHLY'),
+            status: recurrenceStatusSchema.default('active'),
+            frequency: frequencySchema.default('monthly'),
             interval: recurrenceIntervalSchema,
             startDate: recurrenceDateSchema,
             endDate: recurrenceDateSchema.optional(),
@@ -105,7 +105,7 @@ export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
       const recurrence = await db.transaction(async (tx) => {
         const now = new Date()
         const shouldCreateFirstTransaction =
-          status === 'ACTIVE' && startDate <= now
+          status === 'active' && startDate <= now
 
         let nextExecutionDate = startDate
         try {
@@ -153,7 +153,7 @@ export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
             type,
             categoryId,
             amount: amountInCents,
-            status: 'PENDING',
+            status: 'pending',
             transactionDate: startDate,
             recurrenceId: createdRecurrence.id,
             ownerId: userId,

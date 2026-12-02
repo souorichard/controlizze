@@ -83,17 +83,17 @@ describe('GET /orgs/:slug/recurrences', () => {
 
     await makeRecurrence(user.id, org.id, incomeCategory.id, {
       title: 'Salary',
-      type: 'INCOME',
+      type: 'income',
     })
     await makeRecurrence(user.id, org.id, expenseCategory.id, {
       title: 'Rent',
-      type: 'EXPENSE',
+      type: 'expense',
     })
 
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/recurrences?type=INCOME`)
+      .get(`/orgs/${org.slug}/recurrences?type=income`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
@@ -108,17 +108,17 @@ describe('GET /orgs/:slug/recurrences', () => {
 
     await makeRecurrence(user.id, org.id, category.id, {
       title: 'Salary',
-      status: 'ACTIVE',
+      status: 'active',
     })
     await makeRecurrence(user.id, org.id, category.id, {
       title: 'Bonus',
-      status: 'PAUSED',
+      status: 'paused',
     })
 
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/recurrences?status=ACTIVE`)
+      .get(`/orgs/${org.slug}/recurrences?status=active`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
@@ -133,17 +133,17 @@ describe('GET /orgs/:slug/recurrences', () => {
 
     await makeRecurrence(user.id, org.id, category.id, {
       title: 'Salary',
-      frequency: 'MONTHLY',
+      frequency: 'monthly',
     })
     await makeRecurrence(user.id, org.id, category.id, {
       title: 'Bonus',
-      frequency: 'YEARLY',
+      frequency: 'yearly',
     })
 
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/recurrences?frequency=MONTHLY`)
+      .get(`/orgs/${org.slug}/recurrences?frequency=monthly`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)

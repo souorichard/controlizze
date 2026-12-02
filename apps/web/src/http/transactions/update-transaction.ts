@@ -1,3 +1,7 @@
+import type {
+  TransactionStatus,
+  TransactionType,
+} from '@/interfaces/transaction'
 import { api } from '../api-client'
 
 interface UpdateTransactionRequest {
@@ -5,10 +9,10 @@ interface UpdateTransactionRequest {
   transactionId: string
   title: string
   description?: string
-  type: string
+  type: TransactionType
   categoryId: string
   amount: number
-  status: string
+  status: TransactionStatus
   transactionDate: string
 }
 

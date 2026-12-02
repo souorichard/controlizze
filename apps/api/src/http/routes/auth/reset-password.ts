@@ -46,7 +46,7 @@ export const resetPassword: FastifyPluginAsyncZod = async (app) => {
           .where(
             and(
               eq(schema.tokens.tokenHash, codeHash),
-              eq(schema.tokens.type, 'PASSWORD_RECOVER'),
+              eq(schema.tokens.type, 'password_recover'),
               gt(schema.tokens.expiresAt, new Date()),
             ),
           )

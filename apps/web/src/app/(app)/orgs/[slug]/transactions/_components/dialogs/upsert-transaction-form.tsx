@@ -18,7 +18,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { useOrg } from '@/hooks/use-org'
-import type { Transaction } from '@/interfaces/transaction'
+import type { Transaction, TransactionType } from '@/interfaces/transaction'
 import { dayjs } from '@/lib/dayjs'
 import { createTransactionAction, updateTransactionAction } from '../../actions'
 import {
@@ -28,7 +28,7 @@ import {
 
 interface UpsertTransactionFormProps {
   mode?: 'create' | 'update'
-  type: Type
+  type: TransactionType
   initialData?: Transaction
   setDialogState: (open: boolean) => void
 }
@@ -57,7 +57,7 @@ export function UpsertTransactionForm({
       description: initialData?.description ?? '',
       type,
       category: initialData?.category?.id ?? '',
-      status: initialData?.status ?? '',
+      status: initialData?.status,
       amount: initialData?.amount?.toString() ?? '',
       transactionDate: initialData?.transactionDate ?? '',
     },
@@ -164,7 +164,7 @@ export function UpsertTransactionForm({
             <StatusSelect
               mode="form"
               className="w-full"
-              value={field.value}
+              value={field.value ?? ''}
               onValueChange={field.onChange}
               disabled={isSubmitting}
             />

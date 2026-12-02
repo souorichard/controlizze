@@ -39,10 +39,10 @@ describe('POST /orgs/:slug/transactions', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Groceries',
-        type: 'EXPENSE',
+        type: 'expense',
         categoryId: category.id,
         amount: 150,
-        status: 'PAID',
+        status: 'paid',
       })
 
     expect(response.status).toBe(201)
@@ -55,7 +55,7 @@ describe('POST /orgs/:slug/transactions', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'member@example.com')
 
@@ -64,10 +64,10 @@ describe('POST /orgs/:slug/transactions', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Groceries',
-        type: 'EXPENSE',
+        type: 'expense',
         categoryId: category.id,
         amount: 150,
-        status: 'PAID',
+        status: 'paid',
       })
 
     expect(response.status).toBe(201)
@@ -81,10 +81,10 @@ describe('POST /orgs/:slug/transactions', () => {
       .post(`/orgs/${org.slug}/transactions`)
       .send({
         title: 'Groceries',
-        type: 'EXPENSE',
+        type: 'expense',
         categoryId: '00000000-0000-0000-0000-000000000000',
         amount: 150,
-        status: 'PAID',
+        status: 'paid',
       })
 
     expect(response.status).toBe(401)
@@ -103,10 +103,10 @@ describe('POST /orgs/:slug/transactions', () => {
           .set('Authorization', `Bearer ${token}`)
           .send({
             title: 'Groceries',
-            type: 'EXPENSE',
+            type: 'expense',
             categoryId: category.id,
             amount: 150,
-            status: 'PAID',
+            status: 'paid',
             ...link,
           })
       }

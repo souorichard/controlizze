@@ -20,7 +20,7 @@ export async function signInWithGoogleAction() {
   googleSignInUrl.searchParams.set('scope', 'openid email profile')
   googleSignInUrl.searchParams.set('response_type', 'code')
   googleSignInUrl.searchParams.set('access_type', 'offline')
-  await redirectToOAuthProvider('GOOGLE', googleSignInUrl)
+  await redirectToOAuthProvider('google', googleSignInUrl)
 }
 
 export async function signInWithGithubAction() {
@@ -36,5 +36,5 @@ export async function signInWithGithubAction() {
   )
   githubSignInUrl.searchParams.set('scope', 'user:email')
 
-  await redirectToOAuthProvider('GITHUB', githubSignInUrl)
+  await redirectToOAuthProvider('github', githubSignInUrl)
 }

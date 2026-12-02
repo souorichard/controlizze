@@ -67,7 +67,7 @@ export const transferOrg: FastifyPluginAsyncZod = async (app) => {
         await tx
           .update(schema.members)
           .set({
-            role: 'OWNER',
+            role: 'owner',
           })
           .where(
             and(
@@ -79,7 +79,7 @@ export const transferOrg: FastifyPluginAsyncZod = async (app) => {
         await tx
           .update(schema.members)
           .set({
-            role: 'ADMIN',
+            role: 'admin',
           })
           .where(
             and(

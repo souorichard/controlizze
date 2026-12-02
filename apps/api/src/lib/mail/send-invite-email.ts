@@ -24,9 +24,7 @@ export async function sendInviteEmail({
   )
   const organization = escapeHtml(orgName)
   const author = escapeHtml(authorName ?? 'Someone')
-  const roleLabel = escapeHtml(
-    role.charAt(0).toUpperCase() + role.slice(1).toLowerCase(),
-  )
+  const roleLabel = escapeHtml(role.charAt(0).toUpperCase() + role.slice(1))
 
   const html = `<!DOCTYPE html>
     <html lang="en">

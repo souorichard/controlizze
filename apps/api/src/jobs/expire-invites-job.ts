@@ -9,9 +9,9 @@ export function expireInvitesJob() {
     fn: async () => {
       await db
         .update(invites)
-        .set({ status: 'EXPIRED' })
+        .set({ status: 'expired' })
         .where(
-          and(eq(invites.status, 'PENDING'), lt(invites.expiresAt, new Date())),
+          and(eq(invites.status, 'pending'), lt(invites.expiresAt, new Date())),
         )
     },
     schedule: {

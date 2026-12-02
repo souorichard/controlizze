@@ -51,16 +51,16 @@ it.each([
       payload: {
         title: 'Range fixture',
         categoryId: category.id,
-        type: 'EXPENSE',
+        type: 'expense',
         amount,
         ...(recurrence
           ? {
-              status: 'ACTIVE',
-              frequency: 'MONTHLY',
+              status: 'active',
+              frequency: 'monthly',
               interval: 1,
               startDate: '2100-07-15T15:00:00.000Z',
             }
-          : { status: 'PENDING' }),
+          : { status: 'pending' }),
       },
     })
   const persistedAmounts = () =>

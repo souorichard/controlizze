@@ -37,7 +37,7 @@ describe('POST /orgs/:slug/invites', () => {
     const response = await supertest(app.server)
       .post(`/orgs/${org.slug}/invites`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ email: 'invited@example.com', role: 'MEMBER' })
+      .send({ email: 'invited@example.com', role: 'member' })
 
     expect(response.status).toBe(201)
     expect(response.body).toHaveProperty('inviteId')
@@ -47,7 +47,7 @@ describe('POST /orgs/:slug/invites', () => {
       code: expect.any(String),
       orgName: org.name,
       authorName: user.name,
-      role: 'MEMBER',
+      role: 'member',
     })
   })
 
@@ -59,12 +59,12 @@ describe('POST /orgs/:slug/invites', () => {
     sendInvite.mockResolvedValueOnce(false)
 
     const email = 'invited@example.com'
-    const create = (role: 'ADMIN' | 'MEMBER') =>
+    const create = (role: 'admin' | 'member') =>
       supertest(app.server)
         .post(`/orgs/${org.slug}/invites`)
         .set('Authorization', `Bearer ${token}`)
         .send({ email, role })
-    const failure = await create('MEMBER')
+    const failure = await create('member')
 
     expect(failure.status).toBe(502)
     expect(failure.body).toEqual({
@@ -87,11 +87,11 @@ describe('POST /orgs/:slug/invites', () => {
     expect(invite).toMatchObject({
       id: failure.body.inviteId,
       tokenHash: hashToken(code),
-      status: 'PENDING',
-      role: 'MEMBER',
+      status: 'pending',
+      role: 'member',
     })
 
-    const duplicate = await create('ADMIN')
+    const duplicate = await create('admin')
 
     expect(duplicate.status).toBe(409)
     expect(duplicate.body).toEqual({
@@ -105,7 +105,7 @@ describe('POST /orgs/:slug/invites', () => {
       .set('Authorization', `Bearer ${token}`)
     expect(revocation.status).toBe(204)
 
-    const replacement = await create('ADMIN')
+    const replacement = await create('admin')
 
     expect(replacement.status).toBe(201)
     expect(replacement.body.inviteId).not.toBe(invite.id)
@@ -116,7 +116,7 @@ describe('POST /orgs/:slug/invites', () => {
       expect.objectContaining({
         id: replacement.body.inviteId,
         tokenHash: hashToken(replacementCode),
-        role: 'ADMIN',
+        role: 'admin',
       }),
     ])
   })
@@ -130,7 +130,7 @@ describe('POST /orgs/:slug/invites', () => {
       supertest(app.server)
         .post(`/orgs/${org.slug}/invites`)
         .set('Authorization', `Bearer ${token}`)
-        .send({ email: 'invited@example.com', role: 'MEMBER' })
+        .send({ email: 'invited@example.com', role: 'member' })
     const results = await Promise.all([create(), create()])
 
     expect(results.map(({ status }) => status).sort()).toEqual([201, 409])
@@ -143,7 +143,7 @@ describe('POST /orgs/:slug/invites', () => {
     ).toEqual([
       expect.objectContaining({
         id: results.find(({ status }) => status === 201)?.body.inviteId,
-        status: 'PENDING',
+        status: 'pending',
       }),
     ])
   })
@@ -159,7 +159,7 @@ describe('POST /orgs/:slug/invites', () => {
     const response = await supertest(app.server)
       .post(`/orgs/${org.slug}/invites`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ email: 'invited@example.com', role: 'MEMBER' })
+      .send({ email: 'invited@example.com', role: 'member' })
 
     expect(response.status).toBe(409)
     expect(emailsModule.emails.sendInviteEmail).not.toHaveBeenCalled()
@@ -170,14 +170,14 @@ describe('POST /orgs/:slug/invites', () => {
     const org = await makeOrganization(user.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
       .post(`/orgs/${org.slug}/invites`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ email: 'member@example.com', role: 'MEMBER' })
+      .send({ email: 'member@example.com', role: 'member' })
 
     expect(response.status).toBe(409)
   })
@@ -187,14 +187,14 @@ describe('POST /orgs/:slug/invites', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'member@example.com')
 
     const response = await supertest(app.server)
       .post(`/orgs/${org.slug}/invites`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ email: 'invited@example.com', role: 'MEMBER' })
+      .send({ email: 'invited@example.com', role: 'member' })
 
     expect(response.status).toBe(401)
   })
@@ -205,7 +205,7 @@ describe('POST /orgs/:slug/invites', () => {
 
     const response = await supertest(app.server)
       .post(`/orgs/${org.slug}/invites`)
-      .send({ email: 'invited@example.com', role: 'MEMBER' })
+      .send({ email: 'invited@example.com', role: 'member' })
 
     expect(response.status).toBe(401)
   })

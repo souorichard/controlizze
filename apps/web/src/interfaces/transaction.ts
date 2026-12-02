@@ -1,6 +1,10 @@
-export type TransactionType = 'income' | 'expense'
+import { z } from 'zod/v3'
 
-export type TransactionStatus = 'pending' | 'paid' | 'canceled'
+export const transactionTypeSchema = z.enum(['expense', 'income'])
+export const transactionStatusSchema = z.enum(['pending', 'paid', 'canceled'])
+
+export type TransactionType = z.infer<typeof transactionTypeSchema>
+export type TransactionStatus = z.infer<typeof transactionStatusSchema>
 
 export interface Transaction {
   id: string

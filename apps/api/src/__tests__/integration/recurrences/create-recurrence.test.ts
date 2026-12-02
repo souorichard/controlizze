@@ -40,11 +40,11 @@ describe('POST /orgs/:slug/recurrences', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Monthly Salary',
-        type: 'INCOME',
+        type: 'income',
         categoryId: category.id,
         amount: 5000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval: 1,
         startDate: dayjs().subtract(1, 'month').toISOString(),
       })
@@ -54,8 +54,8 @@ describe('POST /orgs/:slug/recurrences', () => {
   })
 
   it.each([
-    'PAUSED',
-    'CANCELED',
+    'paused',
+    'canceled',
   ] as const)('leaves a past first occurrence pending for scheduling when created as %s', async (status) => {
     vi.stubEnv('TZ', 'UTC')
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -76,7 +76,7 @@ describe('POST /orgs/:slug/recurrences', () => {
           categoryId: category.id,
           amount: 25,
           status,
-          frequency: 'DAILY',
+          frequency: 'daily',
           interval: 1,
           startDate: startDate.toISOString(),
         })
@@ -117,8 +117,8 @@ describe('POST /orgs/:slug/recurrences', () => {
           title: 'Scheduled bill',
           categoryId: category.id,
           amount: 25,
-          status: 'ACTIVE',
-          frequency: 'DAILY',
+          status: 'active',
+          frequency: 'daily',
           interval: 1,
           startDate: start,
         })
@@ -138,7 +138,7 @@ describe('POST /orgs/:slug/recurrences', () => {
               {
                 recurrenceId,
                 orgId: org.id,
-                status: 'PENDING',
+                status: 'pending',
                 transactionDate: new Date(start),
                 amount: 2500,
               },
@@ -170,7 +170,7 @@ describe('POST /orgs/:slug/recurrences', () => {
           title: 'Scheduled bill',
           categoryId: category.id,
           amount: 25,
-          frequency: 'DAILY',
+          frequency: 'daily',
           interval: 1,
           startDate: '2026-07-15T12:00:00',
           endDate: '2026-07-17',
@@ -236,11 +236,11 @@ describe('POST /orgs/:slug/recurrences', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Monthly Salary',
-        type: 'INCOME',
+        type: 'income',
         categoryId: category.id,
         amount: 5000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval: 1,
         startDate: dayjs().toISOString(),
         endDate: dayjs().subtract(1, 'month').toISOString(),
@@ -257,7 +257,7 @@ describe('POST /orgs/:slug/recurrences', () => {
     })
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'member@example.com')
 
@@ -266,11 +266,11 @@ describe('POST /orgs/:slug/recurrences', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Monthly Salary',
-        type: 'INCOME',
+        type: 'income',
         categoryId: category.id,
         amount: 5000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval: 1,
         startDate: dayjs().toISOString(),
       })
@@ -286,11 +286,11 @@ describe('POST /orgs/:slug/recurrences', () => {
       .post(`/orgs/${org.slug}/recurrences`)
       .send({
         title: 'Monthly Salary',
-        type: 'INCOME',
+        type: 'income',
         categoryId: '00000000-0000-0000-0000-000000000000',
         amount: 5000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval: 1,
         startDate: dayjs().toISOString(),
       })

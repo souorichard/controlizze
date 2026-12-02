@@ -27,14 +27,14 @@ describe('PUT /orgs/:slug/members/:memberId', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    const memberRecord = await makeMember(member.id, org.id, 'MEMBER')
+    const memberRecord = await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
       .put(`/orgs/${org.slug}/members/${memberRecord.id}`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ role: 'ADMIN' })
+      .send({ role: 'admin' })
 
     expect(response.status).toBe(204)
   })
@@ -48,7 +48,7 @@ describe('PUT /orgs/:slug/members/:memberId', () => {
     const response = await supertest(app.server)
       .put(`/orgs/${org.slug}/members/00000000-0000-0000-0000-000000000000`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ role: 'ADMIN' })
+      .send({ role: 'admin' })
 
     expect(response.status).toBe(404)
   })
@@ -58,13 +58,13 @@ describe('PUT /orgs/:slug/members/:memberId', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const anotherMember = await makeUser({ email: 'another@example.com' })
     const anotherMemberRecord = await makeMember(
       anotherMember.id,
       org.id,
-      'MEMBER',
+      'member',
     )
 
     const token = await authenticate(app, 'member@example.com')
@@ -72,7 +72,7 @@ describe('PUT /orgs/:slug/members/:memberId', () => {
     const response = await supertest(app.server)
       .put(`/orgs/${org.slug}/members/${anotherMemberRecord.id}`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ role: 'ADMIN' })
+      .send({ role: 'admin' })
 
     expect(response.status).toBe(401)
   })
@@ -82,11 +82,11 @@ describe('PUT /orgs/:slug/members/:memberId', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    const memberRecord = await makeMember(member.id, org.id, 'MEMBER')
+    const memberRecord = await makeMember(member.id, org.id, 'member')
 
     const response = await supertest(app.server)
       .put(`/orgs/${org.slug}/members/${memberRecord.id}`)
-      .send({ role: 'ADMIN' })
+      .send({ role: 'admin' })
 
     expect(response.status).toBe(401)
   })

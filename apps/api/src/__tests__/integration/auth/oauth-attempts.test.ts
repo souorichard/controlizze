@@ -31,10 +31,10 @@ describe('OAuth attempts', () => {
 
   it('stores a unique state digest, S256 challenge and 10-minute expiration', async () => {
     const issuedBefore = Date.now()
-    const first = await createTestOAuthAttempt(app, 'GOOGLE')
+    const first = await createTestOAuthAttempt(app, 'google')
     const second = await createTestOAuthAttempt(
       app,
-      'GOOGLE',
+      'google',
       first.codeVerifier,
     )
     expect(second.state).not.toBe(first.state)
@@ -46,7 +46,7 @@ describe('OAuth attempts', () => {
 
     expect(attempt).toEqual({
       stateHash: hashToken(first.state),
-      provider: 'GOOGLE',
+      provider: 'google',
       codeChallenge: createHash('sha256')
         .update(first.codeVerifier)
         .digest('base64url'),
@@ -89,7 +89,7 @@ describe('OAuth attempts', () => {
   })
 
   it('rejects a different provider or verifier without consuming the valid attempt', async () => {
-    const proof = await createTestOAuthAttempt(app, 'GOOGLE')
+    const proof = await createTestOAuthAttempt(app, 'google')
     const client = supertest(app.server)
     const wrongProvider = await client
       .post('/sessions/github')
@@ -109,7 +109,7 @@ describe('OAuth attempts', () => {
   })
 
   it('rejects expired attempts and prunes them on registration', async () => {
-    const proof = await createTestOAuthAttempt(app, 'GOOGLE')
+    const proof = await createTestOAuthAttempt(app, 'google')
     await db.update(schema.oauthAttempts).set({ expiresAt: new Date(0) })
     const response = await supertest(app.server)
       .post('/sessions/google')
@@ -118,27 +118,27 @@ describe('OAuth attempts', () => {
     expect(response.status).toBe(400)
     expect(response.body).toEqual(invalidAttempt)
     expect(fetchMock).not.toHaveBeenCalled()
-    const fresh = await createTestOAuthAttempt(app, 'GITHUB')
+    const fresh = await createTestOAuthAttempt(app, 'github')
     expect(await db.select().from(schema.oauthAttempts)).toMatchObject([
-      { stateHash: hashToken(fresh.state), provider: 'GITHUB' },
+      { stateHash: hashToken(fresh.state), provider: 'github' },
     ])
   })
 
   it('consumes matching cancellations idempotently and leaves unrelated attempts alone', async () => {
-    const proof = await createTestOAuthAttempt(app, 'GOOGLE')
-    const other = await createTestOAuthAttempt(app, 'GITHUB')
+    const proof = await createTestOAuthAttempt(app, 'google')
+    const other = await createTestOAuthAttempt(app, 'github')
     const client = supertest(app.server)
     const wrongProvider = await client
       .post(cancelPath)
-      .send({ provider: 'GITHUB', ...proof })
+      .send({ provider: 'github', ...proof })
     expect(wrongProvider.status).toBe(204)
     expect(await db.select().from(schema.oauthAttempts)).toHaveLength(2)
 
-    const cancellation = { provider: 'GOOGLE', ...proof }
+    const cancellation = { provider: 'google', ...proof }
     expect((await client.post(cancelPath).send(cancellation)).status).toBe(204)
     expect((await client.post(cancelPath).send(cancellation)).status).toBe(204)
     expect(await db.select().from(schema.oauthAttempts)).toMatchObject([
-      { stateHash: hashToken(other.state), provider: 'GITHUB' },
+      { stateHash: hashToken(other.state), provider: 'github' },
     ])
 
     const response = await client
@@ -150,12 +150,12 @@ describe('OAuth attempts', () => {
   })
 
   it.each([
-    'GOOGLE',
-    'GITHUB',
+    'google',
+    'github',
   ] as const)('uses the exact verifier and exchanges one concurrent callback for %s', async (provider) => {
     const proof = await createTestOAuthAttempt(app, provider)
     const user = await makeUser()
-    const providerId = provider === 'GOOGLE' ? 'provider-user' : 123
+    const providerId = provider === 'google' ? 'provider-user' : 123
     await db.insert(schema.authAccounts).values({
       provider,
       providerAccountId: String(providerId),
@@ -174,7 +174,7 @@ describe('OAuth attempts', () => {
     const client = supertest(app.server)
     const exchange = () =>
       client
-        .post(`/sessions/${provider.toLowerCase()}`)
+        .post(`/sessions/${provider}`)
         .send({ ...proof, code: 'oauth-code' })
     const results = await Promise.all([exchange(), exchange()])
 
@@ -202,7 +202,7 @@ describe('OAuth attempts', () => {
   })
 
   it('never repeats a provider exchange after an ambiguous failure', async () => {
-    const proof = await createTestOAuthAttempt(app, 'GOOGLE')
+    const proof = await createTestOAuthAttempt(app, 'google')
     const client = supertest(app.server)
     fetchMock.mockRejectedValueOnce(new Error('sensitive provider data'))
 
@@ -221,11 +221,11 @@ describe('OAuth attempts', () => {
 
   it('rate limits attempt creation and cancellation', async () => {
     const client = supertest(app.server)
-    await createTestOAuthAttempt(app, 'GOOGLE')
+    await createTestOAuthAttempt(app, 'google')
 
     for (let count = 0; count < 29; count++) {
       const response = await client.post(cancelPath).send({
-        provider: 'GOOGLE',
+        provider: 'google',
         state: 'A'.repeat(43),
         codeVerifier: 'B'.repeat(43),
       })
@@ -234,7 +234,7 @@ describe('OAuth attempts', () => {
 
     const limited = await client
       .post(createPath)
-      .send({ provider: 'GOOGLE', codeChallenge: 'C'.repeat(43) })
+      .send({ provider: 'google', codeChallenge: 'C'.repeat(43) })
     expect(limited.status).toBe(429)
     const retryAfter = limited.headers['retry-after']
     expect(Number(retryAfter)).toBeGreaterThan(0)

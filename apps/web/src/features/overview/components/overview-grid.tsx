@@ -27,11 +27,11 @@ export function OverviewGrid() {
     queries: [
       {
         queryKey: ['metrics', org, 'incomes'],
-        queryFn: () => getTransactionsAmountMetricsAction({ type: 'INCOME' }),
+        queryFn: () => getTransactionsAmountMetricsAction({ type: 'income' }),
       },
       {
         queryKey: ['metrics', org, 'expenses'],
-        queryFn: () => getTransactionsAmountMetricsAction({ type: 'EXPENSE' }),
+        queryFn: () => getTransactionsAmountMetricsAction({ type: 'expense' }),
       },
       {
         queryKey: ['metrics', org, 'pending-transactions'],

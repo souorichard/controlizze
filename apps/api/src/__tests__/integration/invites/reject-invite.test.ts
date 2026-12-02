@@ -46,7 +46,7 @@ describe('POST /invites/reject', () => {
       .from(schema.invites)
       .where(eq(schema.invites.tokenHash, hashToken(code)))
 
-    expect(invite.status).toBe('REJECTED')
+    expect(invite.status).toBe('rejected')
   })
 
   it('should not be able to reject an invite with invalid code', async () => {

@@ -40,7 +40,7 @@ export async function makeOrganization(
   await db.insert(schema.members).values({
     userId,
     orgId: org.id,
-    role: 'OWNER',
+    role: 'owner',
   })
 
   return org
@@ -49,7 +49,7 @@ export async function makeOrganization(
 export async function makeMember(
   userId: string,
   orgId: string,
-  role: 'ADMIN' | 'MEMBER' = 'MEMBER',
+  role: 'admin' | 'member' = 'member',
 ) {
   const [member] = await db
     .insert(schema.members)
@@ -91,7 +91,7 @@ export async function makeInvite(
     .insert(schema.invites)
     .values({
       email,
-      role: 'MEMBER',
+      role: 'member',
       tokenHash: hashToken(code),
       orgId,
       authorId,
@@ -113,10 +113,10 @@ export async function makeRecurrence(
     .insert(schema.recurrences)
     .values({
       title: 'Monthly Salary',
-      type: 'INCOME',
+      type: 'income',
       amount: 500000,
-      status: 'ACTIVE',
-      frequency: 'MONTHLY',
+      status: 'active',
+      frequency: 'monthly',
       interval: 1,
       startDate: dayjs().toDate(),
       nextExecutionDate: dayjs().add(1, 'month').toDate(),
@@ -139,9 +139,9 @@ export async function makeTransaction(
     .insert(schema.transactions)
     .values({
       title: 'Test Transaction',
-      type: 'EXPENSE',
+      type: 'expense',
       amount: 10000,
-      status: 'PAID',
+      status: 'paid',
       transactionDate: new Date(),
       ownerId: userId,
       orgId,

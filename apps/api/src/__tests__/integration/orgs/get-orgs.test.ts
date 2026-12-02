@@ -46,7 +46,7 @@ describe('GET /orgs', () => {
     await makeOrganization(owner.id, { slug: 'test-org-2', name: 'Test Org 2' })
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org1.id, 'MEMBER')
+    await makeMember(member.id, org1.id, 'member')
 
     const token = await authenticate(app, 'member@example.com')
 

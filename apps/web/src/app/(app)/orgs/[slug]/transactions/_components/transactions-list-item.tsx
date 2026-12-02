@@ -110,10 +110,15 @@ export function TransactionsListItem({
 
         <div className="min-w-60 flex items-center gap-2">
           <div
-            style={{ backgroundColor: transaction.category.color }}
+            style={{
+              backgroundColor:
+                transaction.category?.color ?? 'var(--color-chart-10)',
+            }}
             className="size-2 rounded-full"
           />
-          <p className="text-sm">{transaction.category.name}</p>
+          <p className="text-sm">
+            {transaction.category?.name ?? 'Uncategorized'}
+          </p>
         </div>
 
         <div className="min-w-20">

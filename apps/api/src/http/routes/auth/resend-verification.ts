@@ -52,7 +52,7 @@ export const resendVerification: FastifyPluginAsyncZod = async (app) => {
         .where(
           and(
             eq(schema.tokens.userId, user.id),
-            eq(schema.tokens.type, 'EMAIL_VERIFICATION'),
+            eq(schema.tokens.type, 'email_verification'),
           ),
         )
 
@@ -61,7 +61,7 @@ export const resendVerification: FastifyPluginAsyncZod = async (app) => {
 
       await db.insert(schema.tokens).values({
         tokenHash: codeHash,
-        type: 'EMAIL_VERIFICATION',
+        type: 'email_verification',
         userId: user.id,
         expiresAt: dayjs().add(1, 'hour').toDate(),
       })

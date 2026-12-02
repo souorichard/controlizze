@@ -4,13 +4,14 @@ import type { FastifyInstance } from 'fastify'
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { db } from '../../../db/index.ts'
+import { accountProviderEnum } from '../../../db/schema/enums.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { hashToken } from '../../../utils/hash-token.ts'
 import { errorHandler } from '../../error-handler.ts'
 import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { ConflictError } from '../../errors/conflict-error.ts'
 
-export const oauthProviderSchema = z.enum(['GOOGLE', 'GITHUB'])
+export const oauthProviderSchema = z.enum(accountProviderEnum.enumValues)
 export const oauthDigestSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 export const oauthAttemptProofSchema = z.object({
   state: oauthDigestSchema,

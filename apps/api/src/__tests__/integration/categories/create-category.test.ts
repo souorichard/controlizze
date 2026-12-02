@@ -30,7 +30,7 @@ describe('POST /orgs/:slug/categories', () => {
     const response = await supertest(app.server)
       .post(`/orgs/${org.slug}/categories`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ name: 'Food', color: '#ff0000', type: 'EXPENSE' })
+      .send({ name: 'Food', color: '#ff0000', type: 'expense' })
 
     expect(response.status).toBe(201)
     expect(response.body).toHaveProperty('categoryId')
@@ -42,7 +42,7 @@ describe('POST /orgs/:slug/categories', () => {
 
     const response = await supertest(app.server)
       .post(`/orgs/${org.slug}/categories`)
-      .send({ name: 'Food', color: '#ff0000', type: 'EXPENSE' })
+      .send({ name: 'Food', color: '#ff0000', type: 'expense' })
 
     expect(response.status).toBe(401)
   })
@@ -52,14 +52,14 @@ describe('POST /orgs/:slug/categories', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'member@example.com', '12345678')
 
     const response = await supertest(app.server)
       .post(`/orgs/${org.slug}/categories`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ name: 'Food', color: '#ff0000', type: 'EXPENSE' })
+      .send({ name: 'Food', color: '#ff0000', type: 'expense' })
 
     expect(response.status).toBe(401)
   })

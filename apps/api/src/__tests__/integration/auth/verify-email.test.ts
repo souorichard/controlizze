@@ -28,7 +28,7 @@ describe('POST /sessions/verify-email', () => {
 
     await db.insert(schema.tokens).values({
       tokenHash: hashToken(code),
-      type: 'EMAIL_VERIFICATION',
+      type: 'email_verification',
       userId: user.id,
       expiresAt: dayjs().add(24, 'hour').toDate(),
     })
@@ -61,7 +61,7 @@ describe('POST /sessions/verify-email', () => {
 
     await db.insert(schema.tokens).values({
       tokenHash: hashToken(code),
-      type: 'EMAIL_VERIFICATION',
+      type: 'email_verification',
       userId: user.id,
       expiresAt: dayjs().subtract(1, 'hour').toDate(),
     })

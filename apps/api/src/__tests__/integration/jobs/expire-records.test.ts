@@ -33,19 +33,19 @@ it('deletes expired verification and recovery tokens, including the exact cutoff
   await db.insert(schema.tokens).values([
     {
       tokenHash: 'expired-email-verification',
-      type: 'EMAIL_VERIFICATION',
+      type: 'email_verification',
       userId: user.id,
       expiresAt: expired,
     },
     {
       tokenHash: 'expired-password-recovery',
-      type: 'PASSWORD_RECOVER',
+      type: 'password_recover',
       userId: user.id,
       expiresAt: now,
     },
     {
       tokenHash: 'valid-password-recovery',
-      type: 'PASSWORD_RECOVER',
+      type: 'password_recover',
       userId: user.id,
       expiresAt: valid,
     },
@@ -62,13 +62,13 @@ it('deletes expired OAuth attempts using the database clock and retains valid at
   await db.insert(schema.oauthAttempts).values([
     {
       stateHash: 'expired-attempt',
-      provider: 'GOOGLE',
+      provider: 'google',
       codeChallenge: 'expired-challenge',
       expiresAt: sql`statement_timestamp() - interval '1 second'`,
     },
     {
       stateHash: 'valid-attempt',
-      provider: 'GITHUB',
+      provider: 'github',
       codeChallenge: 'valid-challenge',
       expiresAt: sql`statement_timestamp() + interval '10 minutes'`,
     },
@@ -80,7 +80,7 @@ it('deletes expired OAuth attempts using the database clock and retains valid at
   expect(await db.select().from(schema.oauthAttempts)).toMatchObject([
     {
       stateHash: 'valid-attempt',
-      provider: 'GITHUB',
+      provider: 'github',
       codeChallenge: 'valid-challenge',
     },
   ])
@@ -90,10 +90,10 @@ it('expires only overdue pending invites', async () => {
   const user = await makeUser()
   const org = await makeOrganization(user.id)
   const fixtures = [
-    ['pending-expired@example.com', expired, 'PENDING', 'EXPIRED'],
-    ['pending-at-cutoff@example.com', now, 'PENDING', 'PENDING'],
-    ['pending-valid@example.com', valid, 'PENDING', 'PENDING'],
-    ['already-accepted@example.com', expired, 'ACCEPTED', 'ACCEPTED'],
+    ['pending-expired@example.com', expired, 'pending', 'expired'],
+    ['pending-at-cutoff@example.com', now, 'pending', 'pending'],
+    ['pending-valid@example.com', valid, 'pending', 'pending'],
+    ['already-accepted@example.com', expired, 'accepted', 'accepted'],
   ] as const
   for (const [email, expiresAt, status] of fixtures) {
     await makeInvite(org.id, user.id, email, { expiresAt, status })

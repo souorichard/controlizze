@@ -13,10 +13,10 @@ afterEach(() => {
 })
 
 it.each([
-  ['DAILY', 2, '2026-01-17T15:00:00.000Z'],
-  ['WEEKLY', 2, '2026-01-29T15:00:00.000Z'],
-  ['MONTHLY', 2, '2026-03-15T15:00:00.000Z'],
-  ['YEARLY', 2, '2028-01-15T15:00:00.000Z'],
+  ['daily', 2, '2026-01-17T15:00:00.000Z'],
+  ['weekly', 2, '2026-01-29T15:00:00.000Z'],
+  ['monthly', 2, '2026-03-15T15:00:00.000Z'],
+  ['yearly', 2, '2028-01-15T15:00:00.000Z'],
 ] as const)('adds %s intervals to the supplied date', (frequency, interval, expected) => {
   const result = calculateNextExecutionDate({
     date: new Date('2026-01-15T15:00:00.000Z'),
@@ -29,7 +29,7 @@ it.each([
 
 it('restores the original monthly day after a shorter month', () => {
   const startDate = new Date('2026-01-31T15:00:00.000Z')
-  const schedule = { startDate, frequency: 'MONTHLY', interval: 1 } as const
+  const schedule = { startDate, frequency: 'monthly', interval: 1 } as const
   const february = calculateNextExecutionDate({ ...schedule, date: startDate })
   const march = calculateNextExecutionDate({ ...schedule, date: february })
 
@@ -39,7 +39,7 @@ it('restores the original monthly day after a shorter month', () => {
 
 it('uses February 28 in a non-leap year and restores February 29 in a leap year', () => {
   const startDate = new Date('2024-02-29T15:00:00.000Z')
-  const schedule = { startDate, frequency: 'YEARLY', interval: 1 } as const
+  const schedule = { startDate, frequency: 'yearly', interval: 1 } as const
   let occurrence = startDate
 
   for (const expected of [
@@ -61,7 +61,7 @@ it.each([
   vi.stubEnv('TZ', timezone)
   const result = calculateNextExecutionDate({
     date: new Date('2018-11-03T15:00:00.000Z'),
-    frequency: 'DAILY',
+    frequency: 'daily',
     interval: 1,
   })
 
@@ -70,7 +70,7 @@ it.each([
 
 it('moves a nonexistent local time through the DST gap and restores the anchored time', () => {
   const startDate = new Date('2018-11-03T03:30:00.123Z')
-  const schedule = { startDate, frequency: 'DAILY', interval: 1 } as const
+  const schedule = { startDate, frequency: 'daily', interval: 1 } as const
   const shifted = calculateNextExecutionDate({ ...schedule, date: startDate })
   const following = calculateNextExecutionDate({ ...schedule, date: shifted })
 
@@ -81,7 +81,7 @@ it('moves a nonexistent local time through the DST gap and restores the anchored
 it('uses the earlier instant when a local time repeats', () => {
   const result = calculateNextExecutionDate({
     date: new Date('2019-02-16T01:30:00.000Z'),
-    frequency: 'DAILY',
+    frequency: 'daily',
     interval: 1,
   })
 
@@ -92,7 +92,7 @@ it.each([0, -1, 1.5])('rejects a daily interval of %s', (interval) => {
   expect(() =>
     calculateNextExecutionDate({
       date: new Date('2026-01-15T15:00:00.000Z'),
-      frequency: 'DAILY',
+      frequency: 'daily',
       interval,
     }),
   ).toThrow(RangeError)
@@ -100,28 +100,28 @@ it.each([0, -1, 1.5])('rejects a daily interval of %s', (interval) => {
 
 it.each([
   [
-    'DAILY',
+    'daily',
     3,
     '2026-01-01T15:00:00.000Z',
     '2026-01-04T15:00:00.001Z',
     '2026-01-07T15:00:00.000Z',
   ],
   [
-    'WEEKLY',
+    'weekly',
     2,
     '2026-01-01T15:00:00.000Z',
     '2026-02-01T15:00:00.000Z',
     '2026-02-12T15:00:00.000Z',
   ],
   [
-    'MONTHLY',
+    'monthly',
     1,
     '2026-01-31T15:00:00.000Z',
     '2026-02-28T15:00:00.000Z',
     '2026-02-28T15:00:00.000Z',
   ],
   [
-    'YEARLY',
+    'yearly',
     1,
     '2024-02-29T15:00:00.000Z',
     '2028-01-01T15:00:00.000Z',

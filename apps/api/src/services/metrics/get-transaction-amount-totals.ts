@@ -33,7 +33,7 @@ export async function getTransactionAmountTotals(
       and(
         eq(schema.transactions.orgId, organizationId),
         type ? eq(schema.transactions.type, type) : undefined,
-        ne(schema.transactions.status, 'CANCELED'),
+        ne(schema.transactions.status, 'canceled'),
         accumulated ? undefined : gte(transactionDate, lastMonth.start),
         lt(transactionDate, endExclusive),
       ),

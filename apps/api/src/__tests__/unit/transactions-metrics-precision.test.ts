@@ -11,9 +11,9 @@ it('keeps the exact amount in cents above the safe integer limit', async () => {
   vi.mocked(getTransactionAmountTotals).mockResolvedValueOnce(
     new Map([
       [
-        'INCOME',
+        'income',
         {
-          type: 'INCOME',
+          type: 'income',
           totalAmount: 9_007_199_254_740_993n,
           totalLastMonthAmount: 4_503_599_627_370_496n,
         },
@@ -21,7 +21,7 @@ it('keeps the exact amount in cents above the safe integer limit', async () => {
     ]),
   )
 
-  const result = await getTransactionsAmount('org-id', { type: 'INCOME' })
+  const result = await getTransactionsAmount('org-id', { type: 'income' })
 
   expect(result).toEqual({
     amountInCents: 9_007_199_254_740_993n,
@@ -33,17 +33,17 @@ it('subtracts large totals exactly before calculating the balance variation', as
   vi.mocked(getTransactionAmountTotals).mockResolvedValueOnce(
     new Map([
       [
-        'INCOME',
+        'income',
         {
-          type: 'INCOME',
+          type: 'income',
           totalAmount: 9_007_199_254_740_995n,
           totalLastMonthAmount: 9_007_199_254_740_993n,
         },
       ],
       [
-        'EXPENSE',
+        'expense',
         {
-          type: 'EXPENSE',
+          type: 'expense',
           totalAmount: 9_007_199_254_740_992n,
           totalLastMonthAmount: 9_007_199_254_740_992n,
         },

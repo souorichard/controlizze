@@ -69,13 +69,13 @@ describe('GET /orgs/:slug/transactions', () => {
     const user = await makeUser()
     const org = await makeOrganization(user.id)
 
-    await makeTransaction(user.id, org.id, { title: 'Salary', type: 'INCOME' })
-    await makeTransaction(user.id, org.id, { title: 'Rent', type: 'EXPENSE' })
+    await makeTransaction(user.id, org.id, { title: 'Salary', type: 'income' })
+    await makeTransaction(user.id, org.id, { title: 'Rent', type: 'expense' })
 
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/transactions?type=INCOME`)
+      .get(`/orgs/${org.slug}/transactions?type=income`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
@@ -89,19 +89,37 @@ describe('GET /orgs/:slug/transactions', () => {
 
     await makeTransaction(user.id, org.id, {
       title: 'Groceries',
-      status: 'PAID',
+      status: 'paid',
     })
-    await makeTransaction(user.id, org.id, { title: 'Rent', status: 'PENDING' })
+    await makeTransaction(user.id, org.id, { title: 'Rent', status: 'pending' })
 
     const token = await authenticate(app)
 
     const response = await supertest(app.server)
-      .get(`/orgs/${org.slug}/transactions?status=PAID`)
+      .get(`/orgs/${org.slug}/transactions?status=paid`)
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(200)
     expect(response.body.transactions).toHaveLength(1)
     expect(response.body.transactions[0].title).toBe('Groceries')
+  })
+
+  it('rejects uppercase enum filters at the HTTP boundary', async () => {
+    const user = await makeUser()
+    const org = await makeOrganization(user.id)
+    const token = await authenticate(app)
+
+    const response = await supertest(app.server)
+      .get(`/orgs/${org.slug}/transactions?type=INCOME&status=PAID`)
+      .set('Authorization', `Bearer ${token}`)
+
+    expect(response.status).toBe(400)
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: ['type'] }),
+        expect.objectContaining({ path: ['status'] }),
+      ]),
+    )
   })
 
   it('should be able to filter by category', async () => {

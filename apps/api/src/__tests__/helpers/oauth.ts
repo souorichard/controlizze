@@ -5,7 +5,7 @@ import { expect } from 'vitest'
 
 export async function createTestOAuthAttempt(
   app: FastifyInstance,
-  provider: 'GOOGLE' | 'GITHUB',
+  provider: 'google' | 'github',
   codeVerifier = randomBytes(32).toString('base64url'),
 ) {
   const codeChallenge = createHash('sha256')

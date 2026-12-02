@@ -7,10 +7,11 @@ import { getTopExpenseCategoriesMetrics } from '@/http/metrics/get-top-expense-c
 import { getTransactionsAmountMetrics } from '@/http/metrics/get-transactions-amount-metrics'
 import { getTransactionsBalanceAmountMetrics } from '@/http/metrics/get-transactions-balance-amount-metrics'
 import { getTransactionsPerMonthMetrics } from '@/http/metrics/get-transactions-per-month-metrics'
+import type { TransactionType } from '@/interfaces/transaction'
 import { getCurrentOrg } from '@/utils/auth'
 
 interface GetTransactionsAmountMetricsActionProps {
-  type: 'EXPENSE' | 'INCOME'
+  type: TransactionType
   accumulated?: boolean
 }
 

@@ -1,9 +1,7 @@
 import { z } from 'zod'
 
-export const roleSchema = z.union([
-  z.literal('OWNER'),
-  z.literal('ADMIN'),
-  z.literal('MEMBER'),
-])
+export const roleValues = ['owner', 'admin', 'member'] as const
+
+export const roleSchema = z.enum(roleValues)
 
 export type Role = z.infer<typeof roleSchema>

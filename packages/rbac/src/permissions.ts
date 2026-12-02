@@ -6,7 +6,7 @@ import type { Role } from './roles.ts'
 type PermissionsRole = (user: User, builder: AbilityBuilder<AppAbility>) => void
 
 export const permissions: Record<Role, PermissionsRole> = {
-  OWNER(user, { can, cannot }) {
+  owner(user, { can, cannot }) {
     can('manage', 'all')
 
     cannot(['update', 'transfer_ownership'], 'Organization')
@@ -16,7 +16,7 @@ export const permissions: Record<Role, PermissionsRole> = {
 
     cannot('leave', 'Organization')
   },
-  ADMIN(user, { can, cannot }) {
+  admin(user, { can, cannot }) {
     can('read', 'User')
     can('update', 'User', { id: { $eq: user.id } })
 
@@ -25,7 +25,7 @@ export const permissions: Record<Role, PermissionsRole> = {
     cannot(['update', 'delete'], 'Member')
     can(['update', 'delete'], 'Member', {
       id: { $ne: user.id },
-      role: { $ne: 'OWNER' },
+      role: { $ne: 'owner' },
     })
 
     can(['read', 'leave'], 'Organization')
@@ -34,7 +34,7 @@ export const permissions: Record<Role, PermissionsRole> = {
 
     can(['create', 'read', 'revoke'], 'Invite')
   },
-  MEMBER(user, { can }) {
+  member(user, { can }) {
     can('read', 'User')
     can('update', 'User', { id: { $eq: user.id } })
 

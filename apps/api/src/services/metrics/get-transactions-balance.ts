@@ -4,8 +4,8 @@ export async function getTransactionsBalance(organizationId: string) {
   const totals = await getTransactionAmountTotals(organizationId, {
     accumulated: true,
   })
-  const income = totals.get('INCOME')
-  const expense = totals.get('EXPENSE')
+  const income = totals.get('income')
+  const expense = totals.get('expense')
   const totalBalanceAmount =
     (income?.totalAmount ?? 0n) - (expense?.totalAmount ?? 0n)
   const totalBalanceLastMonthAmount =

@@ -40,7 +40,7 @@ describe('DELETE /orgs/:slug', () => {
     const org = await makeOrganization(owner.id)
 
     const admin = await makeUser({ email: 'admin@example.com' })
-    await makeMember(admin.id, org.id, 'ADMIN')
+    await makeMember(admin.id, org.id, 'admin')
 
     const token = await authenticate(app, 'admin@example.com')
 
@@ -56,7 +56,7 @@ describe('DELETE /orgs/:slug', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'member@example.com')
 

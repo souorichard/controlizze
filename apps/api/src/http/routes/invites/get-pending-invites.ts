@@ -22,8 +22,8 @@ export const getPendingInvites: FastifyPluginAsyncZod = async (app) => {
               z.object({
                 id: z.uuid(),
                 email: z.email(),
-                role: roleSchema.transform((v) => v.toLowerCase()),
-                status: inviteStatusSchema.transform((v) => v.toLowerCase()),
+                role: roleSchema,
+                status: inviteStatusSchema,
                 expiresAt: z.date(),
                 author: z
                   .object({
@@ -81,7 +81,7 @@ export const getPendingInvites: FastifyPluginAsyncZod = async (app) => {
         .where(
           and(
             eq(schema.invites.email, user.email),
-            eq(schema.invites.status, 'PENDING'),
+            eq(schema.invites.status, 'pending'),
           ),
         )
         .orderBy(desc(schema.invites.createdAt))

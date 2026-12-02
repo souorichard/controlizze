@@ -1,8 +1,9 @@
+import type { TransactionType } from '@/interfaces/transaction'
 import { api } from '../api-client'
 
 interface GetTransactionsAmountMetricsRequest {
   org: string
-  type: 'EXPENSE' | 'INCOME'
+  type: TransactionType
   accumulated?: boolean
 }
 

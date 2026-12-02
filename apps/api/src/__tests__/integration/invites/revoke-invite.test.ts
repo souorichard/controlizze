@@ -58,7 +58,7 @@ describe('DELETE /orgs/:slug/invites/:inviteId', () => {
     const { invite } = await makeInvite(org.id, owner.id, 'invited@example.com')
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'member@example.com')
 

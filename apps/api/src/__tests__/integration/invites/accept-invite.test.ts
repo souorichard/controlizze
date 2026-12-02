@@ -43,7 +43,7 @@ describe('POST /invites/accept', () => {
     const member = await makeUser({ email: 'member@example.com' })
 
     const { code } = await makeInvite(org.id, owner.id, member.email, {
-      role: 'ADMIN',
+      role: 'admin',
     })
 
     const token = await authenticate(app, 'member@example.com')
@@ -59,9 +59,9 @@ describe('POST /invites/accept', () => {
       .from(schema.invites)
       .where(eq(schema.invites.tokenHash, hashToken(code)))
 
-    expect(invite.status).toBe('ACCEPTED')
+    expect(invite.status).toBe('accepted')
     expect(await readMembership(org.id, member.id)).toEqual([
-      expect.objectContaining({ role: 'ADMIN' }),
+      expect.objectContaining({ role: 'admin' }),
     ])
   })
 
@@ -98,7 +98,7 @@ describe('POST /invites/accept', () => {
         .select()
         .from(schema.invites)
         .where(eq(schema.invites.id, invite.id)),
-    ).toEqual([{ ...invite, status: 'ACCEPTED' }])
+    ).toEqual([{ ...invite, status: 'accepted' }])
     expect(await readMembership(org.id, member.id)).toEqual([
       expect.objectContaining({ role: invite.role }),
     ])
@@ -146,7 +146,7 @@ describe('POST /invites/accept', () => {
     const member = await makeUser({ email: 'member@example.com' })
     const existingMembership = await makeMember(member.id, org.id)
     const { invite, code } = await makeInvite(org.id, owner.id, member.email, {
-      role: 'ADMIN',
+      role: 'admin',
     })
     const token = await authenticate(app, member.email)
     vi.spyOn(console, 'log').mockImplementation(() => undefined)

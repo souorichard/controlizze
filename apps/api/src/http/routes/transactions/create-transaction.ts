@@ -24,10 +24,10 @@ export const createTransaction: FastifyPluginAsyncZod = async (app) => {
         body: z.object({
           title: z.string(),
           description: z.string().nullable().optional(),
-          type: typeSchema.default('EXPENSE'),
+          type: typeSchema.default('expense'),
           categoryId: z.uuid(),
           amount: amountInCentsSchema,
-          status: statusSchema.default('PENDING'),
+          status: statusSchema.default('pending'),
           transactionDate: z.coerce.date().optional(),
           recurrenceId: z.uuid().nullable().optional(),
         }),

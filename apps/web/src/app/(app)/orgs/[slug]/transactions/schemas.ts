@@ -1,12 +1,16 @@
 import { z } from 'zod/v3'
+import {
+  transactionStatusSchema,
+  transactionTypeSchema,
+} from '@/interfaces/transaction'
 
 export const upsertTransactionSchema = z.object({
   title: z.string(),
   description: z.string().optional(),
-  type: z.string(),
+  type: transactionTypeSchema,
   category: z.string(),
   amount: z.string(),
-  status: z.string(),
+  status: transactionStatusSchema,
   transactionDate: z.string(),
 })
 

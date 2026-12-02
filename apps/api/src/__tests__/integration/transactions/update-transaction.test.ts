@@ -44,10 +44,10 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Updated',
-        type: 'EXPENSE',
+        type: 'expense',
         categoryId: category.id,
         amount: 200,
-        status: 'PAID',
+        status: 'paid',
       })
 
     expect(response.status).toBe(204)
@@ -59,7 +59,7 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const transaction = await makeTransaction(member.id, org.id, {
       categoryId: category.id,
@@ -72,10 +72,10 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Updated',
-        type: 'EXPENSE',
+        type: 'expense',
         categoryId: category.id,
         amount: 200,
-        status: 'PAID',
+        status: 'paid',
       })
 
     expect(response.status).toBe(204)
@@ -87,7 +87,7 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const transaction = await makeTransaction(owner.id, org.id, {
       categoryId: category.id,
@@ -100,10 +100,10 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Updated',
-        type: 'EXPENSE',
+        type: 'expense',
         categoryId: category.id,
         amount: 200,
-        status: 'PAID',
+        status: 'paid',
       })
 
     expect(response.status).toBe(401)
@@ -123,10 +123,10 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Updated',
-        type: 'EXPENSE',
+        type: 'expense',
         categoryId: category.id,
         amount: 200,
-        status: 'PAID',
+        status: 'paid',
       })
 
     expect(response.status).toBe(404)
@@ -137,10 +137,10 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
       .put('/orgs/any-slug/transactions/00000000-0000-0000-0000-000000000000')
       .send({
         title: 'Updated',
-        type: 'EXPENSE',
+        type: 'expense',
         categoryId: '00000000-0000-0000-0000-000000000000',
         amount: 200,
-        status: 'PAID',
+        status: 'paid',
       })
 
     expect(response.status).toBe(401)
@@ -164,10 +164,10 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
           .set('Authorization', `Bearer ${token}`)
           .send({
             title: 'Updated',
-            type: 'EXPENSE',
+            type: 'expense',
             categoryId: category.id,
             amount: 200,
-            status: 'PAID',
+            status: 'paid',
             ...link,
           })
       }

@@ -12,7 +12,7 @@ export async function getPendingTransactions(organizationId: string) {
     .where(
       and(
         eq(schema.transactions.orgId, organizationId),
-        eq(schema.transactions.status, 'PENDING'),
+        eq(schema.transactions.status, 'pending'),
       ),
     )
 

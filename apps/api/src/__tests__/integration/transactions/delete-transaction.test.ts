@@ -47,7 +47,7 @@ describe('DELETE /orgs/:slug/transactions/:transactionId', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const transaction = await makeTransaction(member.id, org.id, {
       categoryId: category.id,
@@ -68,7 +68,7 @@ describe('DELETE /orgs/:slug/transactions/:transactionId', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const transaction = await makeTransaction(owner.id, org.id, {
       categoryId: category.id,

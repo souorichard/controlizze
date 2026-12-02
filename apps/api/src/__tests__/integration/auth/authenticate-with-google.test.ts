@@ -9,7 +9,7 @@ import { createTestOAuthAttempt } from '../../helpers/oauth.ts'
 
 const tokenUrl = 'https://oauth2.googleapis.com/token'
 const profileUrl = 'https://www.googleapis.com/oauth2/v2/userinfo'
-const provider = 'GOOGLE'
+const provider = 'google'
 
 function identity(id = 'google-user-1', email?: string) {
   const profile: Record<string, unknown> = {

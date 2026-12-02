@@ -29,7 +29,7 @@ describe('PATCH /orgs/:slug/owner', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app)
 
@@ -71,10 +71,10 @@ describe('PATCH /orgs/:slug/owner', () => {
     const org = await makeOrganization(owner.id)
 
     const admin = await makeUser({ email: 'admin@example.com' })
-    await makeMember(admin.id, org.id, 'ADMIN')
+    await makeMember(admin.id, org.id, 'admin')
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'admin@example.com')
 
@@ -91,7 +91,7 @@ describe('PATCH /orgs/:slug/owner', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const response = await supertest(app.server)
       .patch(`/orgs/${org.slug}/owner`)

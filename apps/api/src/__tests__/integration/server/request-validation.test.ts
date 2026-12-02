@@ -23,11 +23,11 @@ it.each([
       method === 'PUT'
         ? {
             title: 'Scheduled bill',
-            type: 'EXPENSE',
+            type: 'expense',
             categoryId: '018f2df4-9c66-7d41-ae00-123456789abc',
             amount: 25,
-            status: 'ACTIVE',
-            frequency: 'MONTHLY',
+            status: 'active',
+            frequency: 'monthly',
             interval: 1,
             startDate: '2026-07-15T15:00:00.000Z',
           }

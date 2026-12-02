@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-export type OAuthProvider = 'GOOGLE' | 'GITHUB'
+export type OAuthProvider = 'google' | 'github'
 export type OAuthAttemptProof = { state: string; codeVerifier: string }
 export type OAuthExchange = OAuthAttemptProof & { code: string }
 export type OAuthNotice =
@@ -32,7 +32,7 @@ export function oauthCookieName(
   state: string,
   secure: boolean,
 ) {
-  return `${secure ? '__Host-' : ''}oauth-${provider.toLowerCase()}-${state}`
+  return `${secure ? '__Host-' : ''}oauth-${provider}-${state}`
 }
 
 export async function resolveOAuthCallback(
@@ -62,7 +62,7 @@ export async function resolveOAuthCallback(
   const issuers = query.getAll('iss')
   const validIssuer =
     !issuers.length ||
-    (provider === 'GOOGLE' &&
+    (provider === 'google' &&
       issuers.length === 1 &&
       issuers[0] === 'https://accounts.google.com')
   const validCode =

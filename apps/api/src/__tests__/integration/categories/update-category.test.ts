@@ -32,7 +32,7 @@ describe('PUT /orgs/:slug/categories/:categoryId', () => {
     const response = await supertest(app.server)
       .put(`/orgs/${org.slug}/categories/${category.id}`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ name: 'Updated', color: '#0000ff', type: 'INCOME' })
+      .send({ name: 'Updated', color: '#0000ff', type: 'income' })
 
     expect(response.status).toBe(204)
   })
@@ -44,7 +44,7 @@ describe('PUT /orgs/:slug/categories/:categoryId', () => {
 
     const response = await supertest(app.server)
       .put(`/orgs/${org.slug}/categories/${category.id}`)
-      .send({ name: 'Updated', color: '#0000ff', type: 'INCOME' })
+      .send({ name: 'Updated', color: '#0000ff', type: 'income' })
 
     expect(response.status).toBe(401)
   })
@@ -55,14 +55,14 @@ describe('PUT /orgs/:slug/categories/:categoryId', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const token = await authenticate(app, 'member@example.com')
 
     const response = await supertest(app.server)
       .put(`/orgs/${org.slug}/categories/${category.id}`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ name: 'Updated', color: '#0000ff', type: 'INCOME' })
+      .send({ name: 'Updated', color: '#0000ff', type: 'income' })
 
     expect(response.status).toBe(401)
   })

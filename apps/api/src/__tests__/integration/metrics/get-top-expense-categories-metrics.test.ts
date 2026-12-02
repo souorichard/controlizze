@@ -42,9 +42,9 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
     await db.insert(schema.transactions).values([
       {
         title: 'Supermarket',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 30000,
-        status: 'PAID',
+        status: 'paid',
         transactionDate: new Date(),
         categoryId: food.id,
         ownerId: user.id,
@@ -52,9 +52,9 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
       },
       {
         title: 'Rent',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 150000,
-        status: 'PAID',
+        status: 'paid',
         transactionDate: new Date(),
         categoryId: rent.id,
         ownerId: user.id,
@@ -117,9 +117,9 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
 
         return {
           title: name,
-          type: 'EXPENSE' as const,
+          type: 'expense' as const,
           amount,
-          status: 'PAID' as const,
+          status: 'paid' as const,
           transactionDate: transactionDate ?? currentMonth,
           categoryId: category.id,
           ownerId: user.id,
@@ -223,9 +223,9 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
     await db.insert(schema.transactions).values([
       {
         title: 'Supermarket',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 30000,
-        status: 'PAID',
+        status: 'paid',
         transactionDate: new Date(),
         categoryId: food.id,
         ownerId: user.id,
@@ -233,9 +233,9 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
       },
       {
         title: 'Canceled',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 100000,
-        status: 'CANCELED',
+        status: 'canceled',
         transactionDate: new Date(),
         categoryId: food.id,
         ownerId: user.id,
@@ -259,9 +259,9 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
 
     await db.insert(schema.transactions).values({
       title: 'Salary',
-      type: 'INCOME',
+      type: 'income',
       amount: 500000,
-      status: 'PAID',
+      status: 'paid',
       transactionDate: new Date(),
       ownerId: user.id,
       orgId: org.id,

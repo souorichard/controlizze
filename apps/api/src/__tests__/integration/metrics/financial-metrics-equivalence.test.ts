@@ -73,65 +73,65 @@ describe('Financial metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-05-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 2000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 10000,
-        status: 'PENDING',
+        status: 'pending',
       },
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 3000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 15024,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 505,
-        status: 'PENDING',
+        status: 'pending',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 90000,
-        status: 'CANCELED',
+        status: 'canceled',
       },
       {
         date: '2026-08-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 3000,
-        status: 'PENDING',
+        status: 'pending',
       },
       {
         date: '2026-08-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 2000,
-        status: 'PENDING',
+        status: 'pending',
       },
     ])
     await addEntries(user.id, other.id, [
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 50000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 90000,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
 
@@ -143,10 +143,10 @@ describe('Financial metrics equivalence', () => {
       accumulatedBalance,
       monthlyBalance,
     ] = await Promise.all([
-      metrics('transactions-amount?type=INCOME'),
-      metrics('transactions-amount?type=EXPENSE&accumulated=false'),
-      metrics('transactions-amount?type=INCOME&accumulated=true'),
-      metrics('transactions-amount?type=EXPENSE&accumulated=true'),
+      metrics('transactions-amount?type=income'),
+      metrics('transactions-amount?type=expense&accumulated=false'),
+      metrics('transactions-amount?type=income&accumulated=true'),
+      metrics('transactions-amount?type=expense&accumulated=true'),
       metrics('transactions-balance'),
       metrics('monthly-balance?months=1'),
     ])
@@ -182,20 +182,20 @@ describe('Financial metrics equivalence', () => {
 
   it.each([
     {
-      metric: 'transactions-amount?type=INCOME',
-      updatedType: 'INCOME',
+      metric: 'transactions-amount?type=income',
+      updatedType: 'income',
       before: { amount: 200, diffFromLastMonth: 33.3 },
       after: { amount: 280, diffFromLastMonth: 180 },
     },
     {
-      metric: 'transactions-amount?type=INCOME&accumulated=true',
-      updatedType: 'INCOME',
+      metric: 'transactions-amount?type=income&accumulated=true',
+      updatedType: 'income',
       before: { amount: 350, diffFromLastMonth: 133.3 },
       after: { amount: 380, diffFromLastMonth: 280 },
     },
     {
       metric: 'transactions-balance',
-      updatedType: 'EXPENSE',
+      updatedType: 'expense',
       before: { amount: 350, diffFromLastMonth: 133.3 },
       after: { amount: 220, diffFromLastMonth: 120 },
     },
@@ -209,20 +209,20 @@ describe('Financial metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 10000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 20000,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
     const edited = await makeTransaction(user.id, org.id, {
       transactionDate: new Date('2026-06-15T15:00:00.000Z'),
-      type: 'INCOME',
+      type: 'income',
       amount: 5000,
     })
 
@@ -283,14 +283,14 @@ describe('Financial metrics equivalence', () => {
       org.id,
       ['2026-06-12T15:00:00.000Z', '2026-07-12T15:00:00.000Z'].flatMap(
         (date): Entry[] => [
-          { date, type: 'INCOME', amount: maxAmount, status: 'PAID' },
-          { date, type: 'EXPENSE', amount: maxAmount - 1, status: 'PAID' },
+          { date, type: 'income', amount: maxAmount, status: 'paid' },
+          { date, type: 'expense', amount: maxAmount - 1, status: 'paid' },
         ],
       ),
     )
 
     const [amount, balance] = await Promise.all([
-      metrics('transactions-amount?type=INCOME&accumulated=true'),
+      metrics('transactions-amount?type=income&accumulated=true'),
       metrics('transactions-balance'),
     ])
 
@@ -308,25 +308,25 @@ describe('Financial metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 10000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 10000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 10000,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
     const [amount, balance] = await Promise.all([
-      metrics('transactions-amount?type=INCOME'),
+      metrics('transactions-amount?type=income'),
       metrics('transactions-balance'),
     ])
 
@@ -341,25 +341,25 @@ describe('Financial metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 18000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: -2000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 5000,
-        status: 'PENDING',
+        status: 'pending',
       },
     ])
     const [amount, balance] = await Promise.all([
-      metrics('transactions-amount?type=INCOME'),
+      metrics('transactions-amount?type=income'),
       metrics('transactions-balance'),
     ])
 
@@ -372,31 +372,31 @@ describe('Financial metrics equivalence', () => {
   it('distinguishes an empty comparison period from a zero current amount', async () => {
     const { user, org, metrics } = await setupOrganization()
     const [emptyAmount, emptyBalance] = await Promise.all([
-      metrics('transactions-amount?type=INCOME'),
+      metrics('transactions-amount?type=income'),
       metrics('transactions-balance'),
     ])
     await addEntries(user.id, org.id, [
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 1000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-06-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 1000,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 123,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
     const [zeroAmount, zeroOpeningBalance] = await Promise.all([
-      metrics('transactions-amount?type=INCOME'),
+      metrics('transactions-amount?type=income'),
       metrics('transactions-balance'),
     ])
 
@@ -432,27 +432,27 @@ describe('Financial metrics equivalence', () => {
     await addEntries(user.id, org.id, [
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 123,
-        status: 'PAID',
+        status: 'paid',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 234,
-        status: 'PENDING',
+        status: 'pending',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'EXPENSE',
+        type: 'expense',
         amount: 90000,
-        status: 'CANCELED',
+        status: 'canceled',
       },
       {
         date: '2026-07-12T15:00:00.000Z',
-        type: 'INCOME',
+        type: 'income',
         amount: 90000,
-        status: 'PAID',
+        status: 'paid',
       },
     ])
     await makeTransaction(user.id, org.id, {
@@ -489,7 +489,7 @@ describe('Financial metrics equivalence', () => {
     'transactions-per-month',
     'monthly-balance',
     'top-expense-categories',
-    'transactions-amount?type=EXPENSE',
+    'transactions-amount?type=expense',
     'transactions-balance',
     'pending-transactions',
     'recent-transactions',

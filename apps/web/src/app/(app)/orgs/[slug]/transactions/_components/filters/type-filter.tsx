@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { z } from 'zod'
+import { z } from 'zod/v3'
 import {
   Select,
   SelectContent,
@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { transactionTypeSchema } from '@/interfaces/transaction'
 import { getTransactionsFilter } from '@/utils/filters'
 
 const items = [
@@ -23,7 +24,7 @@ const items = [
 ]
 
 const typeFilterSchema = z.object({
-  type: z.string().optional(),
+  type: z.union([transactionTypeSchema, z.literal('all')]).optional(),
 })
 
 type TypeFilterFormData = z.infer<typeof typeFilterSchema>

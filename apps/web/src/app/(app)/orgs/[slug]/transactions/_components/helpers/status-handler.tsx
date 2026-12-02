@@ -1,9 +1,10 @@
 import { CircleCheck, CircleX, Loader } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
+import type { TransactionStatus } from '@/interfaces/transaction'
 
 interface StatusHandlerProps {
-  status: Status
+  status: TransactionStatus
 }
 
 export function statusHandler({ status }: StatusHandlerProps) {

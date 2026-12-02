@@ -10,7 +10,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import type { Transaction } from '@/interfaces/transaction'
+import {
+  type Transaction,
+  type TransactionType,
+  transactionTypeSchema,
+} from '@/interfaces/transaction'
 import { UpsertTransactionForm } from './upsert-transaction-form'
 
 interface UpsertTransactionDialogProps {
@@ -26,13 +30,13 @@ export function UpsertTransactionDialog({
   open,
   onOpenChange,
 }: UpsertTransactionDialogProps) {
-  const [selectedType, setSelectedType] = useState<Type>(
-    (transaction?.type.toLowerCase() as Type) ?? 'expense',
+  const [selectedType, setSelectedType] = useState<TransactionType>(
+    transaction?.type ?? 'expense',
   )
 
   useEffect(() => {
     if (transaction?.type) {
-      setSelectedType(transaction.type.toLowerCase() as Type)
+      setSelectedType(transaction.type)
     }
   }, [transaction])
 
@@ -52,7 +56,10 @@ export function UpsertTransactionDialog({
 
         <Tabs
           defaultValue={selectedType}
-          onValueChange={(value) => setSelectedType(value as Type)}
+          onValueChange={(value) => {
+            const type = transactionTypeSchema.safeParse(value)
+            if (type.success) setSelectedType(type.data)
+          }}
         >
           <TabsList className="w-full">
             <TabsTrigger value="expense" className="gap-2">

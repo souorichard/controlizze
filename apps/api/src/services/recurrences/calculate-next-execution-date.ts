@@ -96,13 +96,13 @@ function shiftOccurrence(
     anchor.getUTCMilliseconds(),
   )
 
-  if (frequency === 'DAILY' || frequency === 'WEEKLY') {
+  if (frequency === 'daily' || frequency === 'weekly') {
     next.setUTCDate(
-      next.getUTCDate() + steps * (frequency === 'WEEKLY' ? 7 : 1),
+      next.getUTCDate() + steps * (frequency === 'weekly' ? 7 : 1),
     )
   } else {
     next.setUTCDate(1)
-    if (frequency === 'MONTHLY') {
+    if (frequency === 'monthly') {
       next.setUTCMonth(next.getUTCMonth() + steps)
     } else {
       next.setUTCFullYear(next.getUTCFullYear() + steps, anchor.getUTCMonth())
@@ -152,10 +152,10 @@ export function calculateExecutionDateOnOrAfter(
     Math.floor(reference.getTime() / DAY_IN_MILLISECONDS) -
     Math.floor(anchor.getTime() / DAY_IN_MILLISECONDS)
   const elapsed = {
-    DAILY: days,
-    WEEKLY: days / 7,
-    MONTHLY: months,
-    YEARLY: years,
+    daily: days,
+    weekly: days / 7,
+    monthly: months,
+    yearly: years,
   }
   const steps =
     Math.max(0, Math.floor(elapsed[frequency] / interval)) * interval

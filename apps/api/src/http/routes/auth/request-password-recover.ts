@@ -52,7 +52,7 @@ export const requestPasswordRecover: FastifyPluginAsyncZod = async (app) => {
 
       await db.insert(schema.tokens).values({
         tokenHash: codeHash,
-        type: 'PASSWORD_RECOVER',
+        type: 'password_recover',
         userId: userFromEmail.id,
         expiresAt,
       })

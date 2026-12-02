@@ -4,19 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { z } from 'zod'
+import { z } from 'zod/v3'
 import { StatusSelect } from '@/components/status-select'
+import { transactionStatusSchema } from '@/interfaces/transaction'
 import { getTransactionsFilter } from '@/utils/filters'
 
-const items = [
-  { label: 'All status', value: 'all' },
-  { label: 'Pending', value: 'PENDING' },
-  { label: 'Paid', value: 'PAID' },
-  { label: 'Canceled', value: 'CANCELED' },
-]
-
 const statusFilterSchema = z.object({
-  status: z.string().optional(),
+  status: z.union([transactionStatusSchema, z.literal('all')]).optional(),
 })
 
 type StatusFilterFormData = z.infer<typeof statusFilterSchema>

@@ -29,7 +29,7 @@ export const getRecentTransactionsMetrics: FastifyPluginAsyncZod = async (
                 id: z.uuid(),
                 title: z.string(),
                 description: z.string().nullable(),
-                type: typeSchema.transform((v) => v.toLowerCase()),
+                type: typeSchema,
                 category: z
                   .object({
                     id: z.uuid(),
@@ -38,7 +38,7 @@ export const getRecentTransactionsMetrics: FastifyPluginAsyncZod = async (
                   })
                   .nullable(),
                 amount: z.number(),
-                status: statusSchema.transform((v) => v.toLowerCase()),
+                status: statusSchema,
                 transactionDate: z.date(),
               }),
             ),

@@ -9,7 +9,7 @@ import { createTestOAuthAttempt } from '../../helpers/oauth.ts'
 
 const tokenUrl = 'https://github.com/login/oauth/access_token'
 const profileUrl = 'https://api.github.com/user'
-const provider = 'GITHUB'
+const provider = 'github'
 
 const emailsUrl = 'https://api.github.com/user/emails?per_page=100&page=1'
 

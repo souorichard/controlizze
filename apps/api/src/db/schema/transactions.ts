@@ -23,14 +23,14 @@ export const transactions = pgTable(
 
     title: text().notNull(),
     description: text(),
-    type: typeEnum().notNull().default('EXPENSE'),
+    type: typeEnum().notNull().default('expense'),
 
     categoryId: uuid().references(() => categories.id, {
       onDelete: 'set null',
     }),
 
     amount: integer().notNull(),
-    status: statusEnum().notNull().default('PENDING'),
+    status: statusEnum().notNull().default('pending'),
 
     transactionDate: timestamp({ withTimezone: true }).notNull().defaultNow(),
 

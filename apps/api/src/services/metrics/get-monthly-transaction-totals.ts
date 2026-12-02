@@ -24,11 +24,11 @@ export async function getMonthlyTransactionTotals(
         ${schema.transactions.transactionDate} AT TIME ZONE ${METRICS_TIME_ZONE},
         'YYYY-MM'
       ) AS month,
-      COALESCE(SUM(CASE WHEN ${schema.transactions.type} = 'INCOME' THEN ${schema.transactions.amount} ELSE 0 END), 0) as incomes,
-      COALESCE(SUM(CASE WHEN ${schema.transactions.type} = 'EXPENSE' THEN ${schema.transactions.amount} ELSE 0 END), 0) as expenses
+      COALESCE(SUM(CASE WHEN ${schema.transactions.type} = 'income' THEN ${schema.transactions.amount} ELSE 0 END), 0) as incomes,
+      COALESCE(SUM(CASE WHEN ${schema.transactions.type} = 'expense' THEN ${schema.transactions.amount} ELSE 0 END), 0) as expenses
     FROM ${schema.transactions}
     WHERE ${schema.transactions.orgId} = ${organizationId}
-      AND ${schema.transactions.status} != 'CANCELED'
+      AND ${schema.transactions.status} != 'canceled'
       AND ${schema.transactions.transactionDate} >= ${start}
       AND ${schema.transactions.transactionDate} < ${endExclusive}
     GROUP BY month
@@ -38,12 +38,12 @@ export async function getMonthlyTransactionTotals(
     ? sql`
       WITH opening AS (
         SELECT COALESCE(SUM(CASE
-          WHEN ${schema.transactions.type} = 'INCOME' THEN ${schema.transactions.amount}
+          WHEN ${schema.transactions.type} = 'income' THEN ${schema.transactions.amount}
           ELSE -(${schema.transactions.amount}::bigint)
         END), 0) AS balance
         FROM ${schema.transactions}
         WHERE ${schema.transactions.orgId} = ${organizationId}
-          AND ${schema.transactions.status} != 'CANCELED'
+          AND ${schema.transactions.status} != 'canceled'
           AND ${schema.transactions.transactionDate} < ${start}
       ), monthly_totals AS (${monthlyTotalsQuery})
       SELECT opening.balance AS opening_balance, monthly_totals.*

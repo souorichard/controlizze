@@ -29,7 +29,7 @@ describe('DELETE /orgs/:slug/members/:memberId', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const [memberRecord] = await db
       .select({ id: schema.members.id })
@@ -63,10 +63,10 @@ describe('DELETE /orgs/:slug/members/:memberId', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const anotherMember = await makeUser({ email: 'another@example.com' })
-    await makeMember(anotherMember.id, org.id, 'MEMBER')
+    await makeMember(anotherMember.id, org.id, 'member')
 
     const [anotherMemberRecord] = await db
       .select({ id: schema.members.id })
@@ -87,7 +87,7 @@ describe('DELETE /orgs/:slug/members/:memberId', () => {
     const org = await makeOrganization(owner.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const [memberRecord] = await db
       .select({ id: schema.members.id })

@@ -1,38 +1,39 @@
+import { roleValues } from '@controlizze/rbac'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
-export const accountProviderEnum = pgEnum('account_enum', ['GOOGLE', 'GITHUB'])
+export const accountProviderEnum = pgEnum('account_enum', ['google', 'github'])
 
 export const tokenTypeEnum = pgEnum('token_type_enum', [
-  'PASSWORD_RECOVER',
-  'EMAIL_VERIFICATION',
+  'password_recover',
+  'email_verification',
 ])
 
-export const roleEnum = pgEnum('role_enum', ['OWNER', 'ADMIN', 'MEMBER'])
+export const roleEnum = pgEnum('role_enum', roleValues)
 
-export const planEnum = pgEnum('plan_enum', ['FREE', 'PRO'])
+export const planEnum = pgEnum('plan_enum', ['free', 'pro'])
 
-export const billingCycleEnum = pgEnum('billing_cycle', ['MONTHLY', 'YEARLY'])
+export const billingCycleEnum = pgEnum('billing_cycle', ['monthly', 'yearly'])
 
-export const typeEnum = pgEnum('type_enum', ['EXPENSE', 'INCOME'])
+export const typeEnum = pgEnum('type_enum', ['expense', 'income'])
 
-export const statusEnum = pgEnum('status_enum', ['PENDING', 'PAID', 'CANCELED'])
+export const statusEnum = pgEnum('status_enum', ['pending', 'paid', 'canceled'])
 
 export const recurrencesStatusEnum = pgEnum('recurrences_status_enum', [
-  'ACTIVE',
-  'PAUSED',
-  'CANCELED',
+  'active',
+  'paused',
+  'canceled',
 ])
 
 export const frequencyEnum = pgEnum('frequency_enum', [
-  'DAILY',
-  'WEEKLY',
-  'MONTHLY',
-  'YEARLY',
+  'daily',
+  'weekly',
+  'monthly',
+  'yearly',
 ])
 
 export const inviteStatusEnum = pgEnum('invite_status_enum', [
-  'PENDING',
-  'ACCEPTED',
-  'REJECTED',
-  'EXPIRED',
+  'pending',
+  'accepted',
+  'rejected',
+  'expired',
 ])

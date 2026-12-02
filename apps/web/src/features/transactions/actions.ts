@@ -19,8 +19,8 @@ export async function getTransactionsAction({
   const { transactions, meta } = await getTransactions({
     org: currentOrg as string,
     filters: {
-      page: Number(page),
-      perPage: Number(perPage),
+      page: page === undefined ? undefined : Number(page),
+      perPage: perPage === undefined ? undefined : Number(perPage),
       title,
       type,
       categorySlug: category,

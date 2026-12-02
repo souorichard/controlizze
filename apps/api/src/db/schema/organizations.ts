@@ -25,8 +25,8 @@ export const organizations = pgTable(
     avatarUrl: text(),
     avatarKey: text(),
 
-    plan: planEnum().notNull().default('FREE'),
-    billingCycle: billingCycleEnum().default('MONTHLY'),
+    plan: planEnum().notNull().default('free'),
+    billingCycle: billingCycleEnum().default('monthly'),
 
     ownerId: uuid()
       .notNull()

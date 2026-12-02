@@ -1,4 +1,8 @@
 import type { ReadonlyURLSearchParams } from 'next/navigation'
+import {
+  transactionStatusSchema,
+  transactionTypeSchema,
+} from '@/interfaces/transaction'
 import type { TransactionFilters } from '@/interfaces/transaction-filters'
 
 export function getTransactionsFilter(
@@ -8,8 +12,12 @@ export function getTransactionsFilter(
   const perPage = searchParams.get('perPage') ?? '10'
 
   const title = searchParams.get('title')
-  const type = searchParams.get('type')?.toLowerCase()
-  const status = searchParams.get('status')?.toLowerCase()
+  const type = transactionTypeSchema.safeParse(
+    searchParams.get('type')?.toLowerCase(),
+  )
+  const status = transactionStatusSchema.safeParse(
+    searchParams.get('status')?.toLowerCase(),
+  )
   const category = searchParams.get('category')
   const startDate = searchParams.get('startDate')
   const endDate = searchParams.get('endDate')
@@ -17,10 +25,8 @@ export function getTransactionsFilter(
   const filters: TransactionFilters = { page, perPage }
 
   if (title) filters.title = title
-  if (type === 'expense' || type === 'income') filters.type = type
-  if (status === 'pending' || status === 'paid' || status === 'canceled') {
-    filters.status = status
-  }
+  if (type.success) filters.type = type.data
+  if (status.success) filters.status = status.data
   if (category) filters.category = category
   if (startDate) filters.startDate = startDate
   if (endDate) filters.endDate = endDate

@@ -61,7 +61,7 @@ describe('POST /sessions/forgot-password', () => {
         .where(eq(schema.tokens.userId, user.id)),
     ).toEqual([
       expect.objectContaining({
-        type: 'PASSWORD_RECOVER',
+        type: 'password_recover',
         tokenHash: hashToken(code),
       }),
     ])

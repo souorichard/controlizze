@@ -41,11 +41,11 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Updated Salary',
-        type: 'INCOME',
+        type: 'income',
         categoryId: category.id,
         amount: 6000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval: 1,
         startDate: new Date().toISOString(),
       })
@@ -74,11 +74,11 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
         .set('Authorization', `Bearer ${token}`)
         .send({
           title: recurrence.title,
-          type: 'INCOME',
+          type: 'income',
           categoryId: category.id,
           amount: 5000,
-          status: 'ACTIVE',
-          frequency: 'WEEKLY',
+          status: 'active',
+          frequency: 'weekly',
           interval: 2,
           startDate: startDate.toISOString(),
         })
@@ -87,7 +87,7 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       expect(await db.select().from(schema.recurrences)).toMatchObject([
         {
           id: recurrence.id,
-          frequency: 'WEEKLY',
+          frequency: 'weekly',
           interval: 2,
           startDate,
           nextExecutionDate: startDate,
@@ -110,40 +110,40 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       const lastGeneratedAt = new Date('2026-07-14T15:00:00.000Z')
       const recurrence = await makeRecurrence(user.id, org.id, category.id, {
         startDate,
-        frequency: 'DAILY',
+        frequency: 'daily',
         lastGeneratedAt,
         nextExecutionDate: new Date('2026-07-15T15:00:00.000Z'),
       })
       const existing = await makeTransaction(user.id, org.id, {
         recurrenceId: recurrence.id,
         transactionDate: lastGeneratedAt,
-        status: 'PAID',
+        status: 'paid',
       })
       const token = await authenticate(app)
-      const request = (status: 'ACTIVE' | 'PAUSED') =>
+      const request = (status: 'active' | 'paused') =>
         supertest(app.server)
           .put(`/orgs/${org.slug}/recurrences/${recurrence.id}`)
           .set('Authorization', `Bearer ${token}`)
           .send({
             title: recurrence.title,
-            type: 'INCOME',
+            type: 'income',
             categoryId: category.id,
             amount: 5000,
             status,
-            frequency: 'DAILY',
+            frequency: 'daily',
             interval: 1,
             startDate: startDate.toISOString(),
           })
 
-      expect((await request('PAUSED')).status).toBe(204)
+      expect((await request('paused')).status).toBe(204)
       vi.setSystemTime(new Date('2026-07-20T16:00:00.000Z'))
       await expect(generateRecurrences()).resolves.toBe(0)
-      expect((await request('ACTIVE')).status).toBe(204)
+      expect((await request('active')).status).toBe(204)
       const resumedAt = new Date('2026-07-21T15:00:00.000Z')
       expect(await db.select().from(schema.recurrences)).toMatchObject([
         {
           id: recurrence.id,
-          status: 'ACTIVE',
+          status: 'active',
           lastGeneratedAt,
           nextExecutionDate: resumedAt,
         },
@@ -160,7 +160,7 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
         expect.objectContaining({
           recurrenceId: recurrence.id,
           transactionDate: resumedAt,
-          status: 'PENDING',
+          status: 'pending',
         }),
       )
     } finally {
@@ -181,7 +181,7 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       const recurrence = await makeRecurrence(user.id, org.id, category.id, {
         startDate,
         nextExecutionDate,
-        frequency: 'DAILY',
+        frequency: 'daily',
       })
       const token = await authenticate(app)
       const response = await supertest(app.server)
@@ -189,11 +189,11 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
         .set('Authorization', `Bearer ${token}`)
         .send({
           title: 'Renamed recurrence',
-          type: 'INCOME',
+          type: 'income',
           categoryId: category.id,
           amount: 5000,
-          status: 'ACTIVE',
-          frequency: 'DAILY',
+          status: 'active',
+          frequency: 'daily',
           interval: 1,
           startDate: startDate.toISOString(),
         })
@@ -220,11 +220,11 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: recurrence.title,
-        type: 'INCOME',
+        type: 'income',
         categoryId: category.id,
         amount: 5000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval,
         startDate: recurrence.startDate.toISOString(),
       })
@@ -250,7 +250,7 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const recurrence = await makeRecurrence(member.id, org.id, category.id)
 
@@ -261,11 +261,11 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Updated Salary',
-        type: 'INCOME',
+        type: 'income',
         categoryId: category.id,
         amount: 6000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval: 1,
         startDate: new Date().toISOString(),
       })
@@ -279,7 +279,7 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
     const category = await makeCategory(owner.id, org.id)
 
     const member = await makeUser({ email: 'member@example.com' })
-    await makeMember(member.id, org.id, 'MEMBER')
+    await makeMember(member.id, org.id, 'member')
 
     const recurrence = await makeRecurrence(owner.id, org.id, category.id)
 
@@ -290,11 +290,11 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Updated Salary',
-        type: 'INCOME',
+        type: 'income',
         categoryId: category.id,
         amount: 6000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval: 1,
         startDate: new Date().toISOString(),
       })
@@ -314,11 +314,11 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Updated',
-        type: 'INCOME',
+        type: 'income',
         categoryId: category.id,
         amount: 6000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval: 1,
         startDate: new Date().toISOString(),
       })
@@ -331,11 +331,11 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       .put('/orgs/any-slug/recurrences/00000000-0000-0000-0000-000000000000')
       .send({
         title: 'Updated',
-        type: 'INCOME',
+        type: 'income',
         categoryId: '00000000-0000-0000-0000-000000000000',
         amount: 6000,
-        status: 'ACTIVE',
-        frequency: 'MONTHLY',
+        status: 'active',
+        frequency: 'monthly',
         interval: 1,
         startDate: new Date().toISOString(),
       })

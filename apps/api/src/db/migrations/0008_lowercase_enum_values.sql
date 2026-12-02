@@ -1,0 +1,27 @@
+ALTER TYPE "public"."account_enum" RENAME VALUE 'GOOGLE' TO 'google';--> statement-breakpoint
+ALTER TYPE "public"."account_enum" RENAME VALUE 'GITHUB' TO 'github';--> statement-breakpoint
+ALTER TYPE "public"."billing_cycle" RENAME VALUE 'MONTHLY' TO 'monthly';--> statement-breakpoint
+ALTER TYPE "public"."billing_cycle" RENAME VALUE 'YEARLY' TO 'yearly';--> statement-breakpoint
+ALTER TYPE "public"."frequency_enum" RENAME VALUE 'DAILY' TO 'daily';--> statement-breakpoint
+ALTER TYPE "public"."frequency_enum" RENAME VALUE 'WEEKLY' TO 'weekly';--> statement-breakpoint
+ALTER TYPE "public"."frequency_enum" RENAME VALUE 'MONTHLY' TO 'monthly';--> statement-breakpoint
+ALTER TYPE "public"."frequency_enum" RENAME VALUE 'YEARLY' TO 'yearly';--> statement-breakpoint
+ALTER TYPE "public"."invite_status_enum" RENAME VALUE 'PENDING' TO 'pending';--> statement-breakpoint
+ALTER TYPE "public"."invite_status_enum" RENAME VALUE 'ACCEPTED' TO 'accepted';--> statement-breakpoint
+ALTER TYPE "public"."invite_status_enum" RENAME VALUE 'REJECTED' TO 'rejected';--> statement-breakpoint
+ALTER TYPE "public"."invite_status_enum" RENAME VALUE 'EXPIRED' TO 'expired';--> statement-breakpoint
+ALTER TYPE "public"."plan_enum" RENAME VALUE 'FREE' TO 'free';--> statement-breakpoint
+ALTER TYPE "public"."plan_enum" RENAME VALUE 'PRO' TO 'pro';--> statement-breakpoint
+ALTER TYPE "public"."recurrences_status_enum" RENAME VALUE 'ACTIVE' TO 'active';--> statement-breakpoint
+ALTER TYPE "public"."recurrences_status_enum" RENAME VALUE 'PAUSED' TO 'paused';--> statement-breakpoint
+ALTER TYPE "public"."recurrences_status_enum" RENAME VALUE 'CANCELED' TO 'canceled';--> statement-breakpoint
+ALTER TYPE "public"."role_enum" RENAME VALUE 'OWNER' TO 'owner';--> statement-breakpoint
+ALTER TYPE "public"."role_enum" RENAME VALUE 'ADMIN' TO 'admin';--> statement-breakpoint
+ALTER TYPE "public"."role_enum" RENAME VALUE 'MEMBER' TO 'member';--> statement-breakpoint
+ALTER TYPE "public"."status_enum" RENAME VALUE 'PENDING' TO 'pending';--> statement-breakpoint
+ALTER TYPE "public"."status_enum" RENAME VALUE 'PAID' TO 'paid';--> statement-breakpoint
+ALTER TYPE "public"."status_enum" RENAME VALUE 'CANCELED' TO 'canceled';--> statement-breakpoint
+ALTER TYPE "public"."token_type_enum" RENAME VALUE 'PASSWORD_RECOVER' TO 'password_recover';--> statement-breakpoint
+ALTER TYPE "public"."token_type_enum" RENAME VALUE 'EMAIL_VERIFICATION' TO 'email_verification';--> statement-breakpoint
+ALTER TYPE "public"."type_enum" RENAME VALUE 'EXPENSE' TO 'expense';--> statement-breakpoint
+ALTER TYPE "public"."type_enum" RENAME VALUE 'INCOME' TO 'income';

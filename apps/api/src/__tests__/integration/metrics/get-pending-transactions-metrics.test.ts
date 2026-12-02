@@ -46,8 +46,8 @@ describe('GET /orgs/:slug/metrics/pending-transactions', () => {
 
   it('returns a zero total and count without pending entries', async () => {
     const { user, org, request } = await setupOrganization()
-    await makeTransaction(user.id, org.id, { status: 'PAID', amount: 8509 })
-    await makeTransaction(user.id, org.id, { status: 'CANCELED', amount: 5409 })
+    await makeTransaction(user.id, org.id, { status: 'paid', amount: 8509 })
+    await makeTransaction(user.id, org.id, { status: 'canceled', amount: 5409 })
 
     const response = await request()
 
@@ -60,25 +60,25 @@ describe('GET /orgs/:slug/metrics/pending-transactions', () => {
     const other = await makeOrganization(user.id, { slug: 'other-org' })
     await Promise.all([
       makeTransaction(user.id, org.id, {
-        type: 'INCOME',
-        status: 'PENDING',
+        type: 'income',
+        status: 'pending',
         amount: 3210,
         transactionDate: new Date('2026-05-01T15:00:00.000Z'),
       }),
       makeTransaction(user.id, org.id, {
-        type: 'EXPENSE',
-        status: 'PENDING',
+        type: 'expense',
+        status: 'pending',
         amount: 89,
         transactionDate: new Date('2026-08-01T15:00:00.000Z'),
       }),
       makeTransaction(user.id, org.id, {
-        type: 'EXPENSE',
-        status: 'PENDING',
+        type: 'expense',
+        status: 'pending',
         amount: 122,
       }),
-      makeTransaction(user.id, org.id, { status: 'PAID', amount: 10000 }),
-      makeTransaction(user.id, org.id, { status: 'CANCELED', amount: 10000 }),
-      makeTransaction(user.id, other.id, { status: 'PENDING', amount: 10000 }),
+      makeTransaction(user.id, org.id, { status: 'paid', amount: 10000 }),
+      makeTransaction(user.id, org.id, { status: 'canceled', amount: 10000 }),
+      makeTransaction(user.id, other.id, { status: 'pending', amount: 10000 }),
     ])
 
     const response = await request()

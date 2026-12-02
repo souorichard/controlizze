@@ -70,7 +70,7 @@ export const createAccount: FastifyPluginAsyncZod = async (app) => {
 
         await tx.insert(schema.tokens).values({
           tokenHash: codeHash,
-          type: 'EMAIL_VERIFICATION',
+          type: 'email_verification',
           userId: user.id,
           expiresAt: dayjs().add(1, 'hour').toDate(),
         })
