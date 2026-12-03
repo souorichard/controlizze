@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { useOrg } from '@/hooks/use-org'
 import { getTransactionsFilter } from '@/utils/filters'
 import { getTransactionsAction } from '../actions'
+import { TransactionFilters } from './filters/transaction-filters'
 import { TransactionList } from './transaction-list'
 
 export function TransactionView() {
@@ -19,7 +20,9 @@ export function TransactionView() {
   })
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
+      <TransactionFilters />
+
       <TransactionList
         transactions={data?.transactions}
         isLoading={isLoading}

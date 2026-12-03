@@ -1,54 +1,52 @@
+'use client'
+
 import { useQuery } from '@tanstack/react-query'
 import type { ComponentProps } from 'react'
 import { useOrg } from '@/hooks/use-org'
-import { cn } from '@/lib/utils'
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
-} from '../ui/select'
+} from '../../ui/select'
 import { getCategoriesAction } from './actions'
 
 interface CategorySelectProps extends ComponentProps<typeof Select> {
-  mode?: 'filter' | 'form'
   className?: string
+  includeAll?: boolean
 }
 
 export function CategorySelect({
-  mode = 'filter',
   className,
+  includeAll = false,
   ...props
 }: CategorySelectProps) {
   const org = useOrg()
 
-  const { data } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['categories', org],
     queryFn: async () => getCategoriesAction(),
   })
 
-  const categories = data?.categories ?? []
+  const isEmpty = data?.categories.length === 0
 
   return (
     <Select {...props}>
-      <SelectTrigger className={cn('', className)}>
-        <SelectValue placeholder="Select category" />
+      <SelectTrigger className={className}>
+        <SelectValue
+          placeholder={includeAll ? 'All categories' : 'Select category'}
+        />
       </SelectTrigger>
       <SelectContent position="popper">
         <SelectGroup>
-          <SelectLabel>Categories</SelectLabel>
+          {includeAll && <SelectItem value="all">All categories</SelectItem>}
 
-          {mode === 'filter' && (
-            <SelectItem value="all">All categories</SelectItem>
-          )}
-
-          {categories?.map((category) => (
+          {data?.categories.map((category) => (
             <SelectItem
               key={category.id}
-              value={mode === 'filter' ? category.slug : category.id}
+              value={includeAll ? category.slug : category.id}
             >
               <div
                 style={{ backgroundColor: category.color }}

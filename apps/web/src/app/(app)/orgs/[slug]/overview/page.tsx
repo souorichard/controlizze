@@ -3,6 +3,7 @@ import {
   ContainerContent,
   ContainerContentDescription,
   ContainerContentHeader,
+  ContainerContentHeading,
   ContainerContentTitle,
 } from '@/components/container'
 import { OverviewGrid } from '@/features/overview/components/overview-grid'
@@ -15,11 +16,13 @@ export default function OverviewPage() {
   return (
     <ContainerContent>
       <ContainerContentHeader>
-        <ContainerContentTitle>Financial insights</ContainerContentTitle>
+        <ContainerContentHeading>
+          <ContainerContentTitle>Financial insights</ContainerContentTitle>
 
-        <ContainerContentDescription>
-          Get a quick overview of your financial health and performance.
-        </ContainerContentDescription>
+          <ContainerContentDescription>
+            Get a quick overview of your financial health and performance.
+          </ContainerContentDescription>
+        </ContainerContentHeading>
       </ContainerContentHeader>
 
       <OverviewGrid />

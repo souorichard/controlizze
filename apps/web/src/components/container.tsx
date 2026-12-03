@@ -1,88 +1,103 @@
-import type { ReactNode } from 'react'
-
+import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-interface GenericProps {
-  className?: string
-  children?: ReactNode
-}
-
-export function Container({ className, children }: GenericProps) {
+export function Container({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div className={cn('relative min-h-screen', className)}>{children}</div>
+    <div
+      data-slot="container"
+      className={cn('relative min-h-screen', className)}
+      {...props}
+    />
   )
 }
 
-export function ContainerHeader({ className, children }: GenericProps) {
+export function ContainerHeader({
+  className,
+  ...props
+}: ComponentProps<'header'>) {
   return (
     <header
+      data-slot="container-header"
       className={cn(
         'sticky top-0 z-40 px-5 pt-5 border-b bg-background/60 backdrop-blur-xl',
         className,
       )}
-    >
-      {children}
-    </header>
+      {...props}
+    />
   )
 }
 
-export function ContainerMain({ className, children }: GenericProps) {
-  return <main className={cn('px-5 py-8', className)}>{children}</main>
-}
-
-export function ContainerContent({ className, children }: GenericProps) {
+export function ContainerMain({ className, ...props }: ComponentProps<'main'>) {
   return (
-    <div className={cn('max-w-7xl w-full mx-auto space-y-8', className)}>
-      {children}
-    </div>
+    <main
+      data-slot="container-main"
+      className={cn('px-5 py-8', className)}
+      {...props}
+    />
   )
 }
 
-export function ContainerContentHeader({ className, children }: GenericProps) {
-  return <div className={cn('space-y-1', className)}>{children}</div>
+export function ContainerContent({
+  className,
+  ...props
+}: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="container-content"
+      className={cn('max-w-7xl w-full mx-auto space-y-8', className)}
+      {...props}
+    />
+  )
 }
 
-export function ContainerContentTitle({ className, children }: GenericProps) {
+export function ContainerContentHeader({
+  className,
+  ...props
+}: ComponentProps<'div'>) {
   return (
-    <h1 className={cn('text-2xl font-semibold tracking-wide', className)}>
-      {children}
-    </h1>
+    <div
+      data-slot="container-content-header"
+      className={cn('flex items-end justify-between gap-4', className)}
+      {...props}
+    />
+  )
+}
+
+export function ContainerContentHeading({
+  className,
+  ...props
+}: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="container-content-heading"
+      className={cn('space-y-1', className)}
+      {...props}
+    />
+  )
+}
+
+export function ContainerContentTitle({
+  className,
+  ...props
+}: ComponentProps<'h1'>) {
+  return (
+    <h1
+      data-slot="container-content-title"
+      className={cn('text-2xl font-semibold tracking-wide', className)}
+      {...props}
+    />
   )
 }
 
 export function ContainerContentDescription({
   className,
-  children,
-}: GenericProps) {
+  ...props
+}: ComponentProps<'p'>) {
   return (
-    <p className={cn('text-sm text-muted-foreground text-pretty', className)}>
-      {children}
-    </p>
-  )
-}
-
-export function ContainerContentFilter({ className, children }: GenericProps) {
-  return (
-    <div className={cn('flex items-center gap-3', className)}>{children}</div>
-  )
-}
-
-export function ContainerContentList({ className, children }: GenericProps) {
-  return <section className={cn('space-y-3', className)}>{children}</section>
-}
-
-export function ContainerContentListWrapper({
-  className,
-  children,
-}: GenericProps) {
-  return (
-    <div
-      className={cn(
-        'border-2 bg-card/40 backdrop-blur-xl ring-1 ring-foreground/10 rounded-xl overflow-hidden',
-        className,
-      )}
-    >
-      {children}
-    </div>
+    <p
+      data-slot="container-content-description"
+      className={cn('text-sm text-muted-foreground text-pretty', className)}
+      {...props}
+    />
   )
 }
