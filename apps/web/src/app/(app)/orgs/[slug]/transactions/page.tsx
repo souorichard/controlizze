@@ -15,7 +15,17 @@ export const metadata: Metadata = {
   title: 'Transactions',
 }
 
-export default function TransactionsPage() {
+interface TransactionsPageProps {
+  params: Promise<{
+    slug: string
+  }>
+}
+
+export default async function TransactionsPage({
+  params,
+}: TransactionsPageProps) {
+  const { slug: org } = await params
+
   return (
     <ContainerContent>
       <ContainerContentHeader>
@@ -27,10 +37,17 @@ export default function TransactionsPage() {
           </ContainerContentDescription>
         </ContainerContentHeading>
 
-        <Button asChild>
-          <Link href="/create-transaction">
+        <Button size="icon" className="md:hidden" asChild>
+          <Link href={`/orgs/${org}/transactions/create`}>
             <Plus className="size-4" />
-            New Transaction
+            <span className="sr-only">New Transaction</span>
+          </Link>
+        </Button>
+
+        <Button className="hidden md:inline-flex" asChild>
+          <Link href={`/orgs/${org}/transactions/create`}>
+            <Plus className="size-4" />
+            <span>New Transaction</span>
           </Link>
         </Button>
       </ContainerContentHeader>

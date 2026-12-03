@@ -1,27 +1,10 @@
+import type { Category } from '@/interfaces/category'
+import type { HttpCategoryFilters } from '@/interfaces/category-filters'
 import { api } from '../api-client'
-
-interface Category {
-  id: string
-  name: string
-  slug: string
-  color: string
-  owner: {
-    id: string
-    name: string | null
-    avatarUrl: string | null
-  }
-  createdAt: string
-}
-
-interface CategoriesFilter {
-  page?: string
-  perPage?: string
-  name?: string
-}
 
 interface GetCategoriesRequest {
   org: string
-  filters?: CategoriesFilter
+  filters?: HttpCategoryFilters
 }
 
 interface GetCategoriesResponse {

@@ -57,7 +57,7 @@ export function ContainerContentHeader({
   return (
     <div
       data-slot="container-content-header"
-      className={cn('flex items-end justify-between gap-4', className)}
+      className={cn('flex items-center justify-between gap-4', className)}
       {...props}
     />
   )
