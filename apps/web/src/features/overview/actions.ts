@@ -8,21 +8,18 @@ import { getTransactionsAmountMetrics } from '@/http/metrics/get-transactions-am
 import { getTransactionsBalanceAmountMetrics } from '@/http/metrics/get-transactions-balance-amount-metrics'
 import { getTransactionsPerMonthMetrics } from '@/http/metrics/get-transactions-per-month-metrics'
 import type { TransactionType } from '@/interfaces/transaction'
-import { getCurrentOrg } from '@/utils/auth'
 
 interface GetTransactionsAmountMetricsActionProps {
   type: TransactionType
   accumulated?: boolean
 }
 
-export async function getTransactionsAmountMetricsAction({
-  type,
-  accumulated,
-}: GetTransactionsAmountMetricsActionProps) {
-  const currentOrg = await getCurrentOrg()
-
+export async function getTransactionsAmountMetricsAction(
+  org: string,
+  { type, accumulated }: GetTransactionsAmountMetricsActionProps,
+) {
   const expenses = await getTransactionsAmountMetrics({
-    org: currentOrg as string,
+    org,
     type,
     accumulated,
   })
@@ -33,11 +30,9 @@ export async function getTransactionsAmountMetricsAction({
   }
 }
 
-export async function getPendingTransactionsMetricsAction() {
-  const currentOrg = await getCurrentOrg()
-
+export async function getPendingTransactionsMetricsAction(org: string) {
   const transactions = await getPendingTransactionsMetrics({
-    org: currentOrg as string,
+    org,
   })
 
   return {
@@ -46,11 +41,9 @@ export async function getPendingTransactionsMetricsAction() {
   }
 }
 
-export async function getTransactionsBalanceAmountMetricsAction() {
-  const currentOrg = await getCurrentOrg()
-
+export async function getTransactionsBalanceAmountMetricsAction(org: string) {
   const balance = await getTransactionsBalanceAmountMetrics({
-    org: currentOrg as string,
+    org,
   })
 
   return {
@@ -63,24 +56,21 @@ interface GetTransactionsPerMonthMetricsActionProps {
   months?: string
 }
 
-export async function getTransactionsPerMonthMetricsAction({
-  months,
-}: GetTransactionsPerMonthMetricsActionProps = {}) {
-  const currentOrg = await getCurrentOrg()
-
+export async function getTransactionsPerMonthMetricsAction(
+  org: string,
+  { months }: GetTransactionsPerMonthMetricsActionProps = {},
+) {
   const { transactions } = await getTransactionsPerMonthMetrics({
-    org: currentOrg as string,
+    org,
     months,
   })
 
   return transactions
 }
 
-export async function getTopExpenseCategoriesMetricsAction() {
-  const currentOrg = await getCurrentOrg()
-
+export async function getTopExpenseCategoriesMetricsAction(org: string) {
   const { categories, totalAmount } = await getTopExpenseCategoriesMetrics({
-    org: currentOrg as string,
+    org,
   })
 
   return {
@@ -89,21 +79,17 @@ export async function getTopExpenseCategoriesMetricsAction() {
   }
 }
 
-export async function getMonthlyBalanceMetricsAction() {
-  const currentOrg = await getCurrentOrg()
-
+export async function getMonthlyBalanceMetricsAction(org: string) {
   const { balances } = await getMonthlyBalanceMetrics({
-    org: currentOrg as string,
+    org,
   })
 
   return balances
 }
 
-export async function getRecentTransactionsMetricsAction() {
-  const currentOrg = await getCurrentOrg()
-
+export async function getRecentTransactionsMetricsAction(org: string) {
   const { transactions } = await getRecentTransactionsMetrics({
-    org: currentOrg as string,
+    org,
   })
 
   return transactions

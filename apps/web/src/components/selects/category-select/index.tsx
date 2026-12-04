@@ -27,7 +27,7 @@ export function CategorySelect({
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['categories', org],
-    queryFn: async () => getCategoriesAction(),
+    queryFn: () => getCategoriesAction(org),
   })
 
   const isEmpty = data?.categories.length === 0

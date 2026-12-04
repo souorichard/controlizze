@@ -19,7 +19,7 @@ export function TransactionView() {
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['transactions', org, filters],
-    queryFn: () => getTransactionsAction(filters),
+    queryFn: () => getTransactionsAction(org, filters),
   })
 
   function handlePageChange(page: number) {

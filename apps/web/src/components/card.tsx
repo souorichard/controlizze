@@ -64,7 +64,7 @@ export function CardFooter({ className, ...props }: ComponentProps<'div'>) {
     <div
       data-slot="card-footer"
       className={cn(
-        'p-5 flex items-center gap-3 bg-card/85 border-t',
+        'px-5 py-4 flex items-center gap-3 bg-card/85 border-t',
         className,
       )}
       {...props}

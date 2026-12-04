@@ -44,6 +44,7 @@ export function OrgForm({ viewMode = 'card' }: OrgFormProps) {
     }
 
     await queryClient.invalidateQueries({ queryKey: ['orgs'] })
+
     toast.success(message)
     router.back()
   }

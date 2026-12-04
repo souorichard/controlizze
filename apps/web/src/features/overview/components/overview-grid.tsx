@@ -27,35 +27,37 @@ export function OverviewGrid() {
     queries: [
       {
         queryKey: ['metrics', org, 'incomes'],
-        queryFn: () => getTransactionsAmountMetricsAction({ type: 'income' }),
+        queryFn: () =>
+          getTransactionsAmountMetricsAction(org, { type: 'income' }),
       },
       {
         queryKey: ['metrics', org, 'expenses'],
-        queryFn: () => getTransactionsAmountMetricsAction({ type: 'expense' }),
+        queryFn: () =>
+          getTransactionsAmountMetricsAction(org, { type: 'expense' }),
       },
       {
         queryKey: ['metrics', org, 'pending-transactions'],
-        queryFn: () => getPendingTransactionsMetricsAction(),
+        queryFn: () => getPendingTransactionsMetricsAction(org),
       },
       {
         queryKey: ['metrics', org, 'balance'],
-        queryFn: () => getTransactionsBalanceAmountMetricsAction(),
+        queryFn: () => getTransactionsBalanceAmountMetricsAction(org),
       },
       {
         queryKey: ['metrics', org, 'transactions-per-month'],
-        queryFn: () => getTransactionsPerMonthMetricsAction(),
+        queryFn: () => getTransactionsPerMonthMetricsAction(org),
       },
       {
         queryKey: ['metrics', org, 'top-expense-categories'],
-        queryFn: () => getTopExpenseCategoriesMetricsAction(),
+        queryFn: () => getTopExpenseCategoriesMetricsAction(org),
       },
       {
         queryKey: ['metrics', org, 'monthly-balance'],
-        queryFn: () => getMonthlyBalanceMetricsAction(),
+        queryFn: () => getMonthlyBalanceMetricsAction(org),
       },
       {
         queryKey: ['metrics', org, 'recent-transactions'],
-        queryFn: () => getRecentTransactionsMetricsAction(),
+        queryFn: () => getRecentTransactionsMetricsAction(org),
       },
     ],
   })
