@@ -6,8 +6,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from 'lucide-react'
-
-import { Button } from './ui/button'
+import { Button } from '@/components/ui/button'
 
 interface PaginationProps {
   page: number
@@ -22,59 +21,65 @@ export function Pagination({
   total,
   onPageChange,
 }: PaginationProps) {
-  const pages = Math.ceil(total / perPage)
-  const totalPages = pages > 0 ? pages : 1
+  const totalPages = Math.max(1, Math.ceil(total / perPage))
+
+  const isFirstPage = page <= 1
+  const isLastPage = page >= totalPages
 
   return (
-    <div className="flex w-full items-center justify-between">
-      <span className="text-muted-foreground text-sm">
-        Total of {total} record(s)
+    <div className="flex w-full flex-wrap items-center justify-between gap-3">
+      <span className="text-sm text-muted-foreground">
+        {total} {total === 1 ? 'record' : 'records'}
       </span>
 
-      <div className="flex items-center space-x-6 lg:space-x-8">
-        <div className="flex items-center justify-center text-sm font-medium">
+      <div className="flex items-center gap-4 sm:gap-6">
+        <span className="text-sm font-medium whitespace-nowrap">
           Page {page} of {totalPages}
-        </div>
-        <nav className="flex items-center gap-2">
+        </span>
+
+        <nav aria-label="Pagination" className="flex items-center gap-2">
           <Button
             size="icon"
             variant="outline"
-            className="hidden size-8 lg:flex"
+            className="hidden size-8 lg:inline-flex"
             onClick={() => onPageChange(1)}
-            disabled={page === 1}
+            disabled={isFirstPage}
+            aria-label="First page"
           >
-            <ChevronsLeft className="h-4 w-4" />
-            <span className="sr-only">First page</span>
+            <ChevronsLeft className="size-4" />
           </Button>
+
           <Button
             size="icon"
             variant="outline"
             className="size-8"
             onClick={() => onPageChange(page - 1)}
-            disabled={page === 1}
+            disabled={isFirstPage}
+            aria-label="Previous page"
           >
-            <ChevronLeft className="h-4 w-4" />
-            <span className="sr-only">Previous page</span>
+            <ChevronLeft className="size-4" />
           </Button>
+
           <Button
             size="icon"
             variant="outline"
             className="size-8"
             onClick={() => onPageChange(page + 1)}
-            disabled={pages <= page}
+            disabled={isLastPage}
+            aria-label="Next page"
           >
-            <ChevronRight className="h-4 w-4" />
-            <span className="sr-only">Next page</span>
+            <ChevronRight className="size-4" />
           </Button>
+
           <Button
             size="icon"
             variant="outline"
-            className="hidden size-8 lg:flex"
+            className="hidden size-8 lg:inline-flex"
             onClick={() => onPageChange(totalPages)}
-            disabled={pages <= page}
+            disabled={isLastPage}
+            aria-label="Last page"
           >
-            <ChevronsRight className="h-4 w-4" />
-            <span className="sr-only">Last page</span>
+            <ChevronsRight className="size-4" />
           </Button>
         </nav>
       </div>

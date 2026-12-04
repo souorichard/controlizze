@@ -5,6 +5,7 @@ import {
   ContainerContent,
   ContainerContentDescription,
   ContainerContentHeader,
+  ContainerContentHeading,
   ContainerContentTitle,
   ContainerHeader,
   ContainerMain,
@@ -26,12 +27,14 @@ export default function HomePage() {
       <ContainerMain className="flex flex-1 justify-center">
         <ContainerContent className="max-w-2xl">
           <ContainerContentHeader>
-            <ContainerContentTitle>
-              Choose an organization
-            </ContainerContentTitle>
-            <ContainerContentDescription>
-              Select one to open its dashboard, or create a new organization
-            </ContainerContentDescription>
+            <ContainerContentHeading>
+              <ContainerContentTitle>
+                Choose an organization
+              </ContainerContentTitle>
+              <ContainerContentDescription>
+                Select one to open its dashboard, or create a new organization
+              </ContainerContentDescription>
+            </ContainerContentHeading>
           </ContainerContentHeader>
 
           <OrgSelector />
