@@ -1,9 +1,16 @@
 'use client'
 
-import { CircleAlert, Loader2, RefreshCw } from 'lucide-react'
+import { CircleAlert, RefreshCw } from 'lucide-react'
 import { type ComponentProps, useMemo, useSyncExternalStore } from 'react'
 import { Label, Pie, PieChart, type PieLabelRenderProps } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/card'
+import {
+  ContentState,
+  ContentStateContent,
+  ContentStateIcon,
+  ContentStateMessage,
+} from '@/components/content-state'
+import { Spinner } from '@/components/spinner'
 import { Button } from '@/components/ui/button'
 import {
   type ChartConfig,
@@ -118,35 +125,39 @@ export function TopExpenseCategoriesCard({
 
       <CardContent>
         {isLoading ? (
-          <div className="h-62.5 px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
-            <Loader2 className="size-3.5 text-muted-foreground animate-spin" />
-          </div>
-        ) : isError ? (
-          <div className="h-62.5 px-5 py-3 flex flex-col items-center justify-center gap-3 bg-popover/80 rounded-md">
-            <div className="flex items-center justify-center gap-2">
-              <div className="size-7 flex items-center justify-center bg-danger/10 rounded-md">
-                <CircleAlert className="size-3.5 text-danger" />
-              </div>
+          <ContentState className="h-62.5">
+            <ContentStateContent>
+              <ContentStateIcon variant="loading">
+                <Spinner />
+              </ContentStateIcon>
 
-              <p className="text-sm text-muted-foreground">
-                Something went wrong
-              </p>
-            </div>
+              <ContentStateMessage>Loading expenses...</ContentStateMessage>
+            </ContentStateContent>
+          </ContentState>
+        ) : isError ? (
+          <ContentState className="h-62.5">
+            <ContentStateContent>
+              <ContentStateIcon variant="danger">
+                <CircleAlert />
+              </ContentStateIcon>
+
+              <ContentStateMessage>Something went wrong</ContentStateMessage>
+            </ContentStateContent>
 
             <Button size="sm" variant="ghost" onClick={() => refetch()}>
               <RefreshCw className="size-3.5" /> Try again
             </Button>
-          </div>
+          </ContentState>
         ) : isEmpty ? (
-          <div className="h-62.5 px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
-            <div className="size-7 flex items-center justify-center bg-primary/10 rounded-md">
-              <CircleAlert className="size-3.5 text-primary" />
-            </div>
+          <ContentState className="h-62.5">
+            <ContentStateContent>
+              <ContentStateIcon>
+                <CircleAlert />
+              </ContentStateIcon>
 
-            <p className="text-sm text-muted-foreground">
-              No expenses this month
-            </p>
-          </div>
+              <ContentStateMessage>No expenses this month</ContentStateMessage>
+            </ContentStateContent>
+          </ContentState>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-2">
             <ChartContainer

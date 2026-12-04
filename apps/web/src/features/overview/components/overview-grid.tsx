@@ -81,24 +81,28 @@ export function OverviewGrid() {
         data={incomes.data}
         isLoading={isLoading}
         isError={incomes.isError}
+        refetch={incomes.refetch}
         className="col-span-1"
       />
       <ExpensesCard
         data={expenses.data}
         isLoading={isLoading}
         isError={expenses.isError}
+        refetch={expenses.refetch}
         className="col-span-1"
       />
       <PendingTransactionsCard
         data={pendingTransactions.data}
         isLoading={isLoading}
         isError={pendingTransactions.isError}
+        refetch={pendingTransactions.refetch}
         className="col-span-1"
       />
       <BalanceCard
         data={balance.data}
         isLoading={isLoading}
         isError={balance.isError}
+        refetch={balance.refetch}
         className="col-span-1"
       />
 

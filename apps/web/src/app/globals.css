@@ -47,6 +47,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  --animate-spinner: spinner 800ms linear infinite;
 }
 
 :root {
@@ -128,6 +130,15 @@
     -webkit-box-shadow: 0 0 0 1000px var(--card)/60 inset !important;
 
     transition: background-color 9999s ease-in-out 0s;
+  }
+}
+
+@keyframes spinner {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.15;
   }
 }
 

@@ -1,7 +1,13 @@
 'use client'
 
-import { CircleAlert, LoaderCircle, TrendingUp } from 'lucide-react'
+import { CircleAlert, RefreshCw, TrendingUp } from 'lucide-react'
 import type { ComponentProps } from 'react'
+import {
+  ContentState,
+  ContentStateContent,
+  ContentStateIcon,
+  ContentStateMessage,
+} from '@/components/content-state'
 import {
   MetricCard,
   MetricCardContent,
@@ -12,6 +18,13 @@ import {
   MetricCardValue,
 } from '@/components/metric-card/metric-card'
 import { MetricCardSkeleton } from '@/components/metric-card/metric-card-skeleton'
+import { Spinner } from '@/components/spinner'
+import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import type { TransactionsAmount } from '../../types'
 
@@ -19,6 +32,7 @@ interface IncomesCardProps extends ComponentProps<'div'> {
   data: TransactionsAmount | undefined
   isLoading?: boolean
   isError?: boolean
+  refetch: () => void
 }
 
 export function IncomesCard({
@@ -26,6 +40,7 @@ export function IncomesCard({
   data: incomes,
   isLoading,
   isError,
+  refetch,
   ...props
 }: IncomesCardProps) {
   const isEmpty = !isLoading && !isError && !incomes
@@ -46,12 +61,28 @@ export function IncomesCard({
     <MetricCard className={cn('', className)} {...props}>
       <MetricCardHeader>
         <MetricCardLabel>Total incomes</MetricCardLabel>
+
+        {isError && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7 text-muted-foreground"
+                onClick={() => refetch()}
+                aria-label="Try again"
+              >
+                <RefreshCw className="size-3.5" />
+              </Button>
+            </TooltipTrigger>
+
+            <TooltipContent>Try again</TooltipContent>
+          </Tooltip>
+        )}
+
         <MetricCardIcon variant={isLoading ? 'loading' : 'success'}>
-          {isLoading ? (
-            <LoaderCircle className="animate-spin" />
-          ) : (
-            <TrendingUp />
-          )}
+          {isLoading ? <Spinner /> : <TrendingUp />}
         </MetricCardIcon>
       </MetricCardHeader>
 
@@ -59,25 +90,27 @@ export function IncomesCard({
         {isLoading ? (
           <MetricCardSkeleton />
         ) : isError ? (
-          <div className="px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
-            <div className="size-7 flex items-center justify-center bg-danger/10 rounded-md">
-              <CircleAlert className="size-3.5 text-danger" />
-            </div>
+          <ContentState>
+            <ContentStateContent>
+              <ContentStateIcon variant="danger">
+                <CircleAlert />
+              </ContentStateIcon>
 
-            <p className="text-sm text-muted-foreground">
-              Something went wrong
-            </p>
-          </div>
+              <ContentStateMessage>Something went wrong</ContentStateMessage>
+            </ContentStateContent>
+          </ContentState>
         ) : isEmpty ? (
-          <div className="px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
-            <div className="size-7 flex items-center justify-center bg-primary/10 rounded-md">
-              <CircleAlert className="size-3.5 text-primary" />
-            </div>
+          <ContentState>
+            <ContentStateContent>
+              <ContentStateIcon>
+                <CircleAlert />
+              </ContentStateIcon>
 
-            <p className="text-sm text-muted-foreground">
-              No income data available
-            </p>
-          </div>
+              <ContentStateMessage>
+                No income data available
+              </ContentStateMessage>
+            </ContentStateContent>
+          </ContentState>
         ) : (
           <>
             <MetricCardValue variant="success">

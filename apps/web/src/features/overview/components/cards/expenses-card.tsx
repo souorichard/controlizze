@@ -1,7 +1,13 @@
 'use client'
 
-import { CircleAlert, LoaderCircle, TrendingDown } from 'lucide-react'
+import { CircleAlert, RefreshCw, TrendingDown } from 'lucide-react'
 import type { ComponentProps } from 'react'
+import {
+  ContentState,
+  ContentStateContent,
+  ContentStateIcon,
+  ContentStateMessage,
+} from '@/components/content-state'
 import {
   MetricCard,
   MetricCardContent,
@@ -12,6 +18,13 @@ import {
   MetricCardValue,
 } from '@/components/metric-card/metric-card'
 import { MetricCardSkeleton } from '@/components/metric-card/metric-card-skeleton'
+import { Spinner } from '@/components/spinner'
+import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import type { TransactionsAmount } from '../../types'
 
@@ -19,6 +32,7 @@ interface ExpensesCardProps extends ComponentProps<'div'> {
   data: TransactionsAmount | undefined
   isLoading?: boolean
   isError?: boolean
+  refetch: () => void
 }
 
 export function ExpensesCard({
@@ -26,6 +40,7 @@ export function ExpensesCard({
   data: expenses,
   isLoading,
   isError,
+  refetch,
   ...props
 }: ExpensesCardProps) {
   const isEmpty = !isLoading && !isError && !expenses
@@ -46,12 +61,28 @@ export function ExpensesCard({
     <MetricCard className={cn('', className)} {...props}>
       <MetricCardHeader>
         <MetricCardLabel>Total expenses</MetricCardLabel>
+
+        {isError && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7 text-muted-foreground"
+                onClick={() => refetch()}
+                aria-label="Try again"
+              >
+                <RefreshCw className="size-3.5" />
+              </Button>
+            </TooltipTrigger>
+
+            <TooltipContent>Try again</TooltipContent>
+          </Tooltip>
+        )}
+
         <MetricCardIcon variant={isLoading ? 'loading' : 'danger'}>
-          {isLoading ? (
-            <LoaderCircle className="animate-spin" />
-          ) : (
-            <TrendingDown />
-          )}
+          {isLoading ? <Spinner /> : <TrendingDown />}
         </MetricCardIcon>
       </MetricCardHeader>
 
@@ -59,25 +90,27 @@ export function ExpensesCard({
         {isLoading ? (
           <MetricCardSkeleton />
         ) : isError ? (
-          <div className="px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
-            <div className="size-7 flex items-center justify-center bg-danger/10 rounded-md">
-              <CircleAlert className="size-3.5 text-danger" />
-            </div>
+          <ContentState>
+            <ContentStateContent>
+              <ContentStateIcon variant="danger">
+                <CircleAlert />
+              </ContentStateIcon>
 
-            <p className="text-sm text-muted-foreground">
-              Something went wrong
-            </p>
-          </div>
+              <ContentStateMessage>Something went wrong</ContentStateMessage>
+            </ContentStateContent>
+          </ContentState>
         ) : isEmpty ? (
-          <div className="px-5 py-3 flex items-center justify-center gap-2 bg-popover/80 rounded-md">
-            <div className="size-7 flex items-center justify-center bg-primary/10 rounded-md">
-              <CircleAlert className="size-3.5 text-primary" />
-            </div>
+          <ContentState>
+            <ContentStateContent>
+              <ContentStateIcon>
+                <CircleAlert />
+              </ContentStateIcon>
 
-            <p className="text-sm text-muted-foreground">
-              No expense data available
-            </p>
-          </div>
+              <ContentStateMessage>
+                No expense data available
+              </ContentStateMessage>
+            </ContentStateContent>
+          </ContentState>
         ) : (
           <>
             <MetricCardValue variant="danger">

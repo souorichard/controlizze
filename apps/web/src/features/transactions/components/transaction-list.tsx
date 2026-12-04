@@ -1,6 +1,12 @@
 import { CircleAlert, EllipsisVertical } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Card, CardContent } from '@/components/card'
+import {
+  ContentState,
+  ContentStateContent,
+  ContentStateIcon,
+  ContentStateMessage,
+} from '@/components/content-state'
 import { List } from '@/components/list'
 import { TransactionListItem } from '@/components/transaction-list-item/transaction-list-item'
 import { TransactionListItemSkeleton } from '@/components/transaction-list-item/transaction-list-item-skeleton'
@@ -31,23 +37,25 @@ export function TransactionList({
             <TransactionListItemSkeleton key={i} showActions />
           ))
         ) : isError ? (
-          <div className="h-62.5 px-5 py-3 flex items-center justify-center gap-2 bg-popover/80">
-            <div className="size-7 flex items-center justify-center bg-danger/10 rounded-md">
-              <CircleAlert className="size-3.5 text-danger" />
-            </div>
+          <ContentState className="h-62.5">
+            <ContentStateContent>
+              <ContentStateIcon variant="danger">
+                <CircleAlert />
+              </ContentStateIcon>
 
-            <p className="text-sm text-muted-foreground">
-              Something went wrong
-            </p>
-          </div>
+              <ContentStateMessage>Something went wrong</ContentStateMessage>
+            </ContentStateContent>
+          </ContentState>
         ) : isEmpty ? (
-          <div className="h-62.5 px-5 py-3 flex items-center justify-center gap-2 bg-popover/80">
-            <div className="size-7 flex items-center justify-center bg-primary/10 rounded-md">
-              <CircleAlert className="size-3.5 text-primary" />
-            </div>
+          <ContentState className="h-62.5">
+            <ContentStateContent>
+              <ContentStateIcon>
+                <CircleAlert />
+              </ContentStateIcon>
 
-            <p className="text-sm text-muted-foreground">No transactions yet</p>
-          </div>
+              <ContentStateMessage>No transactions yet</ContentStateMessage>
+            </ContentStateContent>
+          </ContentState>
         ) : (
           <List>
             {transactions?.map((transaction) => (

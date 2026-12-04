@@ -55,14 +55,15 @@ export function MetricCardIcon({
       className={cn(
         'ml-auto size-7 flex items-center justify-center rounded-md',
         '[&_svg]:size-3.5',
-        'data-[variant=default]:bg-foreground/10',
-        'data-[variant=default]:[&_svg]:text-foreground',
+        'data-[variant=default]:bg-primary/10',
+        'data-[variant=default]:[&_svg]:text-primary',
         'data-[variant=success]:bg-success/10',
         'data-[variant=success]:[&_svg]:text-success',
         'data-[variant=danger]:bg-danger/10',
         'data-[variant=danger]:[&_svg]:text-danger',
         'data-[variant=warning]:bg-warning/10',
         'data-[variant=warning]:[&_svg]:text-warning',
+        'data-[variant=loading]:bg-muted-foreground/10',
         'data-[variant=loading]:[&_svg]:text-muted-foreground',
         className,
       )}
