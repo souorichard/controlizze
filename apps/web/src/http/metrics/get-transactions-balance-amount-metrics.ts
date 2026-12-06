@@ -1,24 +1,20 @@
-import { api } from '../api-client'
+import { metricsApi } from './metrics-api'
 
 interface GetTransactionsBalanceAmountMetricsRequest {
   org: string
+  signal?: AbortSignal
 }
 
-interface GetTransactionsBalanceAmountMetricsResponse {
+export interface GetTransactionsBalanceAmountMetricsResponse {
   amount: number
   diffFromLastMonth: number | null
 }
 
-export async function getTransactionsBalanceAmountMetrics({
+export function getTransactionsBalanceAmountMetrics({
   org,
-}: GetTransactionsBalanceAmountMetricsRequest): Promise<GetTransactionsBalanceAmountMetricsResponse> {
-  const response = await api
-    .get(`/orgs/${org}/metrics/transactions-balance`, {
-      next: {
-        tags: [`${org}/metrics/transactions-balance`],
-      },
-    })
-    .json<GetTransactionsBalanceAmountMetricsResponse>()
-
-  return response
+  signal,
+}: GetTransactionsBalanceAmountMetricsRequest) {
+  return metricsApi.get(`/orgs/${org}/metrics/transactions-balance`, {
+    signal,
+  })
 }

@@ -78,10 +78,18 @@ Estas convenções se aplicam a `apps/web`. Para a API e os demais pacotes do mo
 #### Feature boundaries
 
 - Crie uma feature quando houver uma responsabilidade de domínio clara. Agrupe os arquivos que mudam juntos e adicione subdiretórios conforme a necessidade concreta. Use Overview e Organizations como referência para essa organização.
-- Mantenha as Server Actions específicas da feature em `features/<feature>/actions.ts`, com `'use server'`. A action pode chamar os módulos de `http/`. A interface consome a action pela fronteira do Next.js.
 - Preserve as fronteiras entre Server Components e Client Components. Use `'use client'` nos pontos que precisam de efeitos, estado interativo ou APIs do navegador. Mantenha módulos que acessam sessão ou variáveis privadas no servidor.
 - Mantenha os imports em uma direção. `app/` compõe features e componentes compartilhados. Features usam os módulos compartilhados e a camada HTTP. Componentes e utilitários compartilhados são independentes de `app/` e das features. Use imports diretos e verifique o grafo ao mover arquivos ou introduzir uma dependência entre features, para evitar ciclos.
 - Componha a interface com as partes existentes de `Card` e `List`. Extraia abstrações quando houver reutilização concreta e uma responsabilidade clara. Mantenha a lógica específica de domínio dentro da feature.
+
+#### Data access
+
+- Use Route Handlers `GET` para consultas disparadas pelo cliente. Declare as operações permitidas explicitamente e reutilize os clientes de `http/`. Em Server Components, chame esses clientes diretamente.
+- Reserve Server Actions para mutations. Mantenha as actions específicas da feature em `features/<feature>/actions.ts`, com `'use server'`.
+- Leia a sessão no servidor e encaminhe a autenticação pelo cliente HTTP existente. Passe o slug da organização explicitamente na URL e mantenha a autorização na API.
+- Use `Cache-Control: private, no-store` nas respostas autenticadas gerenciadas pelo TanStack Query e `cache: 'no-store'` na chamada à API. Encaminhe o `AbortSignal` do cliente até a API.
+- Preserve o status HTTP e os cabeçalhos relevantes, incluindo `Retry-After`. Concentre as retentativas no TanStack Query para evitar múltiplas camadas de retry.
+- Inclua a organização nas query keys. Após uma mutation, invalide apenas o prefixo das consultas afetadas na organização, como `['metrics', org]`. Preserve o refetch individual.
 
 #### Tests
 

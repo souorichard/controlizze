@@ -1,29 +1,25 @@
 import type { Transaction } from '@/interfaces/transaction'
-import { api } from '../api-client'
+import { metricsApi } from './metrics-api'
 
 interface GetRecentTransactionsMetricsRequest {
   org: string
+  signal?: AbortSignal
   limit?: string
 }
 
-interface GetRecentTransactionsMetricsResponse {
+export interface GetRecentTransactionsMetricsResponse {
   transactions: Transaction[]
 }
 
-export async function getRecentTransactionsMetrics({
+export function getRecentTransactionsMetrics({
   org,
+  signal,
   limit,
 }: GetRecentTransactionsMetricsRequest) {
-  const response = await api
-    .get(`orgs/${org}/metrics/recent-transactions`, {
-      searchParams: {
-        limit,
-      },
-      next: {
-        tags: [`${org}/metrics/recent-transactions`],
-      },
-    })
-    .json<GetRecentTransactionsMetricsResponse>()
-
-  return response
+  return metricsApi.get(`orgs/${org}/metrics/recent-transactions`, {
+    searchParams: {
+      limit,
+    },
+    signal,
+  })
 }

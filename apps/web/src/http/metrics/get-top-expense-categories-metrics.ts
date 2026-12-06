@@ -1,10 +1,11 @@
-import { api } from '../api-client'
+import { metricsApi } from './metrics-api'
 
 interface GetTopExpenseCategoriesMetricsRequest {
   org: string
+  signal?: AbortSignal
 }
 
-interface GetTopExpenseCategoriesMetricsResponse {
+export interface GetTopExpenseCategoriesMetricsResponse {
   categories: {
     category: string
     color: string
@@ -14,16 +15,11 @@ interface GetTopExpenseCategoriesMetricsResponse {
   totalAmount: number
 }
 
-export async function getTopExpenseCategoriesMetrics({
+export function getTopExpenseCategoriesMetrics({
   org,
-}: GetTopExpenseCategoriesMetricsRequest): Promise<GetTopExpenseCategoriesMetricsResponse> {
-  const response = await api
-    .get(`/orgs/${org}/metrics/top-expense-categories`, {
-      next: {
-        tags: [`${org}/metrics/top-expense-categories`],
-      },
-    })
-    .json<GetTopExpenseCategoriesMetricsResponse>()
-
-  return response
+  signal,
+}: GetTopExpenseCategoriesMetricsRequest) {
+  return metricsApi.get(`/orgs/${org}/metrics/top-expense-categories`, {
+    signal,
+  })
 }

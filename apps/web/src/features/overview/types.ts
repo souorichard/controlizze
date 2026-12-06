@@ -1,37 +1,21 @@
-import type {
-  getMonthlyBalanceMetricsAction,
-  getPendingTransactionsMetricsAction,
-  getRecentTransactionsMetricsAction,
-  getTopExpenseCategoriesMetricsAction,
-  getTransactionsAmountMetricsAction,
-  getTransactionsBalanceAmountMetricsAction,
-  getTransactionsPerMonthMetricsAction,
-} from './actions'
+import type { OverviewMetricResponses } from '@/http/metrics/get-overview-metric'
 
-export type TransactionsAmount = Awaited<
-  ReturnType<typeof getTransactionsAmountMetricsAction>
->
+export type TransactionsAmount = OverviewMetricResponses['transactions-amount']
 
-export type TransactionsBalanceAmount = Awaited<
-  ReturnType<typeof getTransactionsBalanceAmountMetricsAction>
->
+export type TransactionsBalanceAmount =
+  OverviewMetricResponses['transactions-balance']
 
-export type PendingTransactions = Awaited<
-  ReturnType<typeof getPendingTransactionsMetricsAction>
->
+export type PendingTransactions =
+  OverviewMetricResponses['pending-transactions']
 
-export type TransactionsPerMonth = Awaited<
-  ReturnType<typeof getTransactionsPerMonthMetricsAction>
->
+export type TransactionsPerMonth =
+  OverviewMetricResponses['transactions-per-month']['transactions']
 
-export type TopExpenseCategories = Awaited<
-  ReturnType<typeof getTopExpenseCategoriesMetricsAction>
->
+export type TopExpenseCategories =
+  OverviewMetricResponses['top-expense-categories']
 
-export type MonthlyBalance = Awaited<
-  ReturnType<typeof getMonthlyBalanceMetricsAction>
->
+export type MonthlyBalance =
+  OverviewMetricResponses['monthly-balance']['balances']
 
-export type RecentTransactions = Awaited<
-  ReturnType<typeof getRecentTransactionsMetricsAction>
->
+export type RecentTransactions =
+  OverviewMetricResponses['recent-transactions']['transactions']

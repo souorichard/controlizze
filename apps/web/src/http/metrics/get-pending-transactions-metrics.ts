@@ -1,24 +1,20 @@
-import { api } from '../api-client'
+import { metricsApi } from './metrics-api'
 
 interface GetPendingTransactionsMetricsRequest {
   org: string
+  signal?: AbortSignal
 }
 
-interface GetPendingTransactionsMetricsResponse {
+export interface GetPendingTransactionsMetricsResponse {
   amount: number
   count: number
 }
 
-export async function getPendingTransactionsMetrics({
+export function getPendingTransactionsMetrics({
   org,
-}: GetPendingTransactionsMetricsRequest): Promise<GetPendingTransactionsMetricsResponse> {
-  const response = await api
-    .get(`/orgs/${org}/metrics/pending-transactions`, {
-      next: {
-        tags: [`${org}/metrics/pending-transactions`],
-      },
-    })
-    .json<GetPendingTransactionsMetricsResponse>()
-
-  return response
+  signal,
+}: GetPendingTransactionsMetricsRequest) {
+  return metricsApi.get(`/orgs/${org}/metrics/pending-transactions`, {
+    signal,
+  })
 }

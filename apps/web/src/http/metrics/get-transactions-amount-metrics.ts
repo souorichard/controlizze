@@ -1,33 +1,28 @@
-import type { TransactionType } from '@/interfaces/transaction'
-import { api } from '../api-client'
+import { metricsApi } from './metrics-api'
 
 interface GetTransactionsAmountMetricsRequest {
   org: string
-  type: TransactionType
-  accumulated?: boolean
+  signal?: AbortSignal
+  type?: string
+  accumulated?: string
 }
 
-interface GetTransactionsAmountMetricsResponse {
+export interface GetTransactionsAmountMetricsResponse {
   amount: number
   diffFromLastMonth: number | null
 }
 
-export async function getTransactionsAmountMetrics({
+export function getTransactionsAmountMetrics({
   org,
+  signal,
   type,
   accumulated,
-}: GetTransactionsAmountMetricsRequest): Promise<GetTransactionsAmountMetricsResponse> {
-  const response = await api
-    .get(`/orgs/${org}/metrics/transactions-amount`, {
-      searchParams: {
-        type,
-        accumulated,
-      },
-      next: {
-        tags: [`${org}/metrics/transactions-amount`],
-      },
-    })
-    .json<GetTransactionsAmountMetricsResponse>()
-
-  return response
+}: GetTransactionsAmountMetricsRequest) {
+  return metricsApi.get(`/orgs/${org}/metrics/transactions-amount`, {
+    searchParams: {
+      type,
+      accumulated,
+    },
+    signal,
+  })
 }

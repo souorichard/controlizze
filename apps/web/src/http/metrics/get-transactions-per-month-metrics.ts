@@ -1,11 +1,12 @@
-import { api } from '../api-client'
+import { metricsApi } from './metrics-api'
 
 interface GetTransactionsPerMonthMetricsRequest {
   org: string
+  signal?: AbortSignal
   months?: string
 }
 
-interface GetTransactionsPerMonthMetricsResponse {
+export interface GetTransactionsPerMonthMetricsResponse {
   transactions: {
     date: string
     expenses: number
@@ -13,20 +14,15 @@ interface GetTransactionsPerMonthMetricsResponse {
   }[]
 }
 
-export async function getTransactionsPerMonthMetrics({
+export function getTransactionsPerMonthMetrics({
   org,
+  signal,
   months,
 }: GetTransactionsPerMonthMetricsRequest) {
-  const response = await api
-    .get(`orgs/${org}/metrics/transactions-per-month`, {
-      searchParams: {
-        months,
-      },
-      next: {
-        tags: [`${org}/metrics/transactions-per-month`],
-      },
-    })
-    .json<GetTransactionsPerMonthMetricsResponse>()
-
-  return response
+  return metricsApi.get(`orgs/${org}/metrics/transactions-per-month`, {
+    searchParams: {
+      months,
+    },
+    signal,
+  })
 }

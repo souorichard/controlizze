@@ -1,31 +1,27 @@
-import { api } from '../api-client'
+import { metricsApi } from './metrics-api'
 
 interface GetMonthlyBalanceMetricsRequest {
   org: string
+  signal?: AbortSignal
   months?: string
 }
 
-interface GetMonthlyBalanceMetricsResponse {
+export interface GetMonthlyBalanceMetricsResponse {
   balances: {
     date: string
     amount: number
   }[]
 }
 
-export async function getMonthlyBalanceMetrics({
+export function getMonthlyBalanceMetrics({
   org,
+  signal,
   months,
 }: GetMonthlyBalanceMetricsRequest) {
-  const response = await api
-    .get(`orgs/${org}/metrics/monthly-balance`, {
-      searchParams: {
-        months,
-      },
-      next: {
-        tags: [`${org}/metrics/monthly-balance`],
-      },
-    })
-    .json<GetMonthlyBalanceMetricsResponse>()
-
-  return response
+  return metricsApi.get(`orgs/${org}/metrics/monthly-balance`, {
+    searchParams: {
+      months,
+    },
+    signal,
+  })
 }

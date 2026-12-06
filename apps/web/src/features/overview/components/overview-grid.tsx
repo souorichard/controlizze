@@ -2,15 +2,7 @@
 
 import { useQueries } from '@tanstack/react-query'
 import { useOrg } from '@/hooks/use-org'
-import {
-  getMonthlyBalanceMetricsAction,
-  getPendingTransactionsMetricsAction,
-  getRecentTransactionsMetricsAction,
-  getTopExpenseCategoriesMetricsAction,
-  getTransactionsAmountMetricsAction,
-  getTransactionsBalanceAmountMetricsAction,
-  getTransactionsPerMonthMetricsAction,
-} from '../actions'
+import { getOverviewMetric } from '@/http/metrics/get-overview-metric'
 import { BalanceCard } from './cards/balance-card'
 import { ExpensesCard } from './cards/expenses-card'
 import { IncomesCard } from './cards/incomes-card'
@@ -27,42 +19,58 @@ export function OverviewGrid() {
     queries: [
       {
         queryKey: ['metrics', org, 'incomes'],
-        queryFn: () =>
-          getTransactionsAmountMetricsAction(org, { type: 'income' }),
+        queryFn: ({ signal }) =>
+          getOverviewMetric(org, 'transactions-amount', signal, {
+            type: 'income',
+          }),
       },
       {
         queryKey: ['metrics', org, 'expenses'],
-        queryFn: () =>
-          getTransactionsAmountMetricsAction(org, { type: 'expense' }),
+        queryFn: ({ signal }) =>
+          getOverviewMetric(org, 'transactions-amount', signal, {
+            type: 'expense',
+          }),
       },
       {
         queryKey: ['metrics', org, 'pending-transactions'],
-        queryFn: () => getPendingTransactionsMetricsAction(org),
+        queryFn: ({ signal }) =>
+          getOverviewMetric(org, 'pending-transactions', signal),
       },
       {
         queryKey: ['metrics', org, 'balance'],
-        queryFn: () => getTransactionsBalanceAmountMetricsAction(org),
+        queryFn: ({ signal }) =>
+          getOverviewMetric(org, 'transactions-balance', signal),
       },
       {
         queryKey: ['metrics', org, 'transactions-per-month'],
-        queryFn: () => getTransactionsPerMonthMetricsAction(org),
+        queryFn: async ({ signal }) =>
+          (await getOverviewMetric(org, 'transactions-per-month', signal))
+            .transactions,
       },
       {
         queryKey: ['metrics', org, 'top-expense-categories'],
-        queryFn: () => getTopExpenseCategoriesMetricsAction(org),
+        queryFn: ({ signal }) =>
+          getOverviewMetric(org, 'top-expense-categories', signal),
       },
       {
         queryKey: ['metrics', org, 'monthly-balance'],
-        queryFn: () => getMonthlyBalanceMetricsAction(org),
+        queryFn: async ({ signal }) =>
+          (await getOverviewMetric(org, 'monthly-balance', signal)).balances,
       },
       {
         queryKey: ['metrics', org, 'recent-transactions'],
-        queryFn: () => getRecentTransactionsMetricsAction(org),
+        queryFn: async ({ signal }) =>
+          (await getOverviewMetric(org, 'recent-transactions', signal))
+            .transactions,
       },
     ],
   })
 
-  const isLoading = results.some((query) => query.isLoading)
+  const isInitialLoading = results.some(
+    (query) => query.isLoading && !query.isFetched,
+  )
+  const isCardLoading = (query: (typeof results)[number]) =>
+    isInitialLoading || query.isLoading || (query.isError && query.isFetching)
 
   const [
     incomes,
@@ -79,28 +87,28 @@ export function OverviewGrid() {
     <div className="grid items-center gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
       <IncomesCard
         data={incomes.data}
-        isLoading={isLoading}
+        isLoading={isCardLoading(incomes)}
         isError={incomes.isError}
         refetch={incomes.refetch}
         className="col-span-1"
       />
       <ExpensesCard
         data={expenses.data}
-        isLoading={isLoading}
+        isLoading={isCardLoading(expenses)}
         isError={expenses.isError}
         refetch={expenses.refetch}
         className="col-span-1"
       />
       <PendingTransactionsCard
         data={pendingTransactions.data}
-        isLoading={isLoading}
+        isLoading={isCardLoading(pendingTransactions)}
         isError={pendingTransactions.isError}
         refetch={pendingTransactions.refetch}
         className="col-span-1"
       />
       <BalanceCard
         data={balance.data}
-        isLoading={isLoading}
+        isLoading={isCardLoading(balance)}
         isError={balance.isError}
         refetch={balance.refetch}
         className="col-span-1"
@@ -108,7 +116,7 @@ export function OverviewGrid() {
 
       <TransactionsPerMonthCard
         data={transactionsPerMonth.data}
-        isLoading={isLoading}
+        isLoading={isCardLoading(transactionsPerMonth)}
         isError={transactionsPerMonth.isError}
         refetch={transactionsPerMonth.refetch}
         className="col-span-full"
@@ -116,14 +124,14 @@ export function OverviewGrid() {
 
       <TopExpenseCategoriesCard
         data={topExpenseCategories.data}
-        isLoading={isLoading}
+        isLoading={isCardLoading(topExpenseCategories)}
         isError={topExpenseCategories.isError}
         refetch={topExpenseCategories.refetch}
         className="col-span-full lg:col-span-2"
       />
       <MonthlyBalanceCard
         data={monthlyBalance.data}
-        isLoading={isLoading}
+        isLoading={isCardLoading(monthlyBalance)}
         isError={monthlyBalance.isError}
         refetch={monthlyBalance.refetch}
         className="col-span-full lg:col-span-2"
@@ -131,7 +139,7 @@ export function OverviewGrid() {
 
       <RecentTransactionsCard
         data={recentTransactions.data}
-        isLoading={isLoading}
+        isLoading={isCardLoading(recentTransactions)}
         isError={recentTransactions.isError}
         className="col-span-full"
       />
