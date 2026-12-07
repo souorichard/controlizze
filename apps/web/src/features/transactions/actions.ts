@@ -1,6 +1,7 @@
 'use server'
 
 import { createTransaction } from '@/http/transactions/create-transaction'
+import { deleteTransaction } from '@/http/transactions/delete-transaction'
 import { getTransactions } from '@/http/transactions/get-transactions'
 import { updateTransaction } from '@/http/transactions/update-transaction'
 import type { ActionResponse } from '@/interfaces/action'
@@ -106,5 +107,24 @@ export async function updateTransactionAction(
   return {
     success: true,
     message: 'Successfully updated transaction',
+  }
+}
+
+export async function deleteTransactionAction(
+  org: string,
+  transactionId: string,
+): Promise<ActionResponse> {
+  try {
+    await deleteTransaction({
+      org,
+      transactionId,
+    })
+  } catch (error) {
+    return await actionError(error)
+  }
+
+  return {
+    success: true,
+    message: 'Successfully deleted transaction',
   }
 }

@@ -1,7 +1,22 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
 import { EllipsisVertical, Pencil, Trash2 } from 'lucide-react'
 import Link from 'next/link'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { Spinner } from '@/components/spinner'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -16,6 +31,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useOrg } from '@/hooks/use-org'
+import { deleteTransactionAction } from '../actions'
 
 interface TransactionActionsProps {
   transactionId: string
@@ -23,41 +39,115 @@ interface TransactionActionsProps {
 
 export function TransactionActions({ transactionId }: TransactionActionsProps) {
   const org = useOrg()
+  const queryClient = useQueryClient()
+
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  async function handleDeleteTransaction() {
+    if (isDeleting) return
+
+    setIsDeleting(true)
+
+    try {
+      const { success, message } = await deleteTransactionAction(
+        org,
+        transactionId,
+      )
+
+      if (!success) {
+        toast.error(message)
+        return
+      }
+
+      toast.success(message)
+      setIsDeleteDialogOpen(false)
+    } catch {
+      toast.error('Something went wrong')
+      return
+    } finally {
+      setIsDeleting(false)
+    }
+
+    void queryClient.invalidateQueries({
+      queryKey: ['transactions', org],
+    })
+
+    void queryClient.invalidateQueries({
+      queryKey: ['metrics', org],
+    })
+  }
 
   return (
-    <DropdownMenu>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <DropdownMenuTrigger asChild>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="Transaction actions"
-              className="transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:aria-expanded:opacity-100"
-            >
-              <EllipsisVertical className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-        </TooltipTrigger>
+    <AlertDialog
+      open={isDeleteDialogOpen}
+      onOpenChange={(open) => {
+        if (!isDeleting) setIsDeleteDialogOpen(open)
+      }}
+    >
+      <DropdownMenu>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label="Transaction actions"
+                className="transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:aria-expanded:opacity-100"
+              >
+                <EllipsisVertical className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
 
-        <TooltipContent>Actions</TooltipContent>
-      </Tooltip>
+          <TooltipContent>Actions</TooltipContent>
+        </Tooltip>
 
-      <DropdownMenuContent align="end" className="w-40">
-        <DropdownMenuItem asChild>
-          <Link href={`/orgs/${org}/transactions/${transactionId}/edit`}>
-            <Pencil className="size-4" />
-            Edit
-          </Link>
-        </DropdownMenuItem>
+        <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuItem asChild>
+            <Link href={`/orgs/${org}/transactions/${transactionId}/edit`}>
+              <Pencil className="size-4" />
+              Edit
+            </Link>
+          </DropdownMenuItem>
 
-        <DropdownMenuSeparator />
+          <DropdownMenuSeparator />
 
-        <DropdownMenuItem variant="destructive">
-          <Trash2 className="size-4" />
-          Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <AlertDialogTrigger asChild>
+            <DropdownMenuItem variant="destructive">
+              <Trash2 className="size-4" />
+              Delete
+            </DropdownMenuItem>
+          </AlertDialogTrigger>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogMedia className="bg-danger/10 text-danger">
+            <Trash2 />
+          </AlertDialogMedia>
+
+          <AlertDialogTitle>Delete transaction?</AlertDialogTitle>
+
+          <AlertDialogDescription>
+            This action cannot be undone. The transaction will be permanently
+            deleted.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+
+          <Button
+            variant="destructive"
+            onClick={handleDeleteTransaction}
+            disabled={isDeleting}
+          >
+            {isDeleting ? <Spinner /> : 'Delete transaction'}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
