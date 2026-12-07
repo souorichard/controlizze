@@ -6,13 +6,11 @@ interface CreateAccountRequest {
   password: string
 }
 
-type CreateAccountResponse = void
-
 export async function createAccount({
   name,
   email,
   password,
-}: CreateAccountRequest): Promise<CreateAccountResponse> {
+}: CreateAccountRequest): Promise<void> {
   await api.post('/accounts', {
     json: {
       name,

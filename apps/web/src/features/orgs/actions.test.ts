@@ -35,7 +35,10 @@ test('returns a rate-limit error and leaves the organization cache alone', async
 })
 
 test('expires the organizations cache immediately after successful creation', async () => {
-  vi.mocked(createOrg).mockResolvedValue(undefined)
+  vi.mocked(createOrg).mockResolvedValue({
+    orgId: '550e8400-e29b-41d4-a716-446655440000',
+    orgSlug: 'example',
+  })
 
   await expect(createOrgAction({ name: 'Example' })).resolves.toStrictEqual({
     success: true,

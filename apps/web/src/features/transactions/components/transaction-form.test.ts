@@ -1,13 +1,13 @@
 import { QueryClient, useQueryClient } from '@tanstack/react-query'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { createTransactionAction } from '../actions'
-import type { CreateTransactionData } from '../schemas'
+import type { TransactionData } from '../schemas'
 import { TransactionForm } from './transaction-form'
 
 const { back, handleSubmit, replace } = vi.hoisted(() => ({
   back: vi.fn(),
   handleSubmit:
-    vi.fn<(submit: (values: CreateTransactionData) => Promise<void>) => void>(),
+    vi.fn<(submit: (values: TransactionData) => Promise<void>) => void>(),
   replace: vi.fn(),
 }))
 
@@ -48,7 +48,7 @@ test.each([
   vi.mocked(useQueryClient).mockReturnValue(client)
   vi.mocked(createTransactionAction).mockResolvedValue({ success: true })
 
-  const values: CreateTransactionData = {
+  const values: TransactionData = {
     title: 'Supplies',
     type: 'expense',
     category: '550e8400-e29b-41d4-a716-446655440000',

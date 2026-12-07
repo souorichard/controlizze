@@ -15,7 +15,9 @@ interface CreateTransactionRequest {
   transactionDate: string
 }
 
-type CreateTransactionResponse = void
+interface CreateTransactionResponse {
+  transactionId: string
+}
 
 export async function createTransaction({
   org,
@@ -27,7 +29,7 @@ export async function createTransaction({
   status,
   transactionDate,
 }: CreateTransactionRequest): Promise<CreateTransactionResponse> {
-  const response = await api
+  return api
     .post(`orgs/${org}/transactions`, {
       json: {
         title,
@@ -38,11 +40,6 @@ export async function createTransaction({
         status,
         transactionDate,
       },
-      next: {
-        tags: [`${org}/transactions`],
-      },
     })
     .json<CreateTransactionResponse>()
-
-  return response
 }

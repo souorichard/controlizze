@@ -4,11 +4,7 @@ interface VerifyEmailRequest {
   code: string
 }
 
-type VerifyEmailResponse = void
-
-export async function verifyEmail({
-  code,
-}: VerifyEmailRequest): Promise<VerifyEmailResponse> {
+export async function verifyEmail({ code }: VerifyEmailRequest): Promise<void> {
   await api.post('/sessions/verify-email', {
     searchParams: {
       code,

@@ -5,12 +5,10 @@ interface ResetPasswordRequest {
   password: string
 }
 
-type ResetPasswordResponse = void
-
 export async function resetPassword({
   code,
   password,
-}: ResetPasswordRequest): Promise<ResetPasswordResponse> {
+}: ResetPasswordRequest): Promise<void> {
   await api.post('/sessions/forgot-password/reset', {
     searchParams: {
       code,

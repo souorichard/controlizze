@@ -17,7 +17,7 @@ export async function createOAuthAttempt(
 export async function cancelOAuthAttempt(
   provider: OAuthProvider,
   proof: OAuthAttemptProof,
-) {
+): Promise<void> {
   await api.post('/sessions/oauth/attempts/cancel', {
     json: { ...proof, provider },
     retry: 0,

@@ -9,6 +9,9 @@ vi.mock('@/http/transactions/create-transaction', () => ({
 vi.mock('@/http/transactions/get-transactions', () => ({
   getTransactions: vi.fn(),
 }))
+vi.mock('@/http/transactions/update-transaction', () => ({
+  updateTransaction: vi.fn(),
+}))
 vi.mock('@/utils/auth', () => ({
   getCurrentOrg: async () => '[slug]',
 }))
@@ -39,7 +42,9 @@ test('uses the supplied organization when the org cookie contains [slug]', async
 })
 
 test('creates a transaction for the supplied organization', async () => {
-  vi.mocked(createTransaction).mockResolvedValue(undefined)
+  vi.mocked(createTransaction).mockResolvedValue({
+    transactionId: '550e8400-e29b-41d4-a716-446655440001',
+  })
   const categoryId = '550e8400-e29b-41d4-a716-446655440000'
   const transaction = {
     title: 'Supplies',

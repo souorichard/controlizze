@@ -6,25 +6,23 @@ interface CreateOrgRequest {
   // avatarUrl: string | null
 }
 
-type CreateOrgResponse = void
+interface CreateOrgResponse {
+  orgId: string
+  orgSlug: string
+}
 
 export async function createOrg({
   name,
   description,
   // avatarUrl,
 }: CreateOrgRequest): Promise<CreateOrgResponse> {
-  const response = await api
+  return api
     .post('/orgs', {
       json: {
         name,
         description,
         // avatarUrl,
       },
-      next: {
-        tags: ['orgs'],
-      },
     })
     .json<CreateOrgResponse>()
-
-  return response
 }

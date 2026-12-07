@@ -16,8 +16,6 @@ interface UpdateTransactionRequest {
   transactionDate: string
 }
 
-type UpdateTransactionResponse = void
-
 export async function updateTransaction({
   org,
   transactionId,
@@ -28,8 +26,8 @@ export async function updateTransaction({
   amount,
   status,
   transactionDate,
-}: UpdateTransactionRequest): Promise<UpdateTransactionResponse> {
-  const response = await api.put(`orgs/${org}/transactions/${transactionId}`, {
+}: UpdateTransactionRequest): Promise<void> {
+  await api.put(`orgs/${org}/transactions/${transactionId}`, {
     json: {
       title,
       description,
