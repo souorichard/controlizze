@@ -1,0 +1,64 @@
+diff --git a/dist/esm/server/lib/router-utils/setup-dev-bundler.js b/dist/esm/server/lib/router-utils/setup-dev-bundler.js
+index ddb7d83eab907d4b31fd686a7381c15ff27246a5..062eed0f6d57af9375b7bb8520aad953f11cb48c 100644
+--- a/dist/esm/server/lib/router-utils/setup-dev-bundler.js
++++ b/dist/esm/server/lib/router-utils/setup-dev-bundler.js
+@@ -228,6 +228,7 @@ async function startWatcher(opts) {
+         let previousConflictingPagePaths = new Set();
+         const routeTypesFilePath = path.join(distDir, 'types', 'routes.d.ts');
+         const validatorFilePath = path.join(distDir, 'types', 'validator.ts');
++        let previousInterceptionRoutes = new Set();
+         let initialWatchTime = performance.now() + performance.timeOrigin;
+         wp.on('aggregated', async ()=>{
+             var _serverFields_middleware, _serverFields_middleware1;
+@@ -637,7 +638,18 @@ async function startWatcher(opts) {
+             serverFields.hasAppNotFound = hasRootAppNotFound;
+             opts.fsChecker.middlewareMatcher = ((_serverFields_middleware = serverFields.middleware) == null ? void 0 : _serverFields_middleware.matchers) ? getMiddlewareRouteMatcher((_serverFields_middleware1 = serverFields.middleware) == null ? void 0 : _serverFields_middleware1.matchers) : undefined;
+             const interceptionRoutes = generateInterceptionRoutesRewrites(Object.keys(appPaths), opts.nextConfig.basePath).map((item)=>buildCustomRoute('before_files_rewrite', item, opts.nextConfig.basePath, opts.nextConfig.experimental.caseSensitiveRoutes));
+-            opts.fsChecker.rewrites.beforeFiles.push(...interceptionRoutes);
++            const { beforeFiles } = opts.fsChecker.rewrites;
++            if (previousInterceptionRoutes.size > 0) {
++                let writeIndex = 0;
++                for (const route of beforeFiles) {
++                    if (!previousInterceptionRoutes.has(route)) {
++                        beforeFiles[writeIndex++] = route;
++                    }
++                }
++                beforeFiles.length = writeIndex;
++            }
++            beforeFiles.push(...interceptionRoutes);
++            previousInterceptionRoutes = new Set(interceptionRoutes);
+             const exportPathMap = typeof nextConfig.exportPathMap === 'function' && await (nextConfig.exportPathMap == null ? void 0 : nextConfig.exportPathMap.call(nextConfig, {}, {
+                 dev: true,
+                 dir: opts.dir,
+diff --git a/dist/server/lib/router-utils/setup-dev-bundler.js b/dist/server/lib/router-utils/setup-dev-bundler.js
+index 2924899412660e0dfefe1bcecf6213f2e19a5c07..3f3535b1511fa3e1a63367ab51a334305cc3b5ec 100644
+--- a/dist/server/lib/router-utils/setup-dev-bundler.js
++++ b/dist/server/lib/router-utils/setup-dev-bundler.js
+@@ -296,6 +296,7 @@ async function startWatcher(opts) {
+         let previousConflictingPagePaths = new Set();
+         const routeTypesFilePath = _path.default.join(distDir, 'types', 'routes.d.ts');
+         const validatorFilePath = _path.default.join(distDir, 'types', 'validator.ts');
++        let previousInterceptionRoutes = new Set();
+         let initialWatchTime = performance.now() + performance.timeOrigin;
+         wp.on('aggregated', async ()=>{
+             var _serverFields_middleware, _serverFields_middleware1;
+@@ -705,7 +706,18 @@ async function startWatcher(opts) {
+             serverFields.hasAppNotFound = hasRootAppNotFound;
+             opts.fsChecker.middlewareMatcher = ((_serverFields_middleware = serverFields.middleware) == null ? void 0 : _serverFields_middleware.matchers) ? (0, _middlewareroutematcher.getMiddlewareRouteMatcher)((_serverFields_middleware1 = serverFields.middleware) == null ? void 0 : _serverFields_middleware1.matchers) : undefined;
+             const interceptionRoutes = (0, _generateinterceptionroutesrewrites.generateInterceptionRoutesRewrites)(Object.keys(appPaths), opts.nextConfig.basePath).map((item)=>(0, _filesystem.buildCustomRoute)('before_files_rewrite', item, opts.nextConfig.basePath, opts.nextConfig.experimental.caseSensitiveRoutes));
+-            opts.fsChecker.rewrites.beforeFiles.push(...interceptionRoutes);
++            const { beforeFiles } = opts.fsChecker.rewrites;
++            if (previousInterceptionRoutes.size > 0) {
++                let writeIndex = 0;
++                for (const route of beforeFiles) {
++                    if (!previousInterceptionRoutes.has(route)) {
++                        beforeFiles[writeIndex++] = route;
++                    }
++                }
++                beforeFiles.length = writeIndex;
++            }
++            beforeFiles.push(...interceptionRoutes);
++            previousInterceptionRoutes = new Set(interceptionRoutes);
+             const exportPathMap = typeof nextConfig.exportPathMap === 'function' && await (nextConfig.exportPathMap == null ? void 0 : nextConfig.exportPathMap.call(nextConfig, {}, {
+                 dev: true,
+                 dir: opts.dir,

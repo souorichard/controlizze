@@ -59,6 +59,8 @@ pnpm dev
 
 The API will be available at `http://localhost:3000`
 
+The workspace carries a pnpm patch for `next@16.2.6` that backports [Next.js PR #102498](https://github.com/vercel/next.js/pull/102498). It fixes duplicate interception rewrites when `next dev` rescans routes. Remove the patch and its pnpm configuration when upgrading to a stable Next.js release that includes the fix.
+
 ### Running Tests
 
 ```bash

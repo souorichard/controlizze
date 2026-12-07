@@ -208,6 +208,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  next@16.2.6: 7eb7efd51ca3bdfa9119fcf4e8a663ae4bc337c82de7d9c0ce87a586a59f6bc4
+
 importers:
 
   .:
@@ -326,7 +329,7 @@ importers:
         version: 0.5.1
       cookies-next:
         specifier: ^6.1.1
-        version: 6.1.1(next@16.2.6(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)
+        version: 6.1.1(next@16.2.6(patch_hash=7eb7efd51ca3bdfa9119fcf4e8a663ae4bc337c82de7d9c0ce87a586a59f6bc4)(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
@@ -344,7 +347,7 @@ importers:
         version: 12.40.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       next:
         specifier: 16.2.6
-        version: 16.2.6(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        version: 16.2.6(patch_hash=7eb7efd51ca3bdfa9119fcf4e8a663ae4bc337c82de7d9c0ce87a586a59f6bc4)(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -6817,10 +6820,10 @@ snapshots:
 
   cookiejar@2.1.4: {}
 
-  cookies-next@6.1.1(next@16.2.6(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4):
+  cookies-next@6.1.1(next@16.2.6(patch_hash=7eb7efd51ca3bdfa9119fcf4e8a663ae4bc337c82de7d9c0ce87a586a59f6bc4)(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4):
     dependencies:
       cookie: 1.1.1
-      next: 16.2.6(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      next: 16.2.6(patch_hash=7eb7efd51ca3bdfa9119fcf4e8a663ae4bc337c82de7d9c0ce87a586a59f6bc4)(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       react: 19.2.4
 
   cross-spawn@7.0.6:
@@ -7640,7 +7643,7 @@ snapshots:
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
 
-  next@16.2.6(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4):
+  next@16.2.6(patch_hash=7eb7efd51ca3bdfa9119fcf4e8a663ae4bc337c82de7d9c0ce87a586a59f6bc4)(@babel/core@7.29.0(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4):
     dependencies:
       '@next/env': 16.2.6
       '@swc/helpers': 0.5.15
