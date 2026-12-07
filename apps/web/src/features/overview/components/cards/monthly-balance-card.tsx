@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/chart'
 import { dayjs } from '@/lib/dayjs'
 import { cn } from '@/lib/utils'
+import { formatAmount } from '@/utils/format-amount'
 import type { MonthlyBalance } from '../../types'
 
 interface MonthlyBalanceCardProps extends ComponentProps<'div'> {
@@ -131,10 +132,7 @@ export function MonthlyBalanceCard({
                     labelFormatter={(value) => dayjs(value).format('MMMM')}
                     valueFormatter={(value) =>
                       typeof value === 'number'
-                        ? value.toLocaleString('pt-BR', {
-                            style: 'currency',
-                            currency: 'BRL',
-                          })
+                        ? formatAmount(value, true)
                         : String(value)
                     }
                   />

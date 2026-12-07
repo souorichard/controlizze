@@ -26,6 +26,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { formatAmount } from '@/utils/format-amount'
 import type { TransactionsBalanceAmount } from '../../types'
 
 interface BalanceCardProps extends ComponentProps<'div'> {
@@ -114,10 +115,7 @@ export function BalanceCard({
         ) : (
           <>
             <MetricCardValue>
-              {balance?.amount.toLocaleString('pt-BR', {
-                style: 'currency',
-                currency: 'BRL',
-              })}
+              {formatAmount(balance?.amount, true)}
             </MetricCardValue>
 
             <MetricCardDescription>

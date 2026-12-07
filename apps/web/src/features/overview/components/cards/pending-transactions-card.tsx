@@ -26,6 +26,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { formatAmount } from '@/utils/format-amount'
 import type { PendingTransactions } from '../../types'
 
 interface PendingTransactionsCardProps extends ComponentProps<'div'> {
@@ -102,10 +103,7 @@ export function PendingTransactionsCard({
         ) : (
           <>
             <MetricCardValue variant="warning">
-              {transactions?.amount.toLocaleString('pt-BR', {
-                style: 'currency',
-                currency: 'BRL',
-              })}
+              {formatAmount(transactions?.amount, true)}
             </MetricCardValue>
 
             <MetricCardDescription>

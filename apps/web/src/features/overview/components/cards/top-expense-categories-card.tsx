@@ -19,14 +19,10 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { cn } from '@/lib/utils'
+import { formatAmount } from '@/utils/format-amount'
 import type { TopExpenseCategories } from '../../types'
 
 const desktopQuery = '(min-width: 64rem)'
-const amountFormatter = new Intl.NumberFormat('pt-BR', {
-  style: 'currency',
-  currency: 'BRL',
-  minimumFractionDigits: 2,
-})
 const percentageFormatter = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 1,
 })
@@ -53,7 +49,7 @@ function renderAmountLabel({
       fill="var(--foreground)"
       className="text-xs font-medium"
     >
-      {amountFormatter.format(Number(payload.amount))}
+      {formatAmount(payload.amount, true)}
     </text>
   )
 }
@@ -175,7 +171,7 @@ export function TopExpenseCategoriesCard({
                       className="w-56 max-w-full wrap-anywhere"
                       valueFormatter={(value) =>
                         typeof value === 'number'
-                          ? amountFormatter.format(value)
+                          ? formatAmount(value)
                           : String(value)
                       }
                     />
@@ -207,7 +203,7 @@ export function TopExpenseCategoriesCard({
                               dy={-8}
                               className="text-sm font-semibold fill-foreground"
                             >
-                              {amountFormatter.format(
+                              {formatAmount(
                                 topExpenseCategories?.totalAmount ?? 0,
                               )}
                             </tspan>
@@ -247,7 +243,7 @@ export function TopExpenseCategoriesCard({
                     <span className="wrap-anywhere">{category}</span>
                   </span>
                   <span className="min-w-0 text-right font-medium text-foreground tabular-nums wrap-anywhere lg:hidden">
-                    {amountFormatter.format(amount)}
+                    {formatAmount(amount, true)}
                   </span>
                   <span className="text-right text-muted-foreground tabular-nums lg:font-medium lg:text-foreground">
                     {percentageFormatter.format(percentage)}%

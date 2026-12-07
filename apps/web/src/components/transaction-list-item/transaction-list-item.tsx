@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import type { Transaction } from '@/interfaces/transaction'
 import { dayjs } from '@/lib/dayjs'
 import { cn } from '@/lib/utils'
+import { formatAmount } from '@/utils/format-amount'
 import {
   ListItem,
   ListItemCell,
@@ -86,11 +87,7 @@ export function TransactionListItem({
           )}
         >
           {isIncome ? '+' : '-'}
-          {transaction.amount.toLocaleString('pt-BR', {
-            style: 'currency',
-            currency: 'BRL',
-            minimumFractionDigits: 2,
-          })}
+          {formatAmount(transaction.amount, true)}
         </p>
       </ListItemCell>
 

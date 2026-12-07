@@ -26,6 +26,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { formatAmount } from '@/utils/format-amount'
 import type { TransactionsAmount } from '../../types'
 
 interface ExpensesCardProps extends ComponentProps<'div'> {
@@ -114,10 +115,7 @@ export function ExpensesCard({
         ) : (
           <>
             <MetricCardValue variant="danger">
-              {expenses?.amount.toLocaleString('pt-BR', {
-                style: 'currency',
-                currency: 'BRL',
-              })}
+              {formatAmount(expenses?.amount, true)}
             </MetricCardValue>
 
             <MetricCardDescription>

@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/chart'
 import { dayjs } from '@/lib/dayjs'
 import { cn } from '@/lib/utils'
+import { formatAmount } from '@/utils/format-amount'
 import type { TransactionsPerMonth } from '../../types'
 
 const chartConfig = {
@@ -59,8 +60,6 @@ export function TransactionsPerMonthCard({
     transactionsPerMonth?.every(
       (item) => item.incomes === 0 && item.expenses === 0,
     )
-
-  console.log(transactionsPerMonth)
 
   return (
     <Card className={cn('', className)} {...props}>
@@ -150,10 +149,7 @@ export function TransactionsPerMonthCard({
                     labelFormatter={(value) => dayjs(value).format('MMMM')}
                     valueFormatter={(value) =>
                       typeof value === 'number'
-                        ? value.toLocaleString('pt-BR', {
-                            style: 'currency',
-                            currency: 'BRL',
-                          })
+                        ? formatAmount(value, true)
                         : String(value)
                     }
                   />
