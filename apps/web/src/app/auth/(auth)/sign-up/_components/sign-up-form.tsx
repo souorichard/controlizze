@@ -9,6 +9,7 @@ import { ErrorMessage } from '@/components/error-message'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import type { ActionResponse } from '@/interfaces/action'
 import { PasswordInput } from '../../_components/password-input'
 import { signUp } from '../actions'
 import { type SignUpData, signUpSchema } from '../schemas'
@@ -37,19 +38,21 @@ export function SignUpForm() {
     password,
     confirmPassword,
   }: SignUpData) {
-    const { success, message } = await signUp({
-      name,
-      email,
-      password,
-      confirmPassword,
-    })
+    let result: ActionResponse
 
-    if (!success) {
-      toast.error(message)
+    try {
+      result = await signUp({ name, email, password, confirmPassword })
+    } catch {
+      toast.error('Something went wrong')
       return
     }
 
-    toast.success(message)
+    if (!result.success) {
+      toast.error(result.message)
+      return
+    }
+
+    toast.success(result.message)
 
     reset()
     router.replace(`/auth/sign-in?email=${encodeURIComponent(email)}`)

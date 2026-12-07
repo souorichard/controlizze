@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { ErrorMessage } from '@/components/error-message'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import type { ActionResponse } from '@/interfaces/action'
 import { PasswordInput } from '../../../_components/password-input'
 import { resetPasswordAction } from '../actions'
 import { type ResetPasswordData, resetPasswordSchema } from '../schemas'
@@ -33,17 +34,21 @@ export function ResetPasswordForm({ code }: ResetPasswordFormProps) {
   })
 
   async function handleRequestPasswordRecover({ password }: ResetPasswordData) {
-    const { success, message } = await resetPasswordAction({
-      code,
-      password,
-    })
+    let result: ActionResponse
 
-    if (!success) {
-      toast.error(message)
+    try {
+      result = await resetPasswordAction({ code, password })
+    } catch {
+      toast.error('Something went wrong')
       return
     }
 
-    toast.success(message)
+    if (!result.success) {
+      toast.error(result.message)
+      return
+    }
+
+    toast.success(result.message)
 
     reset()
     router.replace('/auth/sign-in')

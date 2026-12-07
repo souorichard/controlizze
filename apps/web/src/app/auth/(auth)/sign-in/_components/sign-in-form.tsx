@@ -11,6 +11,11 @@ import { ErrorMessage } from '@/components/error-message'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import type { ActionResponse } from '@/interfaces/action'
+import {
+  emailVerificationRequiredUrl,
+  isEmailVerificationRequired,
+} from '@/utils/email-verification'
 import { PasswordInput } from '../../_components/password-input'
 import { signIn } from '../actions'
 import { type SignInData, signInSchema } from '../schemas'
@@ -19,7 +24,6 @@ export function SignInForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [forgotPassword, setForgotPassword] = useState(false)
-  const [error, setError] = useState()
 
   const email = searchParams.get('email') ?? ''
 
@@ -37,14 +41,23 @@ export function SignInForm() {
   })
 
   async function handleSignIn({ email, password }: SignInData) {
-    const { success, message } = await signIn({
-      email,
-      password,
-    })
+    let result: ActionResponse
 
-    if (!success) {
+    try {
+      result = await signIn({ email, password })
+    } catch {
+      toast.error('Something went wrong')
+      return
+    }
+
+    if (!result.success) {
+      if (isEmailVerificationRequired(result)) {
+        router.push(emailVerificationRequiredUrl)
+        return
+      }
+
       setForgotPassword(true)
-      toast.error(message)
+      toast.error(result.message)
       return
     }
 

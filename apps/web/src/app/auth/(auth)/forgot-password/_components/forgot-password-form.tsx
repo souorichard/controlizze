@@ -8,6 +8,7 @@ import { ErrorMessage } from '@/components/error-message'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import type { ActionResponse } from '@/interfaces/action'
 import { requestPasswordRecoverAction } from '../actions'
 import { type ForgotPasswordData, forgotPasswordSchema } from '../schemas'
 
@@ -25,15 +26,22 @@ export function ForgotPasswordForm() {
   })
 
   async function handleRequestPasswordRecover({ email }: ForgotPasswordData) {
-    const { success, message } = await requestPasswordRecoverAction({ email })
+    let result: ActionResponse
 
-    if (!success) {
-      toast.error(message)
+    try {
+      result = await requestPasswordRecoverAction({ email })
+    } catch {
+      toast.error('Something went wrong')
+      return
+    }
+
+    if (!result.success) {
+      toast.error(result.message)
       return
     }
 
     reset()
-    toast.success(message)
+    toast.success(result.message)
   }
 
   return (

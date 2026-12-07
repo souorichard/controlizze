@@ -17,6 +17,7 @@ import { DialogFooter } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useOrg } from '@/hooks/use-org'
+import type { ActionResponse } from '@/interfaces/action'
 import type { Transaction } from '@/interfaces/transaction'
 import { cn } from '@/lib/utils'
 import { formatAmount } from '@/utils/format-amount'
@@ -65,36 +66,37 @@ export function TransactionForm({
     status,
     transactionDate,
   }: TransactionData) {
-    const { success, message } = transaction
-      ? await updateTransactionAction(org, transaction.id, {
-          title,
-          description,
-          type,
-          category,
-          amount,
-          status,
-          transactionDate,
-        })
-      : await createTransactionAction(org, {
-          title,
-          description,
-          type,
-          category,
-          amount,
-          status,
-          transactionDate,
-        })
+    const values = {
+      title,
+      description,
+      type,
+      category,
+      amount,
+      status,
+      transactionDate,
+    }
+    let result: ActionResponse
 
-    if (!success) {
-      toast.error(message)
+    try {
+      result = transaction
+        ? await updateTransactionAction(org, transaction.id, values)
+        : await createTransactionAction(org, values)
+    } catch {
+      toast.error('Something went wrong')
+      return
+    }
+
+    if (!result.success) {
+      toast.error(result.message)
 
       return
     }
 
-    void queryClient.invalidateQueries({ queryKey: ['transactions', org] })
-    void queryClient.invalidateQueries({ queryKey: ['metrics', org] })
-
-    toast.success(message)
+    toast.success(result.message)
+    void Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['transactions', org] }),
+      queryClient.invalidateQueries({ queryKey: ['metrics', org] }),
+    ]).catch(() => toast.warning('Could not refresh transactions and metrics'))
     onDismiss()
   }
 

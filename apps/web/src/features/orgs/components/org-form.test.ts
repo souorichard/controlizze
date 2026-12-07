@@ -8,12 +8,15 @@ import { createOrgAction } from '../actions'
 import type { CreateOrgData } from '../schemas'
 import { OrgForm } from './org-form'
 
-const { back, handleSubmit, notifyError } = vi.hoisted(() => ({
-  back: vi.fn(),
-  handleSubmit:
-    vi.fn<(submit: (values: CreateOrgData) => Promise<void>) => void>(),
-  notifyError: vi.fn(),
-}))
+const { back, handleSubmit, notifyError, notifySuccess, notifyWarning } =
+  vi.hoisted(() => ({
+    back: vi.fn(),
+    handleSubmit:
+      vi.fn<(submit: (values: CreateOrgData) => Promise<void>) => void>(),
+    notifyError: vi.fn(),
+    notifySuccess: vi.fn(),
+    notifyWarning: vi.fn(),
+  }))
 
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-query')>()),
@@ -28,7 +31,7 @@ vi.mock('react-hook-form', () => ({
   }),
 }))
 vi.mock('sonner', () => ({
-  toast: { success: vi.fn(), error: notifyError },
+  toast: { success: notifySuccess, error: notifyError, warning: notifyWarning },
 }))
 vi.mock('../actions', () => ({ createOrgAction: vi.fn() }))
 
@@ -102,4 +105,39 @@ test('keeps the modal open and the organization list intact when creation fails'
   } finally {
     list.dispose()
   }
+})
+
+test('keeps the modal open when the action rejects', async () => {
+  vi.mocked(createOrgAction).mockRejectedValueOnce(new Error('Connection lost'))
+  const client = new QueryClient()
+  const invalidate = vi.spyOn(client, 'invalidateQueries')
+  vi.mocked(useQueryClient).mockReturnValueOnce(client)
+
+  await submitDialog()
+
+  expect(notifyError).toHaveBeenCalledExactlyOnceWith('Something went wrong')
+  expect(notifySuccess).not.toHaveBeenCalled()
+  expect(invalidate).not.toHaveBeenCalled()
+  expect(back).not.toHaveBeenCalled()
+})
+
+test('closes the modal after successful creation even if refreshing the list rejects', async () => {
+  vi.mocked(createOrgAction).mockResolvedValueOnce({
+    success: true,
+    message: 'Organization created',
+  })
+  const client = new QueryClient()
+  vi.spyOn(client, 'invalidateQueries').mockRejectedValueOnce(
+    new Error('Cache unavailable'),
+  )
+  vi.mocked(useQueryClient).mockReturnValueOnce(client)
+
+  await submitDialog()
+
+  expect(notifySuccess).toHaveBeenCalledExactlyOnceWith('Organization created')
+  expect(notifyWarning).toHaveBeenCalledExactlyOnceWith(
+    'Could not refresh the organization list',
+  )
+  expect(notifyError).not.toHaveBeenCalled()
+  expect(back).toHaveBeenCalledOnce()
 })

@@ -86,6 +86,7 @@ Estas convenções se aplicam a `apps/web`. Para a API e os demais pacotes do mo
 
 - Use Route Handlers `GET` para consultas disparadas pelo cliente. Declare as operações permitidas explicitamente e reutilize os clientes de `http/`. Em Server Components, chame esses clientes diretamente.
 - Reserve Server Actions para mutations. Mantenha as actions específicas da feature em `features/<feature>/actions.ts`, com `'use server'`.
+- Trate erros esperados nas Server Actions com o contrato existente. Nos componentes, preserve a mensagem retornada, trate rejeições inesperadas, restaure o loading manual e execute efeitos pós-sucesso separadamente da mutation. Deixe os clientes HTTP e as `queryFn` propagarem erros.
 - Alinhe os tipos de resposta dos clientes HTTP aos contratos da API. Para respostas sem corpo, use `Promise<void>` e aguarde a requisição diretamente, sem chamar `.json()`.
 - Defina tags de cache nas consultas. Quando aplicável, invalide essas tags nas Server Actions.
 - Leia a sessão no servidor e encaminhe a autenticação pelo cliente HTTP existente. Passe o slug da organização explicitamente na URL e mantenha a autorização na API.

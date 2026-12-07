@@ -31,6 +31,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useOrg } from '@/hooks/use-org'
+import type { ActionResponse } from '@/interfaces/action'
 import { deleteTransactionAction } from '../actions'
 
 interface TransactionActionsProps {
@@ -48,20 +49,10 @@ export function TransactionActions({ transactionId }: TransactionActionsProps) {
     if (isDeleting) return
 
     setIsDeleting(true)
+    let result: ActionResponse
 
     try {
-      const { success, message } = await deleteTransactionAction(
-        org,
-        transactionId,
-      )
-
-      if (!success) {
-        toast.error(message)
-        return
-      }
-
-      toast.success(message)
-      setIsDeleteDialogOpen(false)
+      result = await deleteTransactionAction(org, transactionId)
     } catch {
       toast.error('Something went wrong')
       return
@@ -69,13 +60,17 @@ export function TransactionActions({ transactionId }: TransactionActionsProps) {
       setIsDeleting(false)
     }
 
-    void queryClient.invalidateQueries({
-      queryKey: ['transactions', org],
-    })
+    if (!result.success) {
+      toast.error(result.message)
+      return
+    }
 
-    void queryClient.invalidateQueries({
-      queryKey: ['metrics', org],
-    })
+    toast.success(result.message)
+    setIsDeleteDialogOpen(false)
+    void Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['transactions', org] }),
+      queryClient.invalidateQueries({ queryKey: ['metrics', org] }),
+    ]).catch(() => toast.warning('Could not refresh transactions and metrics'))
   }
 
   return (

@@ -46,3 +46,26 @@ test('expires the organizations cache immediately after successful creation', as
   })
   expect(updateTag).toHaveBeenCalledExactlyOnceWith('orgs')
 })
+
+test('reports successful creation when invalidating the organizations cache fails', async () => {
+  vi.mocked(createOrg).mockResolvedValueOnce({
+    orgId: '550e8400-e29b-41d4-a716-446655440000',
+    orgSlug: 'example',
+  })
+  vi.mocked(updateTag).mockImplementationOnce(() => {
+    throw new Error('Cache unavailable')
+  })
+  const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+  try {
+    await expect(createOrgAction({ name: 'Example' })).resolves.toStrictEqual({
+      success: true,
+      message: 'Successfully created organization',
+    })
+    expect(log).toHaveBeenCalledExactlyOnceWith(
+      'Could not invalidate the organizations cache',
+    )
+  } finally {
+    log.mockRestore()
+  }
+})

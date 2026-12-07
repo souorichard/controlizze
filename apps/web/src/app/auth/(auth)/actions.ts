@@ -1,7 +1,8 @@
 'use server'
 
+import { redirect } from 'next/navigation'
 import { env } from '@/env'
-import { redirectToOAuthProvider } from '@/lib/oauth'
+import { prepareOAuthRedirectUrl } from '@/lib/oauth'
 
 export async function signInWithGoogleAction() {
   const googleSignInUrl = new URL(
@@ -20,7 +21,7 @@ export async function signInWithGoogleAction() {
   googleSignInUrl.searchParams.set('scope', 'openid email profile')
   googleSignInUrl.searchParams.set('response_type', 'code')
   googleSignInUrl.searchParams.set('access_type', 'offline')
-  await redirectToOAuthProvider('google', googleSignInUrl)
+  return prepareOAuthRedirectUrl('google', googleSignInUrl)
 }
 
 export async function signInWithGithubAction() {
@@ -36,5 +37,6 @@ export async function signInWithGithubAction() {
   )
   githubSignInUrl.searchParams.set('scope', 'user:email')
 
-  await redirectToOAuthProvider('github', githubSignInUrl)
+  const destination = await prepareOAuthRedirectUrl('github', githubSignInUrl)
+  redirect(destination)
 }

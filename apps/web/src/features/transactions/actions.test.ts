@@ -6,6 +6,9 @@ import { createTransactionAction, getTransactionsAction } from './actions'
 vi.mock('@/http/transactions/create-transaction', () => ({
   createTransaction: vi.fn(),
 }))
+vi.mock('@/http/transactions/delete-transaction', () => ({
+  deleteTransaction: vi.fn(),
+}))
 vi.mock('@/http/transactions/get-transactions', () => ({
   getTransactions: vi.fn(),
 }))

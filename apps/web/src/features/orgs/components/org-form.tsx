@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import type { ActionResponse } from '@/interfaces/action'
 import { createOrgAction } from '../actions'
 import { type CreateOrgData, createOrgSchema } from '../schemas'
 
@@ -35,17 +36,28 @@ export function OrgForm({ viewMode = 'card' }: OrgFormProps) {
   })
 
   async function handleUpsertOrg({ name }: CreateOrgData) {
-    const { success, message } = await createOrgAction({ name })
+    let result: ActionResponse
 
-    if (!success) {
-      toast.error(message)
+    try {
+      result = await createOrgAction({ name })
+    } catch {
+      toast.error('Something went wrong')
+      return
+    }
+
+    if (!result.success) {
+      toast.error(result.message)
 
       return
     }
 
-    await queryClient.invalidateQueries({ queryKey: ['orgs'] })
+    toast.success(result.message)
 
-    toast.success(message)
+    try {
+      await queryClient.invalidateQueries({ queryKey: ['orgs'] })
+    } catch {
+      toast.warning('Could not refresh the organization list')
+    }
     router.back()
   }
 

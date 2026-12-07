@@ -13,10 +13,14 @@ export async function createOrgAction({
 }: CreateOrgData): Promise<ActionResponse> {
   try {
     await createOrg({ name, description })
-
-    updateTag('orgs')
   } catch (error) {
     return await actionError(error)
+  }
+
+  try {
+    updateTag('orgs')
+  } catch {
+    console.error('Could not invalidate the organizations cache')
   }
 
   return {

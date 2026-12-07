@@ -1,6 +1,5 @@
 import { HTTPError } from 'ky'
 import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
 import { type NextRequest, NextResponse } from 'next/server'
 import { env } from '@/env'
 import {
@@ -18,10 +17,10 @@ import {
   resolveOAuthCallback,
 } from './oauth-flow'
 
-export async function redirectToOAuthProvider(
+export async function prepareOAuthRedirectUrl(
   provider: OAuthProvider,
   url: URL,
-) {
+): Promise<string> {
   try {
     const options = authCookieOptions(env.NEXT_PUBLIC_WEB_URL, env.NODE_ENV)
     const { codeVerifier, codeChallenge } = createPkce()
@@ -43,10 +42,10 @@ export async function redirectToOAuthProvider(
     url.searchParams.set('code_challenge', codeChallenge)
     url.searchParams.set('code_challenge_method', 'S256')
   } catch {
-    redirect(oauthRedirectUrl(env.NEXT_PUBLIC_WEB_URL, 'sign-in-failed').href)
+    return oauthRedirectUrl(env.NEXT_PUBLIC_WEB_URL, 'sign-in-failed').href
   }
 
-  redirect(url.href)
+  return url.href
 }
 
 export async function handleOAuthCallback(

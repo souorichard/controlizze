@@ -3,6 +3,7 @@
 import { CircleCheck, CircleX, Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import type { ActionResponse } from '@/interfaces/action'
 import { verifyEmailAction } from '../actions'
 
 interface VerifyEmailWrapperProps {
@@ -11,16 +12,23 @@ interface VerifyEmailWrapperProps {
 
 export function VerifyEmailWrapper({ code }: VerifyEmailWrapperProps) {
   const router = useRouter()
-  const [status, setStatus] = useState<'success' | 'loading' | 'error'>(
-    'loading',
-  )
+  const [status, setStatus] = useState<
+    'success' | 'loading' | { message: string }
+  >('loading')
 
   useEffect(() => {
     const verifyEmailFunction = async () => {
-      const { success } = await verifyEmailAction({ code })
+      let result: ActionResponse
 
-      if (!success) {
-        setStatus('error')
+      try {
+        result = await verifyEmailAction({ code })
+      } catch {
+        setStatus({ message: 'Something went wrong' })
+        return
+      }
+
+      if (!result.success) {
+        setStatus({ message: result.message })
         return
       }
 
@@ -31,7 +39,7 @@ export function VerifyEmailWrapper({ code }: VerifyEmailWrapperProps) {
       }, 2000)
     }
 
-    verifyEmailFunction()
+    void verifyEmailFunction()
   }, [code, router])
 
   if (status === 'loading') {
@@ -76,10 +84,7 @@ export function VerifyEmailWrapper({ code }: VerifyEmailWrapperProps) {
         <h1 className="text-2xl font-medium tracking-wide">
           There was an error verifying your email
         </h1>
-        <p className="text-muted-foreground">
-          Please review the verification link and try again. If the problem
-          persists, please contact support.
-        </p>
+        <p className="text-muted-foreground">{status.message}</p>
       </div>
     </div>
   )
