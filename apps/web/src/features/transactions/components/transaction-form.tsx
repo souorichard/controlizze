@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -12,39 +11,48 @@ import { ErrorMessage } from '@/components/error-message'
 import { CategorySelect } from '@/components/selects/category-select'
 import { StatusSelect } from '@/components/selects/status-select'
 import { TypeSelect } from '@/components/selects/type-select'
+import { Spinner } from '@/components/spinner'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useOrg } from '@/hooks/use-org'
+import type { Transaction } from '@/interfaces/transaction'
 import { cn } from '@/lib/utils'
-import { createTransactionAction } from '../actions'
-import { type CreateTransactionData, createTransactionSchema } from '../schemas'
+import { formatAmount } from '@/utils/format-amount'
+import { createTransactionAction, updateTransactionAction } from '../actions'
+import { type TransactionData, transactionSchema } from '../schemas'
 
 interface TransactionFormProps {
+  transaction?: Transaction
   isDialog?: boolean
 }
 
-export function TransactionForm({ isDialog = false }: TransactionFormProps) {
+export function TransactionForm({
+  transaction,
+  isDialog = false,
+}: TransactionFormProps) {
   const org = useOrg()
   const router = useRouter()
   const queryClient = useQueryClient()
+
+  const isEditing = Boolean(transaction)
 
   const {
     control,
     register,
     handleSubmit,
     formState: { errors, isDirty, isSubmitting },
-  } = useForm<CreateTransactionData>({
-    resolver: zodResolver(createTransactionSchema),
+  } = useForm<TransactionData>({
+    resolver: zodResolver(transactionSchema),
     defaultValues: {
-      title: '',
-      description: '',
-      // type: '',
-      category: '',
-      amount: 0,
-      // status: '',
-      transactionDate: '',
+      title: transaction?.title ?? '',
+      description: transaction?.description ?? '',
+      type: transaction?.type,
+      category: transaction?.category?.id ?? '',
+      amount: transaction?.amount ?? 0,
+      status: transaction?.status,
+      transactionDate: transaction?.transactionDate ?? '',
     },
   })
 
@@ -56,16 +64,26 @@ export function TransactionForm({ isDialog = false }: TransactionFormProps) {
     amount,
     status,
     transactionDate,
-  }: CreateTransactionData) {
-    const { success, message } = await createTransactionAction(org, {
-      title,
-      description,
-      type,
-      category,
-      amount,
-      status,
-      transactionDate,
-    })
+  }: TransactionData) {
+    const { success, message } = transaction
+      ? await updateTransactionAction(org, transaction.id, {
+          title,
+          description,
+          type,
+          category,
+          amount,
+          status,
+          transactionDate,
+        })
+      : await createTransactionAction(org, {
+          title,
+          description,
+          type,
+          category,
+          amount,
+          status,
+          transactionDate,
+        })
 
     if (!success) {
       toast.error(message)
@@ -181,10 +199,7 @@ export function TransactionForm({ isDialog = false }: TransactionFormProps) {
                   startAdornment={
                     <span className="text-sm text-muted-foreground">R$</span>
                   }
-                  value={new Intl.NumberFormat('pt-BR', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  }).format(field.value ?? 0)}
+                  value={formatAmount(field.value)}
                   onChange={(event) => {
                     const digits = event.target.value.replace(/\D/g, '')
                     const amount = Number(digits) / 100
@@ -255,121 +270,10 @@ export function TransactionForm({ isDialog = false }: TransactionFormProps) {
             className={cn(!isDialog && 'ml-auto')}
             disabled={isSubmitting || !isDirty}
           >
-            {isSubmitting ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              'Create'
-            )}
+            {isSubmitting ? <Spinner /> : isEditing ? 'Save changes' : 'Create'}
           </Button>
         </Footer>
       </form>
     </Container>
   )
-
-  // if (isDialog) {
-  //   return (
-  //     <form
-  //       onSubmit={handleSubmit(handleUpsertTransaction)}
-  //       className="space-y-4"
-  //     >
-  //       <div className="flex flex-col gap-4">
-  //         <div className="space-y-1">
-  //           <Label htmlFor="title">Title</Label>
-  //           <Input
-  //             id="title"
-  //             type="text"
-  //             placeholder="Salary for June"
-  //             disabled={isSubmitting}
-  //             {...register('title')}
-  //           />
-  //           {errors.title && (
-  //             <ErrorMessage>{errors.title.message}</ErrorMessage>
-  //           )}
-  //         </div>
-
-  //         <div className="space-y-1">
-  //           <Label htmlFor="description">Description</Label>
-  //           <Input
-  //             id="description"
-  //             type="text"
-  //             placeholder="This is the salary for June 2023..."
-  //             disabled={isSubmitting}
-  //             {...register('description')}
-  //           />
-  //           {errors.description && (
-  //             <ErrorMessage>{errors.description.message}</ErrorMessage>
-  //           )}
-  //         </div>
-  //       </div>
-
-  //       <DialogFooter>
-  //         <Button
-  //           type="button"
-  //           variant="ghost"
-  //           onClick={onDismiss}
-  //           disabled={isSubmitting}
-  //         >
-  //           Cancel
-  //         </Button>
-
-  //         <Button type="submit" disabled={isSubmitting || !isDirty}>
-  //           {isSubmitting ? (
-  //             <Loader2 className="size-4 animate-spin" />
-  //           ) : (
-  //             'Create'
-  //           )}
-  //         </Button>
-  //       </DialogFooter>
-  //     </form>
-  //   )
-  // }
-
-  // return (
-  //   <div className="bg-card/60 rounded-xl border overflow-hidden">
-  //     <form onSubmit={handleSubmit(handleUpsertTransaction)}>
-  //       <div className="p-5 flex flex-col gap-4">
-  //         <div className="space-y-1">
-  //           <Label htmlFor="title">Title</Label>
-  //           <Input
-  //             id="title"
-  //             type="text"
-  //             placeholder="Salary for June"
-  //             disabled={isSubmitting}
-  //             {...register('title')}
-  //           />
-  //           {errors.title && (
-  //             <ErrorMessage>{errors.title.message}</ErrorMessage>
-  //           )}
-  //         </div>
-
-  //         <div className="space-y-1">
-  //           <Label htmlFor="description">Description</Label>
-  //           <Input
-  //             id="description"
-  //             type="text"
-  //             placeholder="This is the salary for June 2023..."
-  //             disabled={isSubmitting}
-  //             {...register('description')}
-  //           />
-  //           {errors.description && (
-  //             <ErrorMessage>{errors.description.message}</ErrorMessage>
-  //           )}
-  //         </div>
-  //       </div>
-  //       <div className="px-5 py-3 flex gap-3 border-t">
-  //         <Button
-  //           type="submit"
-  //           className="ml-auto"
-  //           disabled={isSubmitting || !isDirty}
-  //         >
-  //           {isSubmitting ? (
-  //             <Loader2 className="size-4 animate-spin" />
-  //           ) : (
-  //             'Create'
-  //           )}
-  //         </Button>
-  //       </div>
-  //     </form>
-  //   </div>
-  // )
 }

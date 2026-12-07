@@ -95,9 +95,7 @@ export function TransactionListItem({
       </ListItemCell>
 
       {actions && (
-        <ListItemCell className="w-8 shrink-0 md:opacity-0 md:transition-opacity md:group-hover:opacity-100">
-          {actions}
-        </ListItemCell>
+        <ListItemCell className="w-8 shrink-0">{actions}</ListItemCell>
       )}
     </ListItem>
   )

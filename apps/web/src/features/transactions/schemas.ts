@@ -4,7 +4,7 @@ import {
   transactionTypeSchema,
 } from '@/interfaces/transaction'
 
-export const createTransactionSchema = z.object({
+export const transactionSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   description: z.string().optional(),
   type: transactionTypeSchema,
@@ -14,4 +14,4 @@ export const createTransactionSchema = z.object({
   transactionDate: z.string().min(1, 'Transaction date is required'),
 })
 
-export type CreateTransactionData = z.infer<typeof createTransactionSchema>
+export type TransactionData = z.infer<typeof transactionSchema>

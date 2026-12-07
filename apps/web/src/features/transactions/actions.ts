@@ -2,10 +2,11 @@
 
 import { createTransaction } from '@/http/transactions/create-transaction'
 import { getTransactions } from '@/http/transactions/get-transactions'
+import { updateTransaction } from '@/http/transactions/update-transaction'
 import type { ActionResponse } from '@/interfaces/action'
 import type { TransactionFilters } from '@/interfaces/transaction-filters'
 import { actionError } from '@/utils/action-error'
-import type { CreateTransactionData } from './schemas'
+import type { TransactionData } from './schemas'
 
 export async function createTransactionAction(
   org: string,
@@ -17,7 +18,7 @@ export async function createTransactionAction(
     amount,
     status,
     transactionDate,
-  }: CreateTransactionData,
+  }: TransactionData,
 ): Promise<ActionResponse> {
   try {
     await createTransaction({
@@ -70,5 +71,40 @@ export async function getTransactionsAction(
   return {
     transactions,
     meta,
+  }
+}
+
+export async function updateTransactionAction(
+  org: string,
+  transactionId: string,
+  {
+    title,
+    description,
+    type,
+    category,
+    amount,
+    status,
+    transactionDate,
+  }: TransactionData,
+): Promise<ActionResponse> {
+  try {
+    await updateTransaction({
+      org,
+      transactionId,
+      title,
+      description,
+      type,
+      categoryId: category,
+      amount,
+      status,
+      transactionDate,
+    })
+  } catch (error) {
+    return await actionError(error)
+  }
+
+  return {
+    success: true,
+    message: 'Successfully updated transaction',
   }
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import {
   ContainerContent,
   ContainerContentDescription,
@@ -6,6 +7,10 @@ import {
   ContainerContentTitle,
 } from '@/components/container'
 import { TransactionForm } from '@/features/transactions/components/transaction-form'
+
+export const metadata: Metadata = {
+  title: 'Create transaction',
+}
 
 export default function CreateTransactionPage() {
   return (

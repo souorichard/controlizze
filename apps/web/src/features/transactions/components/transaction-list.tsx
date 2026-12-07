@@ -1,4 +1,4 @@
-import { CircleAlert, EllipsisVertical } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Card, CardContent } from '@/components/card'
 import {
@@ -10,8 +10,8 @@ import {
 import { List } from '@/components/list'
 import { TransactionListItem } from '@/components/transaction-list-item/transaction-list-item'
 import { TransactionListItemSkeleton } from '@/components/transaction-list-item/transaction-list-item-skeleton'
-import { Button } from '@/components/ui/button'
 import type { Transaction } from '@/interfaces/transaction'
+import { TransactionActions } from './transaction-actions'
 
 interface TransactionListProps extends ComponentProps<'div'> {
   transactions: Transaction[] | undefined
@@ -62,11 +62,7 @@ export function TransactionList({
               <TransactionListItem
                 key={transaction.id}
                 transaction={transaction}
-                actions={
-                  <Button size="icon" variant="ghost">
-                    <EllipsisVertical className="size-4" />
-                  </Button>
-                }
+                actions={<TransactionActions transactionId={transaction.id} />}
               />
             ))}
           </List>

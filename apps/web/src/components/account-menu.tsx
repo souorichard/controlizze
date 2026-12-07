@@ -62,17 +62,8 @@ export function AccountMenu({ user, currentOrg }: AccountMenuProps) {
 
         <div className="space-y-4">
           <DropdownMenuGroup>
-            <DropdownMenuItem asChild>
-              <Link href={'/account'}>
-                <User className={iconStyle} />
-                Profile
-              </Link>
-            </DropdownMenuItem>
-
             {currentOrg && (
               <>
-                <DropdownMenuSeparator />
-
                 <DropdownMenuItem asChild>
                   <Link href={`/orgs/${currentOrg}/overview`}>
                     <LayoutDashboard className={iconStyle} />
@@ -113,6 +104,13 @@ export function AccountMenu({ user, currentOrg }: AccountMenuProps) {
             <DropdownMenuSeparator />
 
             <DropdownMenuItem asChild>
+              <Link href={'/account'}>
+                <User className={iconStyle} />
+                Profile
+              </Link>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem variant="destructive" asChild>
               <a href="/api/auth/sign-out">
                 <LogOut className={iconStyle} />
                 Log out

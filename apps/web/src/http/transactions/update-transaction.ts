@@ -29,22 +29,15 @@ export async function updateTransaction({
   status,
   transactionDate,
 }: UpdateTransactionRequest): Promise<UpdateTransactionResponse> {
-  const response = await api
-    .put(`orgs/${org}/transactions/${transactionId}`, {
-      json: {
-        title,
-        description,
-        type,
-        categoryId,
-        amount,
-        status,
-        transactionDate,
-      },
-      next: {
-        tags: [`${org}/transactions`],
-      },
-    })
-    .json<UpdateTransactionResponse>()
-
-  return response
+  const response = await api.put(`orgs/${org}/transactions/${transactionId}`, {
+    json: {
+      title,
+      description,
+      type,
+      categoryId,
+      amount,
+      status,
+      transactionDate,
+    },
+  })
 }
