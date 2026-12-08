@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Pagination } from '@/components/pagination'
 import { useOrg } from '@/hooks/use-org'
-import { getTransactionsFilter } from '@/utils/filters'
+import { getTransactionFilters } from '@/utils/filters'
 import { getTransactionsAction } from '../actions'
 import { TransactionFilters } from './filters/transaction-filters'
 import { TransactionList } from './transaction-list'
@@ -15,7 +15,7 @@ export function TransactionView() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const filters = getTransactionsFilter(searchParams)
+  const filters = getTransactionFilters(searchParams)
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['transactions', org, filters],

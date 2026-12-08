@@ -1,11 +1,17 @@
 import type { ReadonlyURLSearchParams } from 'next/navigation'
 import {
+  recurrenceFrequencySchema,
+  recurrenceStatusSchema,
+  recurrenceTypeSchema,
+} from '@/interfaces/recurrence'
+import type { RecurrenceFilters } from '@/interfaces/recurrence-filters'
+import {
   transactionStatusSchema,
   transactionTypeSchema,
 } from '@/interfaces/transaction'
 import type { TransactionFilters } from '@/interfaces/transaction-filters'
 
-export function getTransactionsFilter(
+export function getTransactionFilters(
   searchParams: ReadonlyURLSearchParams,
 ): TransactionFilters {
   const page = searchParams.get('page') ?? '1'
@@ -30,6 +36,35 @@ export function getTransactionsFilter(
   if (category) filters.category = category
   if (startDate) filters.startDate = startDate
   if (endDate) filters.endDate = endDate
+
+  return filters
+}
+
+export function getRecurrenceFilters(
+  searchParams: ReadonlyURLSearchParams,
+): RecurrenceFilters {
+  const page = searchParams.get('page') ?? '1'
+  const perPage = searchParams.get('perPage') ?? '10'
+
+  const title = searchParams.get('title')
+  const type = recurrenceTypeSchema.safeParse(
+    searchParams.get('type')?.toLowerCase(),
+  )
+  const status = recurrenceStatusSchema.safeParse(
+    searchParams.get('status')?.toLowerCase(),
+  )
+  const category = searchParams.get('category')
+  const frequency = recurrenceFrequencySchema.safeParse(
+    searchParams.get('frequency')?.toLowerCase(),
+  )
+
+  const filters: RecurrenceFilters = { page, perPage }
+
+  if (title) filters.title = title
+  if (type.success) filters.type = type.data
+  if (status.success) filters.status = status.data
+  if (category) filters.category = category
+  if (frequency.success) filters.frequency = frequency.data
 
   return filters
 }
