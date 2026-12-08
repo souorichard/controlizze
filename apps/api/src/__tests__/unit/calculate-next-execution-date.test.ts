@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   calculateExecutionDateOnOrAfter,
   calculateNextExecutionDate,
+  parseRecurrenceDateInput,
 } from '../../services/recurrences/calculate-next-execution-date.ts'
 
 beforeEach(() => {
@@ -10,6 +11,29 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllEnvs()
+})
+
+it.each([
+  ['2024-02-29', '2024-02-29T03:00:00.000Z'],
+  ['2026-07-15T09:00', '2026-07-15T12:00:00.000Z'],
+  ['2026-07-15T09:00:00.123-0300', '2026-07-15T12:00:00.123Z'],
+  ['2026-07-15T09:00:00+02:00', '2026-07-15T07:00:00.000Z'],
+  ['2026-07-15T09:00:00Z', '2026-07-15T09:00:00.000Z'],
+  ['2018-11-04T00:30', '2018-11-04T03:30:00.000Z'],
+  ['2019-02-16T23:30', '2019-02-17T01:30:00.000Z'],
+] as const)('parses the valid recurrence date %s', (input, expected) => {
+  expect(parseRecurrenceDateInput(input)?.toISOString()).toBe(expected)
+})
+
+it.each([
+  '2026-02-29',
+  '2026-02-31T09:00:00-03:00',
+  '2026-04-31T09:00:00Z',
+  '2026-07-15T24:00',
+  '2026-07-15T09:00:00+24:00',
+  '2026-07-15T09:00:00+03:60',
+])('rejects invalid recurrence date %s without normalizing it', (input) => {
+  expect(parseRecurrenceDateInput(input)).toBeUndefined()
 })
 
 it.each([

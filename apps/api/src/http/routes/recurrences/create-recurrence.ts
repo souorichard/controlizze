@@ -6,16 +6,9 @@ import { schema } from '../../../db/schema/index.ts'
 import { calculateNextExecutionDate } from '../../../services/recurrences/calculate-next-execution-date.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { BadRequestError } from '../../errors/bad-request-error.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
-import {
-  amountInCentsSchema,
-  frequencySchema,
-  recurrenceDateSchema,
-  recurrenceIntervalSchema,
-  recurrenceStatusSchema,
-  typeSchema,
-} from '../../schemas.ts'
+import { createRecurrenceBodySchema } from './recurrence-schemas.ts'
 
 export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
@@ -28,28 +21,7 @@ export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
         params: z.object({
           slug: z.string(),
         }),
-        body: z
-          .object({
-            title: z.string(),
-            description: z.string().nullable().optional(),
-            type: typeSchema.default('expense'),
-            categoryId: z.uuid(),
-            amount: amountInCentsSchema,
-            status: recurrenceStatusSchema.default('active'),
-            frequency: frequencySchema.default('monthly'),
-            interval: recurrenceIntervalSchema,
-            startDate: recurrenceDateSchema,
-            endDate: recurrenceDateSchema.optional(),
-          })
-          .superRefine((data, ctx) => {
-            if (data.endDate && data.endDate <= data.startDate) {
-              ctx.addIssue({
-                code: 'custom',
-                message: 'The end date must be after the start date',
-                path: ['endDate'],
-              })
-            }
-          }),
+        body: createRecurrenceBodySchema,
         response: {
           201: z.object({
             recurrenceId: z.uuid(),
@@ -67,7 +39,7 @@ export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('create', 'Recurrence')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to create recurrences',
         )
       }

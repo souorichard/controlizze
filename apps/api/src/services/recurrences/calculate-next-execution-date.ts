@@ -1,8 +1,8 @@
 import type { frequencyEnum } from '../../db/schema/enums.ts'
 
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000
-const ISO_DATE_WITHOUT_OFFSET =
-  /^(?:[+-]\d{6}|\d{4})-\d{2}-\d{2}(?:[Tt ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$/
+const RECURRENCE_DATE_PATTERN =
+  /^((?:[+-]\d{6}|\d{4})-(\d{2})-(\d{2}))(?:[Tt ]((?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?)([Zz]|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?)?$/
 const civilFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/Sao_Paulo',
   calendar: 'iso8601',
@@ -62,22 +62,28 @@ function toInstant(civil: Date) {
     : new Date(timestamp - Math.min(beforeOffset, afterOffset))
 }
 
-export function parseRecurrenceDateInput(value: unknown) {
-  if (typeof value !== 'string' || !ISO_DATE_WITHOUT_OFFSET.test(value)) {
-    return value
+export function parseRecurrenceDateInput(value: string) {
+  const match = RECURRENCE_DATE_PATTERN.exec(value)
+  if (!match || match[0] !== value) return
+
+  const [, date, month, day, time = '00:00', offset] = match
+  const civil = new Date(`${date}T${time}Z`)
+  if (
+    civil.getUTCMonth() + 1 !== Number(month) ||
+    civil.getUTCDate() !== Number(day)
+  ) {
+    return
   }
 
-  const civil = new Date(
-    /[Tt ]/.test(value)
-      ? `${value.replace(/[t ]/, 'T')}Z`
-      : `${value}T00:00:00Z`,
-  )
-  if (!Number.isFinite(civil.getTime())) return civil
+  if (offset) {
+    const instant = new Date(`${date}T${time}${offset}`)
+    return Number.isFinite(instant.getTime()) ? instant : undefined
+  }
 
   try {
     return toInstant(civil)
   } catch (error) {
-    if (error instanceof RangeError) return new Date(Number.NaN)
+    if (error instanceof RangeError) return
     throw error
   }
 }

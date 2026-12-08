@@ -3,16 +3,14 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
-import { centsToReal } from '../../../utils/amount-converter.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { NotFoundError } from '../../errors/not-found-error.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
-  frequencySchema,
-  recurrenceStatusSchema,
-  typeSchema,
-} from '../../schemas.ts'
+  formatRecurrence,
+  recurrenceResponseSchema,
+} from './recurrence-schemas.ts'
 
 export const getRecurrence: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
@@ -28,31 +26,7 @@ export const getRecurrence: FastifyPluginAsyncZod = async (app) => {
         }),
         response: {
           200: z.object({
-            recurrence: z.object({
-              id: z.uuid(),
-              title: z.string(),
-              description: z.string().nullable().optional(),
-              type: typeSchema,
-              category: z
-                .object({
-                  id: z.uuid(),
-                  name: z.string(),
-                  color: z.string(),
-                })
-                .nullable(),
-              amount: z.number(),
-              status: recurrenceStatusSchema,
-              frequency: frequencySchema,
-              interval: z.number(),
-              startDate: z.date(),
-              endDate: z.date().nullable(),
-              owner: z.object({
-                id: z.uuid(),
-                name: z.string().nullable(),
-                avatarUrl: z.url().nullable(),
-              }),
-              createdAt: z.date(),
-            }),
+            recurrence: recurrenceResponseSchema,
           }),
         },
       },
@@ -67,7 +41,7 @@ export const getRecurrence: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('read', 'Recurrence')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to view this recurrence in this organization',
         )
       }
@@ -89,6 +63,8 @@ export const getRecurrence: FastifyPluginAsyncZod = async (app) => {
           interval: schema.recurrences.interval,
           startDate: schema.recurrences.startDate,
           endDate: schema.recurrences.endDate,
+          nextExecutionDate: schema.recurrences.nextExecutionDate,
+          lastGeneratedAt: schema.recurrences.lastGeneratedAt,
           owner: {
             id: schema.users.id,
             name: schema.users.name,
@@ -117,12 +93,7 @@ export const getRecurrence: FastifyPluginAsyncZod = async (app) => {
         throw new NotFoundError('Recurrence not found')
       }
 
-      return {
-        recurrence: {
-          ...recurrence,
-          amount: centsToReal(recurrence.amount),
-        },
-      }
+      return { recurrence: formatRecurrence(recurrence) }
     },
   )
 }

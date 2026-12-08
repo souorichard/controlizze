@@ -69,11 +69,15 @@ it.each([
       .from(table)
       .orderBy(asc(table.id))
 
-  for (const [amount, cents] of [
+  const validAmounts: [number | string, number][] = [
     ['21474836.474', 2_147_483_647],
-    [-21_474_836.484, -2_147_483_648],
-    [-12.345, -1234],
-  ] as const) {
+    [0.01, 1],
+  ]
+  if (!recurrence) {
+    validAmounts.push([-21_474_836.484, -2_147_483_648], [-12.345, -1234])
+  }
+
+  for (const [amount, cents] of validAmounts) {
     const response = await request(amount)
     expect(response.statusCode).toBe(method === 'POST' ? 201 : 204)
     const id = existing?.id ?? response.json()[idKey]
@@ -81,7 +85,12 @@ it.each([
   }
 
   const before = await persistedAmounts()
-  for (const amount of [21_474_836.48, -21_474_836.49, 1e308]) {
+  const invalidAmounts = [21_474_836.475, -21_474_836.49, 1e308]
+  if (recurrence) {
+    invalidAmounts.push(-21_474_836.484, -12.345, 0, 0.009)
+  }
+
+  for (const amount of invalidAmounts) {
     const response = await request(amount)
     expect(response.statusCode).toBe(400)
     expect(response.json()).toEqual({

@@ -1,5 +1,7 @@
 import supertest from 'supertest'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { db } from '../../../db/index.ts'
+import { schema } from '../../../db/schema/index.ts'
 import { createTestApp } from '../../helpers/app.ts'
 import { authenticate } from '../../helpers/auth.ts'
 import { cleanDatabase } from '../../helpers/db.ts'
@@ -8,6 +10,7 @@ import {
   makeMember,
   makeOrganization,
   makeRecurrence,
+  makeTransaction,
   makeUser,
 } from '../../helpers/factories.ts'
 
@@ -23,11 +26,15 @@ describe('DELETE /orgs/:slug/recurrences/:recurrenceId', () => {
     await app.close()
   })
 
-  it('should be able to delete a recurrence as OWNER', async () => {
+  it('deletes a recurrence as owner and retains its generated transaction', async () => {
     const user = await makeUser()
     const org = await makeOrganization(user.id)
     const category = await makeCategory(user.id, org.id)
     const recurrence = await makeRecurrence(user.id, org.id, category.id)
+    const transaction = await makeTransaction(user.id, org.id, {
+      recurrenceId: recurrence.id,
+      status: 'pending',
+    })
 
     const token = await authenticate(app)
 
@@ -36,6 +43,10 @@ describe('DELETE /orgs/:slug/recurrences/:recurrenceId', () => {
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(204)
+    expect(await db.select().from(schema.recurrences)).toEqual([])
+    expect(await db.select().from(schema.transactions)).toEqual([
+      { ...transaction, recurrenceId: null },
+    ])
   })
 
   it('should be able to delete own recurrence as MEMBER', async () => {
@@ -73,7 +84,7 @@ describe('DELETE /orgs/:slug/recurrences/:recurrenceId', () => {
       .delete(`/orgs/${org.slug}/recurrences/${recurrence.id}`)
       .set('Authorization', `Bearer ${token}`)
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 
   it('should not be able to delete a non existing recurrence', async () => {

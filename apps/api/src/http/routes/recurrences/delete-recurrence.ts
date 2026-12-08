@@ -5,8 +5,8 @@ import z from 'zod'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { NotFoundError } from '../../errors/not-found-error.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 
 export const deleteRecurrence: FastifyPluginAsyncZod = async (app) => {
@@ -56,7 +56,7 @@ export const deleteRecurrence: FastifyPluginAsyncZod = async (app) => {
       const authRecurrence = recurrenceSchema.parse(recurrence)
 
       if (cannot('delete', authRecurrence)) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to delete this recurrence',
         )
       }

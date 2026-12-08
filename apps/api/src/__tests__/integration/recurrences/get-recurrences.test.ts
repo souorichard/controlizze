@@ -1,5 +1,5 @@
 import supertest from 'supertest'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestApp } from '../../helpers/app.ts'
 import { authenticate } from '../../helpers/auth.ts'
 import { cleanDatabase } from '../../helpers/db.ts'
@@ -19,6 +19,7 @@ describe('GET /orgs/:slug/recurrences', () => {
   })
 
   afterEach(async () => {
+    vi.useRealTimers()
     await app.close()
   })
 
@@ -149,6 +150,137 @@ describe('GET /orgs/:slug/recurrences', () => {
     expect(response.status).toBe(200)
     expect(response.body.recurrences).toHaveLength(1)
     expect(response.body.recurrences[0].title).toBe('Salary')
+  })
+
+  it('exposes cursor dates and an inclusive end while overdue work remains', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-07-16T15:00:00.000Z'))
+
+    const user = await makeUser()
+    const org = await makeOrganization(user.id)
+    const category = await makeCategory(user.id, org.id)
+    const startDate = new Date('2026-06-15T15:00:00.000Z')
+    const endDate = new Date('2026-07-15T15:00:00.000Z')
+    const due = await makeRecurrence(user.id, org.id, category.id, {
+      startDate,
+      endDate,
+      nextExecutionDate: endDate,
+      lastGeneratedAt: startDate,
+    })
+    const next = new Date('2026-08-15T15:00:00.000Z')
+    const ended = await makeRecurrence(user.id, org.id, category.id, {
+      startDate,
+      endDate,
+      nextExecutionDate: next,
+      lastGeneratedAt: endDate,
+    })
+    const token = await authenticate(app)
+
+    const response = await app.inject({
+      url: `/orgs/${org.slug}/recurrences`,
+      headers: { authorization: `Bearer ${token}` },
+    })
+
+    expect(response.statusCode).toBe(200)
+    expect(response.json().recurrences).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: due.id,
+          status: 'active',
+          nextExecutionDate: endDate.toISOString(),
+          lastGeneratedAt: startDate.toISOString(),
+          isScheduleEnded: false,
+        }),
+        expect.objectContaining({
+          id: ended.id,
+          status: 'active',
+          nextExecutionDate: next.toISOString(),
+          lastGeneratedAt: endDate.toISOString(),
+          isScheduleEnded: true,
+        }),
+      ]),
+    )
+  })
+
+  it('filters by category ID and paginates ties with the same filtered total', async () => {
+    const user = await makeUser()
+    const org = await makeOrganization(user.id)
+    const category = await makeCategory(user.id, org.id, {
+      name: 'Café',
+      slug: 'cafe',
+    })
+    const sameSlug = await makeCategory(user.id, org.id, {
+      name: 'Cafe',
+      slug: 'cafe',
+    })
+    const createdAt = new Date('2026-07-15T15:00:00.000Z')
+    const earlierId = '019baab0-c800-7000-8000-000000000001'
+    const laterId = '019baab0-c800-7000-8000-000000000002'
+    await makeRecurrence(user.id, org.id, category.id, {
+      createdAt,
+      id: earlierId,
+    })
+    await makeRecurrence(user.id, org.id, category.id, {
+      createdAt,
+      id: laterId,
+    })
+    await makeRecurrence(user.id, org.id, sameSlug.id, { createdAt })
+    await makeRecurrence(user.id, org.id, category.id, {
+      createdAt,
+      status: 'paused',
+    })
+    const uncategorized = await makeRecurrence(user.id, org.id, category.id, {
+      categoryId: null,
+    })
+    const anotherOrg = await makeOrganization(user.id, { slug: 'other-org' })
+    const otherCategory = await makeCategory(user.id, anotherOrg.id, {
+      slug: 'cafe',
+    })
+    await makeRecurrence(user.id, anotherOrg.id, otherCategory.id, {
+      createdAt,
+    })
+    const token = await authenticate(app)
+    const request = (query: string) =>
+      app.inject({
+        url: `/orgs/${org.slug}/recurrences${query}`,
+        headers: { authorization: `Bearer ${token}` },
+      })
+
+    for (const [page, id] of [
+      [1, laterId],
+      [2, earlierId],
+    ] as const) {
+      const response = await request(
+        `?categoryId=${category.id}&status=active&page=${page}&perPage=1`,
+      )
+      expect(response.statusCode).toBe(200)
+      expect(response.json()).toMatchObject({
+        recurrences: [{ id }],
+        meta: { page, perPage: 1, total: 2, totalPages: 2 },
+      })
+    }
+
+    for (const missingId of [
+      otherCategory.id,
+      '019baab0-c800-7000-8000-000000000099',
+    ]) {
+      const response = await request(`?categoryId=${missingId}`)
+      expect(response.statusCode).toBe(200)
+      expect(response.json()).toMatchObject({
+        recurrences: [],
+        meta: { total: 0, totalPages: 0 },
+      })
+    }
+
+    const unfiltered = await request('')
+    expect(unfiltered.statusCode).toBe(200)
+    expect(unfiltered.json().recurrences).toContainEqual(
+      expect.objectContaining({ id: uncategorized.id, category: null }),
+    )
+
+    const invalid = await request('?categoryId=not-a-uuid')
+    expect(invalid.statusCode).toBe(400)
+    expect(invalid.json().errors).toMatchObject([{ path: ['categoryId'] }])
   })
 
   it('should not be able to get recurrences without authentication', async () => {

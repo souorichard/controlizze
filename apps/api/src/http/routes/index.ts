@@ -53,6 +53,7 @@ import {
   deleteRecurrence,
   getRecurrences,
   updateRecurrence,
+  updateRecurrenceStatus,
 } from './recurrences/index.ts'
 import { healthCheck } from './server/index.ts'
 import { getTransaction } from './transactions/get-transaction.ts'
@@ -278,6 +279,10 @@ export const routes: Route[] = [
   {
     plugin: updateRecurrence,
     prefix: '/orgs/:slug/recurrences/:recurrenceId',
+  },
+  {
+    plugin: updateRecurrenceStatus,
+    prefix: '/orgs/:slug/recurrences/:recurrenceId/status',
   },
   {
     plugin: deleteRecurrence,

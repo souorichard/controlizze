@@ -20,10 +20,14 @@ export const statusSchema = z.enum(statusEnum.enumValues)
 
 export const recurrenceStatusSchema = z.enum(recurrencesStatusEnum.enumValues)
 
-export const recurrenceDateSchema = z.preprocess(
-  parseRecurrenceDateInput,
-  z.coerce.date(),
-)
+export const recurrenceDateSchema = z.string().transform((value, ctx) => {
+  const date = parseRecurrenceDateInput(value)
+  if (!date) {
+    ctx.addIssue({ code: 'custom', message: 'Invalid recurrence date' })
+    return z.NEVER
+  }
+  return date
+})
 
 export const recurrenceIntervalSchema = z.coerce
   .number()

@@ -273,7 +273,10 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
     expect(response.status).toBe(204)
   })
 
-  it('should not be able to update another member recurrence as MEMBER', async () => {
+  it.each([
+    true,
+    false,
+  ])('forbids updating another member recurrence (valid category: %s)', async (validCategory) => {
     const owner = await makeUser()
     const org = await makeOrganization(owner.id)
     const category = await makeCategory(owner.id, org.id)
@@ -291,7 +294,9 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       .send({
         title: 'Updated Salary',
         type: 'income',
-        categoryId: category.id,
+        categoryId: validCategory
+          ? category.id
+          : '00000000-0000-0000-0000-000000000000',
         amount: 6000,
         status: 'active',
         frequency: 'monthly',
@@ -299,7 +304,8 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
         startDate: new Date().toISOString(),
       })
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
+    expect(await db.select().from(schema.recurrences)).toEqual([recurrence])
   })
 
   it('should not be able to update a non existing recurrence', async () => {
