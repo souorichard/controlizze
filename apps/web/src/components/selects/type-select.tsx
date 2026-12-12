@@ -22,11 +22,26 @@ interface TypeSelectProps extends ComponentProps<typeof Select> {
 export function TypeSelect({
   className,
   includeAll = false,
+  value,
+  onValueChange,
+  disabled,
   ...props
 }: TypeSelectProps) {
+  const canClear =
+    includeAll && value && value !== 'all' && !disabled && !!onValueChange
+
   return (
-    <Select {...props}>
-      <SelectTrigger className={className}>
+    <Select
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      {...props}
+    >
+      <SelectTrigger
+        className={className}
+        disabled={disabled}
+        onClear={canClear ? () => onValueChange?.('all') : undefined}
+      >
         <SelectValue placeholder={includeAll ? 'All types' : 'Select type'} />
       </SelectTrigger>
 

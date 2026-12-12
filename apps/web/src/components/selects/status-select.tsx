@@ -32,13 +32,28 @@ export function StatusSelect({
   className,
   isRecurrence = false,
   includeAll = false,
+  value,
+  onValueChange,
+  disabled,
   ...props
 }: StatusSelectProps) {
   const statuses = isRecurrence ? recurrenceStatuses : transactionStatuses
 
+  const canClear =
+    includeAll && value && value !== 'all' && !disabled && !!onValueChange
+
   return (
-    <Select {...props}>
-      <SelectTrigger className={className}>
+    <Select
+      value={value}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      {...props}
+    >
+      <SelectTrigger
+        className={className}
+        disabled={disabled}
+        onClear={canClear ? () => onValueChange?.('all') : undefined}
+      >
         <SelectValue
           placeholder={includeAll ? 'All statuses' : 'Select status'}
         />

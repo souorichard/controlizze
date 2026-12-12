@@ -88,7 +88,7 @@ export function RecurrenceFilters() {
           />
         </div>
 
-        <div className="col-span-1 lg:w-40 lg:shrink-0">
+        <div className="col-span-full lg:w-40 lg:shrink-0">
           <FrequencySelect
             value={searchParams.get('frequency') ?? ''}
             onValueChange={(value) => handleFilterChange('frequency', value)}

@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, XIcon } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
@@ -34,33 +34,54 @@ function SelectTrigger({
   className,
   size = 'default',
   children,
+  onClear,
+  disabled,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: 'sm' | 'default'
+  onClear?: () => void
 }) {
   return (
-    <SelectPrimitive.Trigger
-      data-slot="select-trigger"
-      data-size={size}
-      className={cn(
-        'group/select flex w-fit items-center justify-between gap-3 rounded-md border border-input bg-surface/60 px-3 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none',
-        'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20',
-        'disabled:pointer-events-none disabled:opacity-50',
-        'aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20',
-        'data-placeholder:text-muted-foreground',
-        'data-[size=default]:h-9 data-[size=sm]:h-8',
-        '*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2',
-        '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
-        className,
-      )}
-      {...props}
+    <div
+      data-slot="select-trigger-wrapper"
+      className={cn('relative w-fit', className)}
     >
-      {children}
+      <SelectPrimitive.Trigger
+        data-slot="select-trigger"
+        data-size={size}
+        disabled={disabled}
+        className={cn(
+          'group/select flex w-full items-center justify-between gap-3 rounded-md border border-input bg-surface/60 px-3 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none',
+          'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20',
+          'disabled:pointer-events-none disabled:opacity-50',
+          'aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20',
+          'data-placeholder:text-muted-foreground',
+          'data-[size=default]:h-9 data-[size=sm]:h-8',
+          '*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2',
+          '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
+          onClear && 'gap-9',
+        )}
+        {...props}
+      >
+        {children}
 
-      <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]/select:rotate-180" />
-      </SelectPrimitive.Icon>
-    </SelectPrimitive.Trigger>
+        <SelectPrimitive.Icon asChild>
+          <ChevronDownIcon className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]/select:rotate-180" />
+        </SelectPrimitive.Icon>
+      </SelectPrimitive.Trigger>
+
+      {onClear && !disabled && (
+        <button
+          type="button"
+          data-slot="select-clear"
+          aria-label="Clear selection"
+          className="absolute top-1/2 right-8 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/20"
+          onClick={onClear}
+        >
+          <XIcon className="size-3" />
+        </button>
+      )}
+    </div>
   )
 }
 

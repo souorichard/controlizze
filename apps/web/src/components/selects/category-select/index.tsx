@@ -21,6 +21,9 @@ interface CategorySelectProps extends ComponentProps<typeof Select> {
 export function CategorySelect({
   className,
   includeAll = false,
+  value,
+  onValueChange,
+  disabled,
   ...props
 }: CategorySelectProps) {
   const org = useOrg()
@@ -31,14 +34,28 @@ export function CategorySelect({
   })
 
   const isEmpty = data?.categories.length === 0
+  const isDisabled = disabled || isLoading || isError || isEmpty
+
+  const canClear =
+    includeAll && value && value !== 'all' && !isDisabled && !!onValueChange
 
   return (
-    <Select {...props}>
-      <SelectTrigger className={className}>
+    <Select
+      value={value}
+      onValueChange={onValueChange}
+      disabled={isDisabled}
+      {...props}
+    >
+      <SelectTrigger
+        className={className}
+        disabled={isDisabled}
+        onClear={canClear ? () => onValueChange?.('all') : undefined}
+      >
         <SelectValue
           placeholder={includeAll ? 'All categories' : 'Select category'}
         />
       </SelectTrigger>
+
       <SelectContent position="popper">
         <SelectGroup>
           {includeAll && <SelectItem value="all">All categories</SelectItem>}
@@ -50,7 +67,7 @@ export function CategorySelect({
             >
               <div
                 style={{ backgroundColor: category.color }}
-                className="size-2 rounded-full"
+                className="size-2 shrink-0 rounded-full"
               />
               {category.name}
             </SelectItem>
