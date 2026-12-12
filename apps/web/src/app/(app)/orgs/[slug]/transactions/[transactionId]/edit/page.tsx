@@ -37,7 +37,7 @@ export default async function EditTransactionPage({
           <ContainerContentTitle>Edit transaction</ContainerContentTitle>
 
           <ContainerContentDescription>
-            Let's get your transaction set up. It only takes a minute
+            Update your transaction details
           </ContainerContentDescription>
         </ContainerContentHeading>
       </ContainerContentHeader>
