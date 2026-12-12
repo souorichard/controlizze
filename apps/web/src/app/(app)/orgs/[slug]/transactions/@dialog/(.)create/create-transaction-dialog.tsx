@@ -13,9 +13,7 @@ export function CreateTransactionDialog() {
       <InterceptedDialogContent>
         <DialogHeader>
           <DialogTitle>Create transaction</DialogTitle>
-          <DialogDescription>
-            Let's get your transaction set up. It only takes a minute
-          </DialogDescription>
+          <DialogDescription>Record a new income or expense.</DialogDescription>
         </DialogHeader>
 
         <TransactionForm isDialog />

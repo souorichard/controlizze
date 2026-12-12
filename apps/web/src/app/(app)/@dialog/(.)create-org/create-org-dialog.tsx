@@ -14,7 +14,7 @@ export function CreateOrgDialog() {
         <DialogHeader>
           <DialogTitle>Create organization</DialogTitle>
           <DialogDescription>
-            Let's get your organization set up. It only takes a minute
+            Set up an organization to manage your finances.
           </DialogDescription>
         </DialogHeader>
 

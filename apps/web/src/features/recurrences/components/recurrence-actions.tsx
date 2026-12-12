@@ -239,9 +239,8 @@ export function RecurrenceActions({
             <AlertDialogTitle>Cancel recurrence?</AlertDialogTitle>
 
             <AlertDialogDescription>
-              Future transactions will no longer be generated. Existing
-              transactions will not be affected. You can reactivate this
-              recurrence later.
+              Stop generating new transactions. Existing transactions will be
+              preserved, and you can reactivate this recurrence later.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -274,8 +273,8 @@ export function RecurrenceActions({
             <AlertDialogTitle>Delete recurrence?</AlertDialogTitle>
 
             <AlertDialogDescription>
-              This action cannot be undone. The recurrence will be permanently
-              deleted, but existing transactions will not be affected.
+              This recurrence will be permanently deleted. Existing transactions
+              will be preserved.
             </AlertDialogDescription>
           </AlertDialogHeader>
 

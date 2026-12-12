@@ -21,7 +21,7 @@ export function EditTransactionDialog({
         <DialogHeader>
           <DialogTitle>Edit transaction</DialogTitle>
           <DialogDescription>
-            Let's get your transaction set up. It only takes a minute
+            Update your transaction details.
           </DialogDescription>
         </DialogHeader>
 

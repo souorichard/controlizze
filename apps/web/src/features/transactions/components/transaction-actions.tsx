@@ -126,8 +126,8 @@ export function TransactionActions({ transactionId }: TransactionActionsProps) {
           <AlertDialogTitle>Delete transaction?</AlertDialogTitle>
 
           <AlertDialogDescription>
-            This action cannot be undone. The transaction will be permanently
-            deleted.
+            This transaction will be permanently deleted. This action cannot be
+            undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
