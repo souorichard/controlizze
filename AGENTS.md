@@ -110,6 +110,7 @@ Estas convenções se aplicam a `apps/web`. Para a API e os demais pacotes do mo
 - Não altere layouts ou estilos não relacionados à solicitação.
 - Considere acessibilidade e responsividade.
 - Utilize mensagens de interface em inglês, claras, naturais e semanticamente corretas.
+- Escreva mensagens de validação dos formulários em inglês natural, específicas ao campo e sem pontuação final. Diferencie campos vazios, seleções inválidas, formatos, limites e relações entre campos. Defina mensagens para os erros do Zod exibidos ao usuário.
 
 ### Color semantics
 

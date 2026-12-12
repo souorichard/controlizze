@@ -249,8 +249,8 @@ export function TransactionForm({
                 />
               )}
             />
-            {errors.status && (
-              <ErrorMessage>{errors.status.message}</ErrorMessage>
+            {errors.transactionDate && (
+              <ErrorMessage>{errors.transactionDate.message}</ErrorMessage>
             )}
           </div>
         </Content>

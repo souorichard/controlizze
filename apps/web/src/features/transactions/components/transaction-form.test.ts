@@ -1,4 +1,6 @@
 import { QueryClient, useQueryClient } from '@tanstack/react-query'
+import { renderToStaticMarkup } from 'react-dom/server'
+import type { FieldErrors } from 'react-hook-form'
 import { toast } from 'sonner'
 import { beforeEach, expect, test, vi } from 'vitest'
 import type { Transaction } from '@/interfaces/transaction'
@@ -6,8 +8,9 @@ import { createTransactionAction, updateTransactionAction } from '../actions'
 import type { TransactionData } from '../schemas'
 import { TransactionForm } from './transaction-form'
 
-const { back, handleSubmit, replace } = vi.hoisted(() => ({
+const { back, getFormErrors, handleSubmit, replace } = vi.hoisted(() => ({
   back: vi.fn(),
+  getFormErrors: vi.fn<() => FieldErrors<TransactionData>>(() => ({})),
   handleSubmit:
     vi.fn<(submit: (values: TransactionData) => Promise<void>) => void>(),
   replace: vi.fn(),
@@ -24,7 +27,7 @@ vi.mock('react-hook-form', () => ({
     control: {},
     register: () => ({}),
     handleSubmit,
-    formState: { errors: {}, isDirty: true, isSubmitting: false },
+    formState: { errors: getFormErrors(), isDirty: true, isSubmitting: false },
   }),
 }))
 vi.mock('sonner', () => ({
@@ -60,6 +63,22 @@ const existingTransaction: Transaction = {
   owner: { id: 'user-1', name: null, avatarUrl: null },
   createdAt: '2026-12-04',
 }
+
+test('renders the transaction date error and shows the status error only once', () => {
+  vi.mocked(useQueryClient).mockReturnValueOnce(new QueryClient())
+  getFormErrors.mockReturnValueOnce({
+    status: { type: 'invalid_type', message: 'Select a status' },
+    transactionDate: {
+      type: 'too_small',
+      message: 'Select a transaction date',
+    },
+  })
+
+  const markup = renderToStaticMarkup(TransactionForm({}))
+
+  expect(markup.match(/>Select a status</g)).toHaveLength(1)
+  expect(markup.match(/>Select a transaction date</g)).toHaveLength(1)
+})
 
 test.each([
   true,
