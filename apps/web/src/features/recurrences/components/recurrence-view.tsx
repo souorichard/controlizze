@@ -6,6 +6,7 @@ import { Pagination } from '@/components/pagination'
 import { useOrg } from '@/hooks/use-org'
 import { getRecurrenceFilters } from '@/utils/filters'
 import { getRecurrencesAction } from '../actions'
+import { RecurrenceFilters } from './filters/recurrence-filters'
 import { RecurrenceList } from './recurrence-list'
 
 export function RecurrenceView() {
@@ -39,7 +40,7 @@ export function RecurrenceView() {
 
   return (
     <div className="space-y-3">
-      {/* <RecurrenceFilters /> */}
+      <RecurrenceFilters />
 
       <div className="space-y-2">
         <RecurrenceList

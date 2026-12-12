@@ -7,24 +7,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import type { RecurrenceStatus } from '@/interfaces/recurrence'
 import type { TransactionStatus } from '@/interfaces/transaction'
 
-const types: { value: TransactionStatus; label: string }[] = [
+const transactionStatuses: { value: TransactionStatus; label: string }[] = [
   { value: 'pending', label: 'Pending' },
   { value: 'paid', label: 'Paid' },
   { value: 'canceled', label: 'Canceled' },
 ]
 
+const recurrenceStatuses: { value: RecurrenceStatus; label: string }[] = [
+  { value: 'active', label: 'Active' },
+  { value: 'paused', label: 'Paused' },
+  { value: 'canceled', label: 'Canceled' },
+]
+
 interface StatusSelectProps extends ComponentProps<typeof Select> {
   className?: string
+  isRecurrence?: boolean
   includeAll?: boolean
 }
 
 export function StatusSelect({
   className,
+  isRecurrence = false,
   includeAll = false,
   ...props
 }: StatusSelectProps) {
+  const statuses = isRecurrence ? recurrenceStatuses : transactionStatuses
+
   return (
     <Select {...props}>
       <SelectTrigger className={className}>
@@ -37,9 +48,9 @@ export function StatusSelect({
         <SelectGroup>
           {includeAll && <SelectItem value="all">All statuses</SelectItem>}
 
-          {types.map((type) => (
-            <SelectItem key={type.value} value={type.value}>
-              {type.label}
+          {statuses.map((status) => (
+            <SelectItem key={status.value} value={status.value}>
+              {status.label}
             </SelectItem>
           ))}
         </SelectGroup>
