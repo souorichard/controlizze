@@ -90,7 +90,7 @@ export function RecurrenceListItem({
       </ListItemCell>
 
       <ListItemCell className="hidden w-32 md:block">
-        <RecurrenceStatusBadge recurrenceStatus={recurrence.status} />
+        <RecurrenceStatusBadge status={recurrence.status} />
       </ListItemCell>
 
       <ListItemCell className="flex min-w-24 justify-end">

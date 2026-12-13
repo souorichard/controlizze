@@ -1,33 +1,31 @@
 import type { ComponentProps } from 'react'
+import { Badge } from '@/components/badge'
 import type { RecurrenceStatus } from '@/interfaces/recurrence'
 import { cn } from '@/lib/utils'
 
-const recurrencestatusStyles: Record<RecurrenceStatus, string> = {
-  active: 'bg-success/10 border border-success/40 text-success',
-  paused: 'bg-warning/10 border border-warning/40 text-warning',
-  canceled:
-    'bg-muted-foreground/10 border border-muted-foreground/40 text-muted-foreground',
-}
+const recurrenceStatusVariants = {
+  active: 'success',
+  paused: 'warning',
+  canceled: 'muted',
+} satisfies Record<RecurrenceStatus, ComponentProps<typeof Badge>['variant']>
 
-interface RecurrenceStatusBadgeProps extends ComponentProps<'span'> {
-  recurrenceStatus: RecurrenceStatus
+interface RecurrenceStatusBadgeProps
+  extends Omit<ComponentProps<typeof Badge>, 'variant' | 'children'> {
+  status: RecurrenceStatus
 }
 
 export function RecurrenceStatusBadge({
-  recurrenceStatus,
+  status,
   className,
   ...props
 }: RecurrenceStatusBadgeProps) {
   return (
-    <span
-      className={cn(
-        'px-2 py-0.5 inline-block rounded-full text-xs capitalize',
-        recurrencestatusStyles[recurrenceStatus],
-        className,
-      )}
+    <Badge
+      variant={recurrenceStatusVariants[status]}
+      className={cn('capitalize', className)}
       {...props}
     >
-      {recurrenceStatus}
-    </span>
+      {status}
+    </Badge>
   )
 }
