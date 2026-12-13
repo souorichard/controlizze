@@ -4,7 +4,7 @@ import { api } from '../api-client'
 
 interface GetCategoriesRequest {
   org: string
-  filters?: HttpCategoryFilters
+  filters: HttpCategoryFilters
 }
 
 interface GetCategoriesResponse {
