@@ -27,6 +27,7 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -72,6 +73,7 @@
   --success: oklch(0.72 0.16 156);
   --danger: oklch(0.65 0.19 22);
   --warning: oklch(0.79 0.15 82);
+  --info: oklch(70.7% 0.165 254.624);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.585 0.233 277.117);

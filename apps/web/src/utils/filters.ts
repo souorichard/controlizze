@@ -70,11 +70,14 @@ export function getRecurrenceFilters(
   return filters
 }
 
+export const DEFAULT_CATEGORY_PER_PAGE = 10
+
 export function getCategoryFilters(
   searchParams: ReadonlyURLSearchParams,
 ): CategoryFilters {
   const page = searchParams.get('page') ?? '1'
-  const perPage = searchParams.get('perPage') ?? '10'
+  const perPage =
+    searchParams.get('perPage') ?? String(DEFAULT_CATEGORY_PER_PAGE)
 
   const name = searchParams.get('name')
 

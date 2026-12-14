@@ -3,6 +3,10 @@ export interface Category {
   name: string
   slug: string
   color: string
+  transactionsCount: number
+  incomesCount: number
+  expensesCount: number
+  isLastUsed: boolean
   owner: {
     id: string
     name: string | null

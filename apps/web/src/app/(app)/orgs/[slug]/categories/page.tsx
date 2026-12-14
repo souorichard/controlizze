@@ -9,7 +9,7 @@ import {
   ContainerContentTitle,
 } from '@/components/container'
 import { Button } from '@/components/ui/button'
-import { CategoriesGrid } from '@/features/categories/components/categories-grid'
+import { CategoryView } from '@/features/categories/components/category-view'
 
 export const metadata: Metadata = {
   title: 'Categories',
@@ -50,7 +50,7 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
         </Button>
       </ContainerContentHeader>
 
-      <CategoriesGrid />
+      <CategoryView />
     </ContainerContent>
   )
 }

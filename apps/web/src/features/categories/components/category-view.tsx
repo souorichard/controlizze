@@ -1,0 +1,65 @@
+'use client'
+
+import { useQuery } from '@tanstack/react-query'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { Pagination } from '@/components/pagination'
+import { useOrg } from '@/hooks/use-org'
+import { getCategoryFilters } from '@/utils/filters'
+import { getCategoriesAction } from '../actions'
+import { CategoryGrid } from './category-grid'
+
+export function CategoryView() {
+  const org = useOrg()
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const filters = getCategoryFilters(searchParams)
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['categories', org, filters],
+    queryFn: () => getCategoriesAction(org, filters),
+  })
+
+  function handlePageChange(page: number) {
+    const params = new URLSearchParams(searchParams.toString())
+
+    if (page === 1) {
+      params.delete('page')
+    } else {
+      params.set('page', String(page))
+    }
+
+    const query = params.toString()
+
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    })
+  }
+
+  return (
+    <div className="space-y-3">
+      {/* <CategoryFilters /> */}
+
+      <div className="space-y-2">
+        <CategoryGrid
+          categories={data?.categories}
+          isLoading={isLoading}
+          isError={isError}
+        />
+
+        {!isLoading &&
+          !isError &&
+          data &&
+          (data?.categories.length ?? 0) > 10 && (
+            <Pagination
+              page={Number(filters.page)}
+              perPage={Number(filters.perPage)}
+              total={data.meta.total}
+              onPageChange={handlePageChange}
+            />
+          )}
+      </div>
+    </div>
+  )
+}
