@@ -95,22 +95,24 @@ export async function getCategories({
       name: pageCategories.name,
       slug: pageCategories.slug,
       color: pageCategories.color,
-      createdAt: pageCategories.createdAt,
-      owner: {
-        id: pageCategories.ownerId,
-        name: pageCategories.ownerName,
-        avatarUrl: pageCategories.ownerAvatarUrl,
-      },
       transactionsCount: sql`${incomesCount} + ${expensesCount}`.mapWith(
         Number,
       ),
       incomesCount: incomesCount.mapWith(Number),
       expensesCount: expensesCount.mapWith(Number),
       isLastUsed: sql<boolean>`coalesce(${pageCategories.id} = (${lastUsedCategory}), false)`,
+      owner: {
+        id: pageCategories.ownerId,
+        name: pageCategories.ownerName,
+        avatarUrl: pageCategories.ownerAvatarUrl,
+      },
+      createdAt: pageCategories.createdAt,
     })
     .from(pageCategories)
     .leftJoin(usage, eq(usage.categoryId, pageCategories.id))
     .orderBy(desc(pageCategories.createdAt))
+
+  console.log(rows)
 
   return { categories: rows, total }
 }

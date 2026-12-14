@@ -202,7 +202,7 @@ describe('GET /orgs/:slug/recurrences', () => {
     )
   })
 
-  it('filters by category ID and paginates ties with the same filtered total', async () => {
+  it('filters by category slug and paginates by creation date and ID', async () => {
     const user = await makeUser()
     const org = await makeOrganization(user.id)
     const category = await makeCategory(user.id, org.id, {
@@ -214,17 +214,21 @@ describe('GET /orgs/:slug/recurrences', () => {
       slug: 'cafe',
     })
     const createdAt = new Date('2026-07-15T15:00:00.000Z')
-    const earlierId = '019baab0-c800-7000-8000-000000000001'
-    const laterId = '019baab0-c800-7000-8000-000000000002'
+    const lowerId = '019baab0-c800-7000-8000-000000000001'
+    const higherId = '019baab0-c800-7000-8000-000000000002'
+    const olderRecurrenceId = '019baab0-c800-7000-8000-000000000003'
     await makeRecurrence(user.id, org.id, category.id, {
       createdAt,
-      id: earlierId,
+      id: lowerId,
+    })
+    await makeRecurrence(user.id, org.id, sameSlug.id, {
+      createdAt: new Date('2026-07-14T15:00:00.000Z'),
+      id: olderRecurrenceId,
     })
     await makeRecurrence(user.id, org.id, category.id, {
       createdAt,
-      id: laterId,
+      id: higherId,
     })
-    await makeRecurrence(user.id, org.id, sameSlug.id, { createdAt })
     await makeRecurrence(user.id, org.id, category.id, {
       createdAt,
       status: 'paused',
@@ -239,6 +243,11 @@ describe('GET /orgs/:slug/recurrences', () => {
     await makeRecurrence(user.id, anotherOrg.id, otherCategory.id, {
       createdAt,
     })
+    const foreignOnlyCategory = await makeCategory(user.id, anotherOrg.id, {
+      name: 'Foreign category',
+      slug: 'foreign-category',
+    })
+    await makeRecurrence(user.id, anotherOrg.id, foreignOnlyCategory.id)
     const token = await authenticate(app)
     const request = (query: string) =>
       app.inject({
@@ -247,24 +256,22 @@ describe('GET /orgs/:slug/recurrences', () => {
       })
 
     for (const [page, id] of [
-      [1, laterId],
-      [2, earlierId],
+      [1, higherId],
+      [2, lowerId],
+      [3, olderRecurrenceId],
     ] as const) {
       const response = await request(
-        `?categoryId=${category.id}&status=active&page=${page}&perPage=1`,
+        `?categorySlug=${category.slug}&status=active&page=${page}&perPage=1`,
       )
       expect(response.statusCode).toBe(200)
       expect(response.json()).toMatchObject({
         recurrences: [{ id }],
-        meta: { page, perPage: 1, total: 2, totalPages: 2 },
+        meta: { page, perPage: 1, total: 3, totalPages: 3 },
       })
     }
 
-    for (const missingId of [
-      otherCategory.id,
-      '019baab0-c800-7000-8000-000000000099',
-    ]) {
-      const response = await request(`?categoryId=${missingId}`)
+    for (const slug of [foreignOnlyCategory.slug, 'missing-category']) {
+      const response = await request(`?categorySlug=${slug}`)
       expect(response.statusCode).toBe(200)
       expect(response.json()).toMatchObject({
         recurrences: [],
@@ -277,10 +284,6 @@ describe('GET /orgs/:slug/recurrences', () => {
     expect(unfiltered.json().recurrences).toContainEqual(
       expect.objectContaining({ id: uncategorized.id, category: null }),
     )
-
-    const invalid = await request('?categoryId=not-a-uuid')
-    expect(invalid.statusCode).toBe(400)
-    expect(invalid.json().errors).toMatchObject([{ path: ['categoryId'] }])
   })
 
   it('should not be able to get recurrences without authentication', async () => {
