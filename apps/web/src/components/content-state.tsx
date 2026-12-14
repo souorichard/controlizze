@@ -6,7 +6,7 @@ export function ContentState({ className, ...props }: ComponentProps<'div'>) {
     <div
       data-slot="content-state"
       className={cn(
-        'flex flex-col items-center justify-center gap-3 rounded-md bg-popover/80 px-5 py-3',
+        'h-62.5 flex flex-col items-center justify-center gap-3 rounded-md bg-popover/80 px-5 py-3',
         className,
       )}
       {...props}

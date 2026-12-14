@@ -7,6 +7,7 @@ import { useOrg } from '@/hooks/use-org'
 import { getCategoryFilters } from '@/utils/filters'
 import { getCategoriesAction } from '../actions'
 import { CategoryGrid } from './category-grid'
+import { CategoryFilters } from './filters/category-filters'
 
 export function CategoryView() {
   const org = useOrg()
@@ -37,9 +38,14 @@ export function CategoryView() {
     })
   }
 
+  // const hasActiveFilters =
+
+  const hasPagination =
+    !isLoading && !isError && data && data.meta.totalPages > 1
+
   return (
     <div className="space-y-3">
-      {/* <CategoryFilters /> */}
+      <CategoryFilters />
 
       <div className="space-y-2">
         <CategoryGrid
@@ -48,17 +54,14 @@ export function CategoryView() {
           isError={isError}
         />
 
-        {!isLoading &&
-          !isError &&
-          data &&
-          (data?.categories.length ?? 0) > 10 && (
-            <Pagination
-              page={Number(filters.page)}
-              perPage={Number(filters.perPage)}
-              total={data.meta.total}
-              onPageChange={handlePageChange}
-            />
-          )}
+        {hasPagination && (
+          <Pagination
+            page={Number(filters.page)}
+            perPage={Number(filters.perPage)}
+            total={data.meta.total}
+            onPageChange={handlePageChange}
+          />
+        )}
       </div>
     </div>
   )
