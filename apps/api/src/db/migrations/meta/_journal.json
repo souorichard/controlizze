@@ -64,6 +64,13 @@
       "when": 1796176095831,
       "tag": "0008_lowercase_enum_values",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797208556318,
+      "tag": "0009_categories_last_used_index",
+      "breakpoints": true
     }
   ]
 }

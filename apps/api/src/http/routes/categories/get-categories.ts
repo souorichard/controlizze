@@ -1,8 +1,6 @@
-import { and, count, desc, eq, ilike } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { getCategories as listCategories } from '../../../services/categories/get-categories.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -40,6 +38,10 @@ export const getCategories: FastifyPluginAsyncZod = async (app) => {
                   avatarUrl: z.url().nullable(),
                 }),
                 createdAt: z.date(),
+                transactionsCount: z.number().int().nonnegative(),
+                incomesCount: z.number().int().nonnegative(),
+                expensesCount: z.number().int().nonnegative(),
+                isLastUsed: z.boolean(),
               }),
             ),
             meta: z.object({
@@ -68,35 +70,12 @@ export const getCategories: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      const filters = and(
-        eq(schema.categories.orgId, org.id),
-        name ? ilike(schema.categories.name, `%${name}%`) : undefined,
-      )
-
-      const [{ total }] = await db
-        .select({ total: count() })
-        .from(schema.categories)
-        .where(filters)
-
-      const categories = await db
-        .select({
-          id: schema.categories.id,
-          name: schema.categories.name,
-          slug: schema.categories.slug,
-          color: schema.categories.color,
-          owner: {
-            id: schema.users.id,
-            name: schema.users.name,
-            avatarUrl: schema.users.avatarUrl,
-          },
-          createdAt: schema.categories.createdAt,
-        })
-        .from(schema.categories)
-        .innerJoin(schema.users, eq(schema.categories.ownerId, schema.users.id))
-        .where(filters)
-        .limit(perPage)
-        .offset((page - 1) * perPage)
-        .orderBy(desc(schema.categories.createdAt))
+      const { categories, total } = await listCategories({
+        organizationId: org.id,
+        name,
+        page,
+        perPage,
+      })
 
       return {
         categories,

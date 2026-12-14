@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import {
   index,
   integer,
@@ -54,6 +55,11 @@ export const transactions = pgTable(
       table.transactionDate,
     ),
     index('transactions_org_id_status_idx').on(table.orgId, table.status),
+    index('transactions_org_id_last_used_category_idx')
+      .on(table.orgId, table.createdAt.desc(), table.id.desc())
+      .where(
+        sql`${table.status} <> 'canceled' AND ${table.categoryId} IS NOT NULL`,
+      ),
     unique('transactions_recurrence_execution_unique').on(
       table.recurrenceId,
       table.transactionDate,

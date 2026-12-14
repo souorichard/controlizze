@@ -1,0 +1,1 @@
+CREATE INDEX "transactions_org_id_last_used_category_idx" ON "transactions" USING btree ("org_id","created_at" DESC NULLS LAST,"id" DESC NULLS LAST) WHERE "transactions"."status" <> 'canceled' AND "transactions"."category_id" IS NOT NULL;
