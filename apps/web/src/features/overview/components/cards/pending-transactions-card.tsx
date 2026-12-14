@@ -1,13 +1,7 @@
 'use client'
 
-import { CircleAlert, Clock, RefreshCw } from 'lucide-react'
+import { Clock } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import {
-  ContentState,
-  ContentStateContent,
-  ContentStateIcon,
-  ContentStateMessage,
-} from '@/components/content-state'
 import {
   MetricCard,
   MetricCardContent,
@@ -15,17 +9,10 @@ import {
   MetricCardHeader,
   MetricCardIcon,
   MetricCardLabel,
+  MetricCardRetry,
   MetricCardValue,
 } from '@/components/metric-card/metric-card'
-import { MetricCardSkeleton } from '@/components/metric-card/metric-card-skeleton'
 import { Spinner } from '@/components/spinner'
-import { Button } from '@/components/ui/button'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
 import { formatAmount } from '@/utils/format-amount'
 import type { PendingTransactions } from '../../types'
 
@@ -37,83 +24,41 @@ interface PendingTransactionsCardProps extends ComponentProps<'div'> {
 }
 
 export function PendingTransactionsCard({
-  className,
   data: transactions,
   isLoading,
   isError,
   refetch,
   ...props
 }: PendingTransactionsCardProps) {
-  const isEmpty = !isLoading && !isError && !transactions
-
   return (
-    <MetricCard className={cn('', className)} {...props}>
+    <MetricCard {...props}>
       <MetricCardHeader>
         <MetricCardLabel>Pending transactions</MetricCardLabel>
 
-        {isError && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7 text-muted-foreground"
-                onClick={() => refetch()}
-                aria-label="Try again"
-              >
-                <RefreshCw className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-
-            <TooltipContent>Try again</TooltipContent>
-          </Tooltip>
-        )}
+        {isError && <MetricCardRetry onRetry={refetch} />}
 
         <MetricCardIcon variant={isLoading ? 'loading' : 'warning'}>
           {isLoading ? <Spinner /> : <Clock />}
         </MetricCardIcon>
       </MetricCardHeader>
 
-      <MetricCardContent>
-        {isLoading ? (
-          <MetricCardSkeleton />
-        ) : isError ? (
-          <ContentState>
-            <ContentStateContent>
-              <ContentStateIcon variant="danger">
-                <CircleAlert />
-              </ContentStateIcon>
+      <MetricCardContent
+        isLoading={isLoading}
+        isError={isError}
+        isEmpty={!transactions}
+        emptyMessage="No pending transaction data available"
+      >
+        <MetricCardValue variant="warning">
+          {formatAmount(transactions?.amount, true)}
+        </MetricCardValue>
 
-              <ContentStateMessage>Something went wrong</ContentStateMessage>
-            </ContentStateContent>
-          </ContentState>
-        ) : isEmpty ? (
-          <ContentState>
-            <ContentStateContent>
-              <ContentStateIcon>
-                <CircleAlert />
-              </ContentStateIcon>
-
-              <ContentStateMessage>
-                No pending transaction data available
-              </ContentStateMessage>
-            </ContentStateContent>
-          </ContentState>
-        ) : (
-          <>
-            <MetricCardValue variant="warning">
-              {formatAmount(transactions?.amount, true)}
-            </MetricCardValue>
-
-            <MetricCardDescription>
-              <span className="text-warning">
-                {transactions?.count} transactions
-              </span>{' '}
-              awaiting settlement
-            </MetricCardDescription>
-          </>
-        )}
+        <MetricCardDescription>
+          <span className="font-medium tracking-wide text-warning">
+            {transactions?.count}{' '}
+            {transactions?.count === 1 ? 'transaction' : 'transactions'}
+          </span>{' '}
+          awaiting settlement
+        </MetricCardDescription>
       </MetricCardContent>
     </MetricCard>
   )

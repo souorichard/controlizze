@@ -1,5 +1,15 @@
+import { CircleAlert, RefreshCw } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
+import {
+  ContentState,
+  ContentStateContent,
+  ContentStateIcon,
+  ContentStateMessage,
+} from '../content-state'
+import { Button } from '../ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
+import { MetricCardSkeleton } from './metric-card-skeleton'
 
 interface MetricCardProps extends ComponentProps<'div'> {}
 
@@ -39,6 +49,31 @@ export function MetricCardLabel({ className, ...props }: ComponentProps<'p'>) {
   )
 }
 
+interface MetricCardRetryProps {
+  onRetry: () => void
+}
+
+export function MetricCardRetry({ onRetry }: MetricCardRetryProps) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-7 text-muted-foreground"
+          onClick={() => onRetry()}
+          aria-label="Try again"
+        >
+          <RefreshCw className="size-3.5" />
+        </Button>
+      </TooltipTrigger>
+
+      <TooltipContent>Try again</TooltipContent>
+    </Tooltip>
+  )
+}
+
 interface MetricCardIconProps extends ComponentProps<'div'> {
   variant?: 'default' | 'success' | 'danger' | 'warning' | 'loading'
 }
@@ -72,16 +107,66 @@ export function MetricCardIcon({
   )
 }
 
+interface MetricCardContentProps extends ComponentProps<'div'> {
+  isLoading?: boolean
+  isError?: boolean
+  isEmpty?: boolean
+  emptyMessage?: string
+}
+
 export function MetricCardContent({
   className,
+  isLoading,
+  isError,
+  isEmpty,
+  emptyMessage = 'No data available',
+  children,
   ...props
-}: ComponentProps<'div'>) {
+}: MetricCardContentProps) {
+  function renderContent() {
+    if (isLoading) {
+      return <MetricCardSkeleton />
+    }
+
+    if (isError) {
+      return (
+        <ContentState>
+          <ContentStateContent>
+            <ContentStateIcon variant="danger">
+              <CircleAlert />
+            </ContentStateIcon>
+
+            <ContentStateMessage>Something went wrong</ContentStateMessage>
+          </ContentStateContent>
+        </ContentState>
+      )
+    }
+
+    if (isEmpty) {
+      return (
+        <ContentState>
+          <ContentStateContent>
+            <ContentStateIcon>
+              <CircleAlert />
+            </ContentStateIcon>
+
+            <ContentStateMessage>{emptyMessage}</ContentStateMessage>
+          </ContentStateContent>
+        </ContentState>
+      )
+    }
+
+    return children
+  }
+
   return (
     <div
       data-slot="metric-card-content"
-      className={cn('px-5 pb-5 space-y-1', className)}
+      className={cn('px-5 pb-5', className)}
       {...props}
-    />
+    >
+      {renderContent()}
+    </div>
   )
 }
 
@@ -121,5 +206,43 @@ export function MetricCardDescription({
       className={cn('text-xs text-muted-foreground', className)}
       {...props}
     />
+  )
+}
+
+interface MetricCardDiffProps extends ComponentProps<'span'> {
+  value: number | null | undefined
+  inverted?: boolean
+}
+
+export function MetricCardDiff({
+  value,
+  inverted = false,
+  className,
+  ...props
+}: MetricCardDiffProps) {
+  const direction = inverted ? -(value ?? 0) : (value ?? 0)
+
+  const formattedValue =
+    value == null
+      ? '--%'
+      : `${value.toLocaleString('pt-BR', {
+          maximumFractionDigits: 1,
+          signDisplay: 'exceptZero',
+        })}%`
+
+  return (
+    <span
+      data-slot="metric-card-diff"
+      className={cn(
+        'font-medium tracking-wide',
+        direction > 0 && 'text-success',
+        direction < 0 && 'text-danger',
+        direction === 0 && 'text-muted-foreground',
+        className,
+      )}
+      {...props}
+    >
+      {formattedValue}
+    </span>
   )
 }

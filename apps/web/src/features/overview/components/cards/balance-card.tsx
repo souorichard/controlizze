@@ -1,31 +1,19 @@
 'use client'
 
-import { CircleAlert, RefreshCw, Wallet } from 'lucide-react'
+import { Wallet } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import {
-  ContentState,
-  ContentStateContent,
-  ContentStateIcon,
-  ContentStateMessage,
-} from '@/components/content-state'
 import {
   MetricCard,
   MetricCardContent,
   MetricCardDescription,
+  MetricCardDiff,
   MetricCardHeader,
   MetricCardIcon,
   MetricCardLabel,
+  MetricCardRetry,
   MetricCardValue,
 } from '@/components/metric-card/metric-card'
-import { MetricCardSkeleton } from '@/components/metric-card/metric-card-skeleton'
 import { Spinner } from '@/components/spinner'
-import { Button } from '@/components/ui/button'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
 import { formatAmount } from '@/utils/format-amount'
 import type { TransactionsBalanceAmount } from '../../types'
 
@@ -44,95 +32,30 @@ export function BalanceCard({
   refetch,
   ...props
 }: BalanceCardProps) {
-  const isEmpty = !isLoading && !isError && !balance
-
-  const diff = balance?.diffFromLastMonth
-
-  const diffVariant =
-    diff == null || diff === 0 ? 'default' : diff > 0 ? 'success' : 'danger'
-
-  const formattedDiff =
-    diff == null
-      ? '--%'
-      : `${diff > 0 ? '+' : ''}${diff.toLocaleString('pt-BR', {
-          maximumFractionDigits: 1,
-        })}%`
-
   return (
-    <MetricCard className={cn('', className)} {...props}>
+    <MetricCard className={className} {...props}>
       <MetricCardHeader>
         <MetricCardLabel>Net balance</MetricCardLabel>
 
-        {isError && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7 text-muted-foreground"
-                onClick={() => refetch()}
-                aria-label="Try again"
-              >
-                <RefreshCw className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-
-            <TooltipContent>Try again</TooltipContent>
-          </Tooltip>
-        )}
+        {isError && <MetricCardRetry onRetry={refetch} />}
 
         <MetricCardIcon variant={isLoading ? 'loading' : 'default'}>
           {isLoading ? <Spinner /> : <Wallet />}
         </MetricCardIcon>
       </MetricCardHeader>
 
-      <MetricCardContent>
-        {isLoading ? (
-          <MetricCardSkeleton />
-        ) : isError ? (
-          <ContentState>
-            <ContentStateContent>
-              <ContentStateIcon variant="danger">
-                <CircleAlert />
-              </ContentStateIcon>
+      <MetricCardContent
+        isLoading={isLoading}
+        isError={isError}
+        isEmpty={!balance}
+        emptyMessage="No balance data available"
+      >
+        <MetricCardValue>{formatAmount(balance?.amount, true)}</MetricCardValue>
 
-              <ContentStateMessage>Something went wrong</ContentStateMessage>
-            </ContentStateContent>
-          </ContentState>
-        ) : isEmpty ? (
-          <ContentState>
-            <ContentStateContent>
-              <ContentStateIcon>
-                <CircleAlert />
-              </ContentStateIcon>
-
-              <ContentStateMessage>
-                No balance data available
-              </ContentStateMessage>
-            </ContentStateContent>
-          </ContentState>
-        ) : (
-          <>
-            <MetricCardValue>
-              {formatAmount(balance?.amount, true)}
-            </MetricCardValue>
-
-            <MetricCardDescription>
-              <span
-                className={cn(
-                  'font-medium tracking-wide',
-                  diffVariant === 'success' && 'text-success',
-                  diffVariant === 'danger' && 'text-destructive',
-                  diffVariant === 'default' && 'text-muted-foreground',
-                )}
-              >
-                {formattedDiff}
-              </span>{' '}
-              compared to last month
-            </MetricCardDescription>
-          </>
-        )}
+        <MetricCardDescription>
+          <MetricCardDiff value={balance?.diffFromLastMonth} /> compared to last
+          month
+        </MetricCardDescription>
       </MetricCardContent>
     </MetricCard>
   )

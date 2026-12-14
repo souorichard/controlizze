@@ -1,31 +1,19 @@
 'use client'
 
-import { CircleAlert, RefreshCw, TrendingUp } from 'lucide-react'
+import { TrendingUp } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import {
-  ContentState,
-  ContentStateContent,
-  ContentStateIcon,
-  ContentStateMessage,
-} from '@/components/content-state'
 import {
   MetricCard,
   MetricCardContent,
   MetricCardDescription,
+  MetricCardDiff,
   MetricCardHeader,
   MetricCardIcon,
   MetricCardLabel,
+  MetricCardRetry,
   MetricCardValue,
 } from '@/components/metric-card/metric-card'
-import { MetricCardSkeleton } from '@/components/metric-card/metric-card-skeleton'
 import { Spinner } from '@/components/spinner'
-import { Button } from '@/components/ui/button'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
 import { formatAmount } from '@/utils/format-amount'
 import type { TransactionsAmount } from '../../types'
 
@@ -37,102 +25,38 @@ interface IncomesCardProps extends ComponentProps<'div'> {
 }
 
 export function IncomesCard({
-  className,
   data: incomes,
   isLoading,
   isError,
   refetch,
   ...props
 }: IncomesCardProps) {
-  const isEmpty = !isLoading && !isError && !incomes
-
-  const diff = incomes?.diffFromLastMonth
-
-  const diffVariant =
-    diff == null || diff === 0 ? 'default' : diff > 0 ? 'success' : 'danger'
-
-  const formattedDiff =
-    diff == null
-      ? '--%'
-      : `${diff > 0 ? '+' : ''}${diff.toLocaleString('pt-BR', {
-          maximumFractionDigits: 1,
-        })}%`
-
   return (
-    <MetricCard className={cn('', className)} {...props}>
+    <MetricCard {...props}>
       <MetricCardHeader>
         <MetricCardLabel>Total incomes</MetricCardLabel>
 
-        {isError && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7 text-muted-foreground"
-                onClick={() => refetch()}
-                aria-label="Try again"
-              >
-                <RefreshCw className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-
-            <TooltipContent>Try again</TooltipContent>
-          </Tooltip>
-        )}
+        {isError && <MetricCardRetry onRetry={refetch} />}
 
         <MetricCardIcon variant={isLoading ? 'loading' : 'success'}>
           {isLoading ? <Spinner /> : <TrendingUp />}
         </MetricCardIcon>
       </MetricCardHeader>
 
-      <MetricCardContent>
-        {isLoading ? (
-          <MetricCardSkeleton />
-        ) : isError ? (
-          <ContentState>
-            <ContentStateContent>
-              <ContentStateIcon variant="danger">
-                <CircleAlert />
-              </ContentStateIcon>
+      <MetricCardContent
+        isLoading={isLoading}
+        isError={isError}
+        isEmpty={!incomes}
+        emptyMessage="No income data available"
+      >
+        <MetricCardValue variant="success">
+          {formatAmount(incomes?.amount, true)}
+        </MetricCardValue>
 
-              <ContentStateMessage>Something went wrong</ContentStateMessage>
-            </ContentStateContent>
-          </ContentState>
-        ) : isEmpty ? (
-          <ContentState>
-            <ContentStateContent>
-              <ContentStateIcon>
-                <CircleAlert />
-              </ContentStateIcon>
-
-              <ContentStateMessage>
-                No income data available
-              </ContentStateMessage>
-            </ContentStateContent>
-          </ContentState>
-        ) : (
-          <>
-            <MetricCardValue variant="success">
-              {formatAmount(incomes?.amount, true)}
-            </MetricCardValue>
-
-            <MetricCardDescription>
-              <span
-                className={cn(
-                  'font-medium tracking-wide',
-                  diffVariant === 'success' && 'text-success',
-                  diffVariant === 'danger' && 'text-destructive',
-                  diffVariant === 'default' && 'text-muted-foreground',
-                )}
-              >
-                {formattedDiff}
-              </span>{' '}
-              compared to last month
-            </MetricCardDescription>
-          </>
-        )}
+        <MetricCardDescription>
+          <MetricCardDiff value={incomes?.diffFromLastMonth} /> compared to last
+          month
+        </MetricCardDescription>
       </MetricCardContent>
     </MetricCard>
   )
