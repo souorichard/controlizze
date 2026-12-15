@@ -1,14 +1,10 @@
-import { and, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { createTransaction as createTransactionService } from '../../../services/transactions/create-transaction.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import { amountInCentsSchema, statusSchema, typeSchema } from '../../schemas.ts'
-import { validateTransactionRecurrence } from './validate-transaction-recurrence.ts'
 
 export const createTransaction: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
@@ -53,53 +49,13 @@ export const createTransaction: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      const {
-        title,
-        description,
-        type,
-        categoryId,
-        amount: amountInCents,
+      const { status, ...details } = request.body
+      const transaction = await createTransactionService({
+        organizationId: org.id,
+        userId,
         status,
-        transactionDate,
-        recurrenceId,
-      } = request.body
-
-      const [category] = await db
-        .select({
-          id: schema.categories.id,
-        })
-        .from(schema.categories)
-        .where(
-          and(
-            eq(schema.categories.id, categoryId),
-            eq(schema.categories.orgId, org.id),
-          ),
-        )
-        .limit(1)
-
-      if (!category) {
-        throw new BadRequestError('Category not found')
-      }
-
-      await validateTransactionRecurrence(recurrenceId, org.id)
-
-      const [transaction] = await db
-        .insert(schema.transactions)
-        .values({
-          title,
-          description,
-          type,
-          categoryId,
-          amount: amountInCents,
-          status,
-          transactionDate: transactionDate ?? new Date(),
-          recurrenceId,
-          ownerId: userId,
-          orgId: org.id,
-        })
-        .returning({
-          id: schema.transactions.id,
-        })
+        details,
+      })
 
       return reply.status(201).send({
         transactionId: transaction.id,

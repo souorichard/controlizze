@@ -62,6 +62,7 @@ import {
   deleteTransaction,
   getTransactions,
   updateTransaction,
+  updateTransactionStatus,
 } from './transactions/index.ts'
 import {
   deleteAccount,
@@ -257,6 +258,10 @@ export const routes: Route[] = [
   {
     plugin: updateTransaction,
     prefix: '/orgs/:slug/transactions/:transactionId',
+  },
+  {
+    plugin: updateTransactionStatus,
+    prefix: '/orgs/:slug/transactions/:transactionId/status',
   },
   {
     plugin: deleteTransaction,

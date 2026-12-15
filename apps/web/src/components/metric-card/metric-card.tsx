@@ -130,7 +130,7 @@ export function MetricCardContent({
 
     if (isError) {
       return (
-        <ContentState>
+        <ContentState className="h-auto">
           <ContentStateContent>
             <ContentStateIcon variant="danger">
               <CircleAlert />
@@ -144,7 +144,7 @@ export function MetricCardContent({
 
     if (isEmpty) {
       return (
-        <ContentState>
+        <ContentState className="h-auto">
           <ContentStateContent>
             <ContentStateIcon>
               <CircleAlert />

@@ -1,8 +1,6 @@
-import { and, count, desc, eq, gte, ilike, lte } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { getTransactions as getTransactionsService } from '../../../services/transactions/get-transactions.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
@@ -94,64 +92,17 @@ export const getTransactions: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      const filters = and(
-        eq(schema.transactions.orgId, org.id),
-        title ? ilike(schema.transactions.title, `%${title}%`) : undefined,
-        type ? eq(schema.transactions.type, type) : undefined,
-        status ? eq(schema.transactions.status, status) : undefined,
-        categorySlug ? eq(schema.categories.slug, categorySlug) : undefined,
-        startDate
-          ? gte(schema.transactions.transactionDate, startDate)
-          : undefined,
-        endDate ? lte(schema.transactions.transactionDate, endDate) : undefined,
-      )
-
-      const [{ total }] = await db
-        .select({ total: count() })
-        .from(schema.transactions)
-        .leftJoin(
-          schema.categories,
-          eq(schema.transactions.categoryId, schema.categories.id),
-        )
-        .where(filters)
-
-      const transactions = await db
-        .select({
-          id: schema.transactions.id,
-          title: schema.transactions.title,
-          description: schema.transactions.description,
-          type: schema.transactions.type,
-          category: {
-            id: schema.categories.id,
-            name: schema.categories.name,
-            color: schema.categories.color,
-          },
-          amount: schema.transactions.amount,
-          status: schema.transactions.status,
-          transactionDate: schema.transactions.transactionDate,
-          owner: {
-            id: schema.users.id,
-            name: schema.users.name,
-            avatarUrl: schema.users.avatarUrl,
-          },
-          createdAt: schema.transactions.createdAt,
-        })
-        .from(schema.transactions)
-        .leftJoin(
-          schema.categories,
-          eq(schema.transactions.categoryId, schema.categories.id),
-        )
-        .innerJoin(
-          schema.users,
-          eq(schema.transactions.ownerId, schema.users.id),
-        )
-        .where(filters)
-        .limit(perPage)
-        .offset((page - 1) * perPage)
-        .orderBy(
-          desc(schema.transactions.transactionDate),
-          desc(schema.transactions.createdAt),
-        )
+      const { transactions, total } = await getTransactionsService({
+        organizationId: org.id,
+        title,
+        type,
+        status,
+        categorySlug,
+        startDate,
+        endDate,
+        page,
+        perPage,
+      })
 
       const transactionsWithFormattedAmount = transactions.map(
         (transaction) => {
