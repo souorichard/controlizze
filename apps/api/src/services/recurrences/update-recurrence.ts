@@ -1,39 +1,48 @@
 import { type Role, recurrenceSchema } from '@controlizze/rbac'
 import { and, eq } from 'drizzle-orm'
-import type z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { db } from '../../db/index.ts'
+import { schema } from '../../db/schema/index.ts'
+import { BadRequestError } from '../../http/errors/bad-request-error.ts'
+import { ForbiddenError } from '../../http/errors/forbidden-error.ts'
+import { NotFoundError } from '../../http/errors/not-found-error.ts'
+import { getUserPermissions } from '../../utils/get-user-permissions.ts'
 import {
   calculateExecutionDateOnOrAfter,
   calculateNextExecutionDate,
-} from '../../../services/recurrences/calculate-next-execution-date.ts'
-import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { BadRequestError } from '../../errors/bad-request-error.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
-import { NotFoundError } from '../../errors/not-found-error.ts'
-import type { updateRecurrenceBodySchema } from './recurrence-schemas.ts'
+} from './calculate-next-execution-date.ts'
 
-interface ApplyRecurrenceUpdate {
-  orgId: string
+type RecurrenceRecord = typeof schema.recurrences.$inferSelect
+
+type RecurrenceDetails = Pick<
+  RecurrenceRecord,
+  'title' | 'type' | 'amount' | 'frequency' | 'interval' | 'startDate'
+> & {
+  categoryId: NonNullable<RecurrenceRecord['categoryId']>
+  description?: RecurrenceRecord['description']
+  endDate?: NonNullable<RecurrenceRecord['endDate']>
+}
+
+interface UpdateRecurrenceOptions {
+  organizationId: string
   recurrenceId: string
   userId: string
   role: Role
-  changes:
-    | z.infer<typeof updateRecurrenceBodySchema>
-    | Pick<typeof schema.recurrences.$inferSelect, 'status'>
+  status: RecurrenceRecord['status']
+  details?: RecurrenceDetails
 }
 
-export async function applyRecurrenceUpdate({
-  orgId,
+export async function updateRecurrence({
+  organizationId,
   recurrenceId,
   userId,
   role,
-  changes,
-}: ApplyRecurrenceUpdate) {
+  status,
+  details,
+}: UpdateRecurrenceOptions) {
   const { cannot } = getUserPermissions(userId, role)
   const target = and(
     eq(schema.recurrences.id, recurrenceId),
-    eq(schema.recurrences.orgId, orgId),
+    eq(schema.recurrences.orgId, organizationId),
   )
 
   await db.transaction(async (tx) => {
@@ -62,8 +71,7 @@ export async function applyRecurrenceUpdate({
       )
     }
 
-    const details = 'startDate' in changes ? changes : undefined
-    if (!details && recurrence.status === changes.status) return
+    if (!details && recurrence.status === status) return
 
     if (details) {
       const [category] = await tx
@@ -72,7 +80,7 @@ export async function applyRecurrenceUpdate({
         .where(
           and(
             eq(schema.categories.id, details.categoryId),
-            eq(schema.categories.orgId, orgId),
+            eq(schema.categories.orgId, organizationId),
           ),
         )
         .limit(1)
@@ -89,8 +97,7 @@ export async function applyRecurrenceUpdate({
       recurrence.interval !== interval ||
       recurrence.startDate.getTime() !== startDate.getTime() ||
       recurrence.endDate?.getTime() !== endDate?.getTime()
-    const resumed =
-      recurrence.status !== 'active' && changes.status === 'active'
+    const resumed = recurrence.status !== 'active' && status === 'active'
     let nextExecutionDate: Date | undefined
 
     if (scheduleChanged || resumed) {
@@ -132,11 +139,12 @@ export async function applyRecurrenceUpdate({
 
     await tx
       .update(schema.recurrences)
-      .set(
-        details
-          ? { ...details, endDate, nextExecutionDate }
-          : { status: changes.status, nextExecutionDate },
-      )
+      .set({
+        ...details,
+        status,
+        endDate: details ? endDate : undefined,
+        nextExecutionDate,
+      })
       .where(target)
   })
 }

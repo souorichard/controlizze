@@ -1,8 +1,8 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
+import { updateRecurrence } from '../../../services/recurrences/update-recurrence.ts'
 import { auth } from '../../middlewares/auth.ts'
 import { recurrenceStatusSchema } from '../../schemas.ts'
-import { applyRecurrenceUpdate } from './apply-recurrence-update.ts'
 
 export const updateRecurrenceStatus: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).patch(
@@ -28,12 +28,12 @@ export const updateRecurrenceStatus: FastifyPluginAsyncZod = async (app) => {
       await request.verifyEmailVerification(userId)
       const { org, membership } = await request.getUserMembership(slug, userId)
 
-      await applyRecurrenceUpdate({
-        orgId: org.id,
+      await updateRecurrence({
+        organizationId: org.id,
         recurrenceId,
         userId,
         role: membership.role,
-        changes: request.body,
+        status: request.body.status,
       })
 
       return reply.status(204).send()
