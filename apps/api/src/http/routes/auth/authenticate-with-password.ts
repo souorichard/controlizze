@@ -1,17 +1,7 @@
-import { compare } from 'bcryptjs'
-import { eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
 import { env } from '../../../env.ts'
-import { isEmailVerificationRequired } from '../../../utils/is-email-verification-required.ts'
-import { BadRequestError } from '../../errors/bad-request-error.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
-
-// Match the bcrypt cost used when storing passwords.
-const dummyPasswordHash =
-  '$2b$08$/yrEYI4qx0v70qhB77xqlOiyWwcU2FSRIxtKhUVTBK3q3D8Nlc6ki'
+import { authenticateWithPassword as authenticateWithPasswordService } from '../../../services/auth/authenticate-with-password.ts'
 
 export const authenticateWithPassword: FastifyPluginAsyncZod = async (app) => {
   app.post(
@@ -41,35 +31,11 @@ export const authenticateWithPassword: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const { email, password } = request.body
-
-      const [userFromEmail] = await db
-        .select({
-          id: schema.users.id,
-          passwordHash: schema.users.passwordHash,
-          emailVerifiedAt: schema.users.emailVerifiedAt,
-          createdAt: schema.users.createdAt,
-        })
-        .from(schema.users)
-        .where(eq(schema.users.email, email))
-        .limit(1)
-
-      const passwordMatches = await compare(
-        password,
-        userFromEmail?.passwordHash ?? dummyPasswordHash,
-      )
-
-      if (!userFromEmail?.passwordHash || !passwordMatches) {
-        throw new BadRequestError('Invalid credentials')
-      }
-
-      if (isEmailVerificationRequired(userFromEmail)) {
-        throw new ForbiddenError('Email verification is required')
-      }
+      const userId = await authenticateWithPasswordService(request.body)
 
       const token = await reply.jwtSign(
         {
-          sub: userFromEmail.id,
+          sub: userId,
         },
         {
           sign: {

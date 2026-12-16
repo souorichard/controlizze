@@ -1,14 +1,10 @@
-import { randomBytes } from 'node:crypto'
 import rateLimit from '@fastify/rate-limit'
-import { lte, sql } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
-import { hashToken } from '../../../utils/hash-token.ts'
+import { consumeOAuthAttempt } from '../../../services/auth/consume-oauth-attempt.ts'
+import { createOAuthAttempt } from '../../../services/auth/create-oauth-attempt.ts'
 import { sendRateLimitError } from '../../error-handler.ts'
 import {
-  consumeOAuthAttempt,
   oauthAttemptProofSchema,
   oauthDigestSchema,
   oauthErrorHandler,
@@ -47,18 +43,7 @@ export const oauthAttempts: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const { provider, codeChallenge } = request.body
-      const state = randomBytes(32).toString('base64url')
-
-      await db
-        .delete(schema.oauthAttempts)
-        .where(lte(schema.oauthAttempts.expiresAt, sql`statement_timestamp()`))
-      await db.insert(schema.oauthAttempts).values({
-        stateHash: hashToken(state),
-        provider,
-        codeChallenge,
-        expiresAt: sql`statement_timestamp() + interval '10 minutes'`,
-      })
+      const state = await createOAuthAttempt(request.body)
 
       return reply.status(201).send({ state })
     },
@@ -75,7 +60,7 @@ export const oauthAttempts: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      await consumeOAuthAttempt(request.body.provider, request.body)
+      await consumeOAuthAttempt(request.body)
       return reply.status(204).send()
     },
   )
