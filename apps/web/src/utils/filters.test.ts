@@ -1,9 +1,9 @@
 import { ReadonlyURLSearchParams } from 'next/navigation'
 import { expect, test } from 'vitest'
-import { getTransactionsFilter } from '@/utils/filters'
+import { getTransactionFilters } from '@/utils/filters'
 
 test('uses the existing pagination defaults when filters are absent', () => {
-  expect(getTransactionsFilter(new ReadonlyURLSearchParams())).toStrictEqual({
+  expect(getTransactionFilters(new ReadonlyURLSearchParams())).toStrictEqual({
     page: '1',
     perPage: '10',
   })
@@ -21,13 +21,13 @@ test('preserves supported filters and other query values', () => {
     endDate: '2026-11-30',
   })
 
-  expect(getTransactionsFilter(params)).toStrictEqual(
+  expect(getTransactionFilters(params)).toStrictEqual(
     Object.fromEntries(params),
   )
 })
 
 test('normalizes supported values from URLs with different capitalization', () => {
-  const filters = getTransactionsFilter(
+  const filters = getTransactionFilters(
     new ReadonlyURLSearchParams({ type: 'INCOME', status: 'Pending' }),
   )
 
@@ -40,7 +40,7 @@ test('normalizes supported values from URLs with different capitalization', () =
 })
 
 test('keeps a valid status when the type is unsupported', () => {
-  const filters = getTransactionsFilter(
+  const filters = getTransactionFilters(
     new ReadonlyURLSearchParams({ type: 'transfer', status: 'canceled' }),
   )
 
@@ -52,7 +52,7 @@ test('keeps a valid status when the type is unsupported', () => {
 })
 
 test('keeps a valid type when the status is unsupported', () => {
-  const filters = getTransactionsFilter(
+  const filters = getTransactionFilters(
     new ReadonlyURLSearchParams({ type: 'income', status: 'completed' }),
   )
 
@@ -62,7 +62,7 @@ test('keeps a valid type when the status is unsupported', () => {
 test('treats the all selector and empty enums as absent filters', () => {
   for (const value of ['', 'all']) {
     expect(
-      getTransactionsFilter(
+      getTransactionFilters(
         new ReadonlyURLSearchParams({
           type: value,
           status: value,

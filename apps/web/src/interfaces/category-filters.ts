@@ -1,13 +1,5 @@
-interface BaseCategoryFilters {
+export interface CategoryFilters {
   name?: string
-}
-
-export interface CategoryFilters extends BaseCategoryFilters {
   page?: string
   perPage?: string
-}
-
-export interface HttpCategoryFilters extends BaseCategoryFilters {
-  page?: number
-  perPage?: number
 }

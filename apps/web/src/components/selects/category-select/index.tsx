@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ComponentProps } from 'react'
 import { useOrg } from '@/hooks/use-org'
+import { getCategoryPage } from '@/http/categories/get-category-page'
 import {
   Select,
   SelectContent,
@@ -11,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../ui/select'
-import { getCategoriesAction } from './actions'
 
 interface CategorySelectProps extends ComponentProps<typeof Select> {
   className?: string
@@ -29,11 +29,30 @@ export function CategorySelect({
   const org = useOrg()
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['categories', org],
-    queryFn: () => getCategoriesAction(org),
+    queryKey: ['categories', org, 'options'],
+    queryFn: async ({ signal }) => {
+      const perPage = '50'
+      const firstPage = await getCategoryPage(
+        org,
+        { page: '1', perPage },
+        signal,
+      )
+      const categories = [...firstPage.categories]
+
+      for (let page = 2; page <= firstPage.meta.totalPages; page += 1) {
+        const nextPage = await getCategoryPage(
+          org,
+          { page: String(page), perPage },
+          signal,
+        )
+        categories.push(...nextPage.categories)
+      }
+
+      return categories
+    },
   })
 
-  const isEmpty = data?.categories.length === 0
+  const isEmpty = data?.length === 0
   const isDisabled = disabled || isLoading || isError || isEmpty
 
   const canClear =
@@ -60,7 +79,7 @@ export function CategorySelect({
         <SelectGroup>
           {includeAll && <SelectItem value="all">All categories</SelectItem>}
 
-          {data?.categories.map((category) => (
+          {data?.map((category) => (
             <SelectItem
               key={category.id}
               value={includeAll ? category.slug : category.id}

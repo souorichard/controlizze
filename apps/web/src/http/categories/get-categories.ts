@@ -1,13 +1,14 @@
 import type { Category } from '@/interfaces/category'
-import type { HttpCategoryFilters } from '@/interfaces/category-filters'
+import type { CategoryFilters } from '@/interfaces/category-filters'
 import { api } from '../api-client'
 
 interface GetCategoriesRequest {
   org: string
-  filters: HttpCategoryFilters
+  filters: CategoryFilters
+  signal: AbortSignal
 }
 
-interface GetCategoriesResponse {
+export interface GetCategoriesResponse {
   categories: Category[]
   meta: {
     page: number
@@ -17,17 +18,13 @@ interface GetCategoriesResponse {
   }
 }
 
-export async function getCategories({ org, filters }: GetCategoriesRequest) {
-  const response = await api
-    .get(`orgs/${org}/categories`, {
-      searchParams: {
-        ...filters,
-      },
-      next: {
-        tags: [`${org}/categories`],
-      },
-    })
-    .json<GetCategoriesResponse>()
-
-  return response
+export function getCategories({ org, filters, signal }: GetCategoriesRequest) {
+  return api.get(`orgs/${encodeURIComponent(org)}/categories`, {
+    searchParams: { ...filters },
+    signal,
+    cache: 'no-store',
+    retry: 0,
+    throwHttpErrors: false,
+    next: { tags: [`${org}/categories`] },
+  })
 }

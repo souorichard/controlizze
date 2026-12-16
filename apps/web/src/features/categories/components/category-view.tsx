@@ -4,8 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Pagination } from '@/components/pagination'
 import { useOrg } from '@/hooks/use-org'
+import { getCategoryPage } from '@/http/categories/get-category-page'
 import { getCategoryFilters } from '@/utils/filters'
-import { getCategoriesAction } from '../actions'
 import { CategoryGrid } from './category-grid'
 import { CategoryFilters } from './filters/category-filters'
 
@@ -19,7 +19,7 @@ export function CategoryView() {
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['categories', org, filters],
-    queryFn: () => getCategoriesAction(org, filters),
+    queryFn: ({ signal }) => getCategoryPage(org, filters, signal),
   })
 
   function handlePageChange(page: number) {
