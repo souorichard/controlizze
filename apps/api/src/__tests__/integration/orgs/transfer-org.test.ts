@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import supertest from 'supertest'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { createTestApp } from '../../helpers/app.ts'
@@ -48,6 +48,63 @@ describe('PATCH /orgs/:slug/owner', () => {
       .where(eq(schema.organizations.id, org.id))
 
     expect(updatedOrg.ownerId).toBe(member.id)
+    const roles = await db
+      .select({ userId: schema.members.userId, role: schema.members.role })
+      .from(schema.members)
+      .where(eq(schema.members.orgId, org.id))
+    expect(roles).toEqual(
+      expect.arrayContaining([
+        { userId: owner.id, role: 'admin' },
+        { userId: member.id, role: 'owner' },
+      ]),
+    )
+  })
+
+  it('rolls back both membership roles and the organization owner on failure', async () => {
+    const owner = await makeUser()
+    const org = await makeOrganization(owner.id)
+    const member = await makeUser({ email: 'member@example.com' })
+    await makeMember(member.id, org.id, 'member')
+    const token = await authenticate(app)
+
+    const transact = db.transaction.bind(db)
+    const transaction = vi
+      .spyOn(db, 'transaction')
+      .mockImplementationOnce((run, config) =>
+        transact(async (tx) => {
+          await run(tx)
+          throw new Error('Transfer failed before commit')
+        }, config),
+      )
+
+    try {
+      const response = await supertest(app.server)
+        .patch(`/orgs/${org.slug}/owner`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ transferToUserId: member.id })
+
+      expect(response.status).toBe(500)
+      expect(response.body).toEqual({ message: 'Internal server error' })
+    } finally {
+      transaction.mockRestore()
+    }
+
+    const [organization] = await db
+      .select({ ownerId: schema.organizations.ownerId })
+      .from(schema.organizations)
+      .where(eq(schema.organizations.id, org.id))
+    const roles = await db
+      .select({ userId: schema.members.userId, role: schema.members.role })
+      .from(schema.members)
+      .where(eq(schema.members.orgId, org.id))
+
+    expect(organization.ownerId).toBe(owner.id)
+    expect(roles).toEqual(
+      expect.arrayContaining([
+        { userId: owner.id, role: 'owner' },
+        { userId: member.id, role: 'member' },
+      ]),
+    )
   })
 
   it('should not be able to transfer ownership to a non member', async () => {
@@ -83,7 +140,7 @@ describe('PATCH /orgs/:slug/owner', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ transferToUserId: member.id })
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 
   it('should not be able to transfer ownership without authentication', async () => {

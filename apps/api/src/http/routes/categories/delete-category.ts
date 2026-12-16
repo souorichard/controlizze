@@ -4,8 +4,12 @@ import z from 'zod'
 import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
+import {
+  forbiddenResponseSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const deleteCategory: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
@@ -21,6 +25,8 @@ export const deleteCategory: FastifyPluginAsyncZod = async (app) => {
         }),
         response: {
           204: z.void(),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -34,7 +40,7 @@ export const deleteCategory: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('delete', 'Category')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to delete categories in this organization',
         )
       }

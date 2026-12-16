@@ -9,6 +9,15 @@ import {
 import { parseRecurrenceDateInput } from '../services/recurrences/calculate-next-execution-date.ts'
 import { realToCents } from '../utils/amount-converter.ts'
 
+const errorMessageSchema = z.object({ message: z.string() })
+
+export const unauthorizedResponseSchema = errorMessageSchema.describe(
+  'Authentication is required or the session is invalid',
+)
+export const forbiddenResponseSchema = errorMessageSchema.describe(
+  'The authenticated user does not have permission',
+)
+
 export const amountInCentsSchema = z.coerce
   .number()
   .transform(realToCents)

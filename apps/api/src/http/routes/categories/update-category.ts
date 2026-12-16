@@ -2,8 +2,12 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { updateCategory as updateCategoryService } from '../../../services/categories/update-category.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
+import {
+  forbiddenResponseSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const updateCategory: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).put(
@@ -23,6 +27,8 @@ export const updateCategory: FastifyPluginAsyncZod = async (app) => {
         }),
         response: {
           204: z.void(),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -36,7 +42,7 @@ export const updateCategory: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('update', 'Category')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to update categories in this organization',
         )
       }

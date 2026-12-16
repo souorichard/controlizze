@@ -61,6 +61,6 @@ describe('POST /orgs/:slug/categories', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ name: 'Food', color: '#ff0000', type: 'expense' })
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 })

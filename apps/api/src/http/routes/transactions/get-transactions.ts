@@ -3,9 +3,14 @@ import z from 'zod'
 import { getTransactions as getTransactionsService } from '../../../services/transactions/get-transactions.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
-import { statusSchema, typeSchema } from '../../schemas.ts'
+import {
+  forbiddenResponseSchema,
+  statusSchema,
+  typeSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const getTransactions: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
@@ -64,6 +69,8 @@ export const getTransactions: FastifyPluginAsyncZod = async (app) => {
               totalPages: z.number(),
             }),
           }),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -87,7 +94,7 @@ export const getTransactions: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('read', 'Transaction')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to view transactions in this organization',
         )
       }

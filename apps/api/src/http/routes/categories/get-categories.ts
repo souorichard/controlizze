@@ -2,8 +2,12 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { getCategories as listCategories } from '../../../services/categories/get-categories.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
+import {
+  forbiddenResponseSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const getCategories: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
@@ -51,6 +55,8 @@ export const getCategories: FastifyPluginAsyncZod = async (app) => {
               totalPages: z.number(),
             }),
           }),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -65,7 +71,7 @@ export const getCategories: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('read', 'Category')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to view categories in this organization',
         )
       }

@@ -2,8 +2,12 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { createCategory as createCategoryService } from '../../../services/categories/create-category.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
+import {
+  forbiddenResponseSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const createCategory: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
@@ -24,6 +28,8 @@ export const createCategory: FastifyPluginAsyncZod = async (app) => {
           201: z.object({
             categoryId: z.uuid(),
           }),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -37,7 +43,7 @@ export const createCategory: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('create', 'Category')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to create categories in this organization',
         )
       }

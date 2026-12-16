@@ -2,7 +2,13 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { updateTransaction as updateTransactionService } from '../../../services/transactions/update-transaction.ts'
 import { auth } from '../../middlewares/auth.ts'
-import { amountInCentsSchema, statusSchema, typeSchema } from '../../schemas.ts'
+import {
+  amountInCentsSchema,
+  forbiddenResponseSchema,
+  statusSchema,
+  typeSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).put(
@@ -28,6 +34,8 @@ export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
         }),
         response: {
           204: z.void(),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },

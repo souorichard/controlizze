@@ -2,6 +2,10 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { deleteTransaction as deleteTransactionService } from '../../../services/transactions/delete-transaction.ts'
 import { auth } from '../../middlewares/auth.ts'
+import {
+  forbiddenResponseSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const deleteTransaction: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
@@ -17,6 +21,8 @@ export const deleteTransaction: FastifyPluginAsyncZod = async (app) => {
         }),
         response: {
           204: z.void(),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },

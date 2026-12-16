@@ -47,7 +47,7 @@ describe('DELETE /orgs/:slug/leave', () => {
       .delete(`/orgs/${org.slug}/leave`)
       .set('Authorization', `Bearer ${token}`)
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 
   it('should not be able to leave an organization without authentication', async () => {

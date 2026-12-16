@@ -1,12 +1,13 @@
-import { and, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { revokeInvite as revokeInviteService } from '../../../services/invites/revoke-invite.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { NotFoundError } from '../../errors/not-found-error.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
+import {
+  forbiddenResponseSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const revokeInvite: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
@@ -22,6 +23,8 @@ export const revokeInvite: FastifyPluginAsyncZod = async (app) => {
         }),
         response: {
           204: z.void(),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -35,27 +38,10 @@ export const revokeInvite: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('revoke', 'Invite')) {
-        throw new UnauthorizedError(
-          'You do not have permission to revoke invites',
-        )
+        throw new ForbiddenError('You do not have permission to revoke invites')
       }
 
-      const [invite] = await db
-        .select()
-        .from(schema.invites)
-        .where(
-          and(
-            eq(schema.invites.orgId, org.id),
-            eq(schema.invites.id, inviteId),
-          ),
-        )
-        .limit(1)
-
-      if (!invite) {
-        throw new NotFoundError('Invite not found')
-      }
-
-      await db.delete(schema.invites).where(eq(schema.invites.id, inviteId))
+      await revokeInviteService({ organizationId: org.id, inviteId })
 
       return reply.status(204).send()
     },

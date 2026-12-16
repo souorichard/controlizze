@@ -196,7 +196,7 @@ describe('POST /orgs/:slug/invites', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ email: 'invited@example.com', role: 'member' })
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 
   it('should not be able to create an invite without authentication', async () => {

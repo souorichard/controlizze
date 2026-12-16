@@ -1,11 +1,7 @@
 import { roleSchema } from '@controlizze/rbac'
-import { eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
-import { hashToken } from '../../../utils/hash-token.ts'
-import { NotFoundError } from '../../errors/not-found-error.ts'
+import { getInvite as getInviteService } from '../../../services/invites/get-invite.ts'
 import { inviteStatusSchema } from '../../schemas.ts'
 
 export const getInvite: FastifyPluginAsyncZod = async (app) => {
@@ -51,37 +47,7 @@ export const getInvite: FastifyPluginAsyncZod = async (app) => {
     async (request, reply) => {
       const { code } = request.query
 
-      const tokenHash = hashToken(code)
-
-      const [invite] = await db
-        .select({
-          id: schema.invites.id,
-          email: schema.invites.email,
-          role: schema.invites.role,
-          status: schema.invites.status,
-          expiresAt: schema.invites.expiresAt,
-          author: {
-            id: schema.users.id,
-            name: schema.users.name,
-            avatarUrl: schema.users.avatarUrl,
-          },
-          org: {
-            name: schema.organizations.name,
-          },
-          createdAt: schema.invites.createdAt,
-        })
-        .from(schema.invites)
-        .leftJoin(schema.users, eq(schema.invites.authorId, schema.users.id))
-        .innerJoin(
-          schema.organizations,
-          eq(schema.invites.orgId, schema.organizations.id),
-        )
-        .where(eq(schema.invites.tokenHash, tokenHash))
-        .limit(1)
-
-      if (!invite) {
-        throw new NotFoundError('Invite not found')
-      }
+      const invite = await getInviteService({ code })
 
       return {
         invite,

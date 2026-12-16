@@ -1,13 +1,14 @@
 import { roleSchema } from '@controlizze/rbac'
-import { and, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { updateMemberRole as updateMemberRoleService } from '../../../services/members/update-member-role.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { NotFoundError } from '../../errors/not-found-error.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
+import {
+  forbiddenResponseSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const updateMemberRole: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).put(
@@ -26,6 +27,8 @@ export const updateMemberRole: FastifyPluginAsyncZod = async (app) => {
         }),
         response: {
           204: z.void(),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -39,41 +42,14 @@ export const updateMemberRole: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('update', 'Member')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to update this member',
         )
       }
 
       const { role } = request.body
 
-      const [member] = await db
-        .select({
-          id: schema.members.id,
-        })
-        .from(schema.members)
-        .where(
-          and(
-            eq(schema.members.id, memberId),
-            eq(schema.members.orgId, org.id),
-          ),
-        )
-        .limit(1)
-
-      if (!member) {
-        throw new NotFoundError('Member not found')
-      }
-
-      await db
-        .update(schema.members)
-        .set({
-          role,
-        })
-        .where(
-          and(
-            eq(schema.members.id, member.id),
-            eq(schema.members.orgId, org.id),
-          ),
-        )
+      await updateMemberRoleService({ organizationId: org.id, memberId, role })
 
       return reply.status(204).send()
     },

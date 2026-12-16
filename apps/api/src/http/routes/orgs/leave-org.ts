@@ -1,13 +1,14 @@
 import { organizationSchema } from '@controlizze/rbac'
-import { and, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { leaveOrg as leaveOrgService } from '../../../services/orgs/leave-org.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { BadRequestError } from '../../errors/bad-request-error.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
+import {
+  forbiddenResponseSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const leaveOrg: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
@@ -22,6 +23,8 @@ export const leaveOrg: FastifyPluginAsyncZod = async (app) => {
         }),
         response: {
           204: z.void(),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -37,23 +40,16 @@ export const leaveOrg: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('leave', authOrganization)) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to leave this organization',
         )
       }
 
-      if (org.ownerId === userId) {
-        throw new BadRequestError('You cannot leave your own organization')
-      }
-
-      await db
-        .delete(schema.members)
-        .where(
-          and(
-            eq(schema.members.orgId, org.id),
-            eq(schema.members.userId, userId),
-          ),
-        )
+      await leaveOrgService({
+        organizationId: org.id,
+        ownerId: org.ownerId,
+        userId,
+      })
 
       return reply.status(204).send()
     },

@@ -80,7 +80,7 @@ describe('DELETE /orgs/:slug/transactions/:transactionId', () => {
       .delete(`/orgs/${org.slug}/transactions/${transaction.id}`)
       .set('Authorization', `Bearer ${token}`)
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 
   it('should not be able to delete a non existing transaction', async () => {

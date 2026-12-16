@@ -58,7 +58,7 @@ describe('GET /orgs/:slug/invites', () => {
       .get(`/orgs/${org.slug}/invites`)
       .set('Authorization', `Bearer ${token}`)
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 
   it('should not be able to get invites without authentication', async () => {

@@ -2,9 +2,15 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { createTransaction as createTransactionService } from '../../../services/transactions/create-transaction.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
-import { amountInCentsSchema, statusSchema, typeSchema } from '../../schemas.ts'
+import {
+  amountInCentsSchema,
+  forbiddenResponseSchema,
+  statusSchema,
+  typeSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const createTransaction: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
@@ -31,6 +37,8 @@ export const createTransaction: FastifyPluginAsyncZod = async (app) => {
           201: z.object({
             transactionId: z.uuid(),
           }),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -44,7 +52,7 @@ export const createTransaction: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('create', 'Transaction')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to create transactions',
         )
       }

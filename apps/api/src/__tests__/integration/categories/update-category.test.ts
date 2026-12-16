@@ -64,6 +64,6 @@ describe('PUT /orgs/:slug/categories/:categoryId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ name: 'Updated', color: '#0000ff', type: 'income' })
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 })

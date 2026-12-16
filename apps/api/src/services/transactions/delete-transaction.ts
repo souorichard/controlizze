@@ -2,8 +2,8 @@ import { type Role, transactionSchema } from '@controlizze/rbac'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
+import { ForbiddenError } from '../../http/errors/forbidden-error.ts'
 import { NotFoundError } from '../../http/errors/not-found-error.ts'
-import { UnauthorizedError } from '../../http/errors/unauthorized-error.ts'
 import { getUserPermissions } from '../../utils/get-user-permissions.ts'
 
 interface DeleteTransactionOptions {
@@ -38,7 +38,7 @@ export async function deleteTransaction({
   }
 
   if (cannot('delete', transactionSchema.parse(transaction))) {
-    throw new UnauthorizedError(
+    throw new ForbiddenError(
       'You do not have permission to delete this transaction',
     )
   }

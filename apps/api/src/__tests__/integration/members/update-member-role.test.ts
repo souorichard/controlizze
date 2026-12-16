@@ -74,7 +74,7 @@ describe('PUT /orgs/:slug/members/:memberId', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ role: 'admin' })
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 
   it('should not be able to update a member role without authentication', async () => {

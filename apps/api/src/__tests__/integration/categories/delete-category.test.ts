@@ -65,6 +65,6 @@ describe('DELETE /orgs/:slug/categories/:categoryId', () => {
       .delete(`/orgs/${org.slug}/categories/${category.id}`)
       .set('Authorization', `Bearer ${token}`)
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 })

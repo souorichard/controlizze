@@ -63,7 +63,7 @@ describe('PATCH /orgs/:slug/avatar', () => {
         avatarUrl: 'https://example.com/avatar.png',
       })
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 
   it('should not be able to update organization avatar without authentication', async () => {

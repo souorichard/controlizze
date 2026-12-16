@@ -1,9 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
-import { createAvatar } from '../../../utils/create-avatar.ts'
-import { generateSlugWithSuffix } from '../../../utils/create-slug.ts'
+import { createOrg as createOrgService } from '../../../services/orgs/create-org.ts'
 import { auth } from '../../middlewares/auth.ts'
 
 export const createOrg: FastifyPluginAsyncZod = async (app) => {
@@ -38,26 +35,7 @@ export const createOrg: FastifyPluginAsyncZod = async (app) => {
 
       const { name, description } = request.body
 
-      const org = await db.transaction(async (tx) => {
-        const [createdOrg] = await tx
-          .insert(schema.organizations)
-          .values({
-            name,
-            slug: generateSlugWithSuffix(name),
-            description,
-            avatarUrl: createAvatar(name, 'glass'),
-            ownerId: userId,
-          })
-          .returning()
-
-        await tx.insert(schema.members).values({
-          userId,
-          orgId: createdOrg.id,
-          role: 'owner',
-        })
-
-        return createdOrg
-      })
+      const org = await createOrgService({ userId, name, description })
 
       return reply.status(201).send({
         orgId: org.id,

@@ -63,7 +63,7 @@ describe('PATCH /orgs/:slug/name', () => {
         name: 'New Organization Name',
       })
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
   })
 
   it('should not be able to update organization name without authentication', async () => {

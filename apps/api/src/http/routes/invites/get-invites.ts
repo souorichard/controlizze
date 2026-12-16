@@ -1,13 +1,15 @@
 import { roleSchema } from '@controlizze/rbac'
-import { count, desc, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { getInvites as getInvitesService } from '../../../services/invites/get-invites.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
-import { inviteStatusSchema } from '../../schemas.ts'
+import {
+  forbiddenResponseSchema,
+  inviteStatusSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const getInvites: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
@@ -50,6 +52,8 @@ export const getInvites: FastifyPluginAsyncZod = async (app) => {
               totalPages: z.number(),
             }),
           }),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -64,36 +68,16 @@ export const getInvites: FastifyPluginAsyncZod = async (app) => {
       const { cannot } = getUserPermissions(userId, membership.role)
 
       if (cannot('read', 'Invite')) {
-        throw new UnauthorizedError(
+        throw new ForbiddenError(
           'You do not have permission to view invites in this organization',
         )
       }
 
-      const [{ total }] = await db
-        .select({ total: count() })
-        .from(schema.invites)
-        .where(eq(schema.invites.orgId, org.id))
-
-      const invites = await db
-        .select({
-          id: schema.invites.id,
-          email: schema.invites.email,
-          role: schema.invites.role,
-          status: schema.invites.status,
-          expiresAt: schema.invites.expiresAt,
-          author: {
-            id: schema.users.id,
-            name: schema.users.name,
-            avatarUrl: schema.users.avatarUrl,
-          },
-          createdAt: schema.invites.createdAt,
-        })
-        .from(schema.invites)
-        .leftJoin(schema.users, eq(schema.invites.authorId, schema.users.id))
-        .where(eq(schema.invites.orgId, org.id))
-        .limit(perPage)
-        .offset((page - 1) * perPage)
-        .orderBy(desc(schema.invites.createdAt))
+      const { invites, total } = await getInvitesService({
+        organizationId: org.id,
+        page,
+        perPage,
+      })
 
       return {
         invites,
