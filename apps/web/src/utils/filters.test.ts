@@ -1,6 +1,6 @@
 import { ReadonlyURLSearchParams } from 'next/navigation'
 import { expect, test } from 'vitest'
-import { getTransactionFilters } from '@/utils/filters'
+import { getCategoryFilters, getTransactionFilters } from '@/utils/filters'
 
 test('uses the existing pagination defaults when filters are absent', () => {
   expect(getTransactionFilters(new ReadonlyURLSearchParams())).toStrictEqual({
@@ -71,4 +71,23 @@ test('treats the all selector and empty enums as absent filters', () => {
       ),
     ).toStrictEqual({ page: '1', perPage: '10', title: 'Rent' })
   }
+})
+
+test('normalizes category filters from the URL while preserving internal spaces', () => {
+  expect(
+    getCategoryFilters(
+      new ReadonlyURLSearchParams({ name: '  Office  supplies  ', page: '2' }),
+    ),
+  ).toEqual({ name: 'Office  supplies', page: '2', perPage: '12' })
+})
+
+test.each([
+  '',
+  '   ',
+  ' a ',
+])('omits an invalid or empty category URL filter %j', (name) => {
+  expect(getCategoryFilters(new ReadonlyURLSearchParams({ name }))).toEqual({
+    page: '1',
+    perPage: '12',
+  })
 })

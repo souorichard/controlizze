@@ -280,6 +280,52 @@ describe('GET /orgs/:slug/categories', () => {
     })
   })
 
+  it('returns each category once in descending ID order across pages with tied creation dates', async () => {
+    const user = await makeUser()
+    const org = await makeOrganization(user.id)
+    const ids = Array.from(
+      { length: 6 },
+      (_, index) => `019aa040-0000-7000-8000-00000000000${index + 1}`,
+    )
+    const createdAt = new Date('2026-11-01T12:00:00Z')
+    await db.insert(schema.categories).values(
+      [3, 0, 5, 2, 4, 1].map((index) => ({
+        id: ids[index],
+        name: `Category ${index}`,
+        slug: `category-${index}`,
+        color: '#ff0000',
+        ownerId: user.id,
+        orgId: org.id,
+        createdAt: index === 5 ? new Date('2026-10-31T12:00:00Z') : createdAt,
+      })),
+    )
+    const token = await authenticate(app)
+    const expectedIds = [ids[4], ids[3], ids[2], ids[1], ids[0], ids[5]]
+    const listedIds: string[] = []
+
+    for (const page of [1, 2, 3]) {
+      const response = await supertest(app.server)
+        .get(`/orgs/${org.slug}/categories`)
+        .set('Authorization', `Bearer ${token}`)
+        .query({ page, perPage: 2 })
+
+      expect(response.status).toBe(200)
+      expect(response.body.meta).toEqual({
+        page,
+        perPage: 2,
+        total: 6,
+        totalPages: 3,
+      })
+      const pageIds = response.body.categories.map(
+        ({ id }: { id: string }) => id,
+      )
+      expect(pageIds).toEqual(expectedIds.slice((page - 1) * 2, page * 2))
+      listedIds.push(...pageIds)
+    }
+
+    expect(new Set(listedIds)).toEqual(new Set(ids))
+  })
+
   it('isolates usage across organizations even when stored category links cross organizations', async () => {
     const user = await makeUser()
     const org = await makeOrganization(user.id)

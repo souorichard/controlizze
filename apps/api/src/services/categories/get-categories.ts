@@ -41,7 +41,7 @@ export async function getCategories({
       .from(categories)
       .innerJoin(users, eq(categories.ownerId, users.id))
       .where(filters)
-      .orderBy(desc(categories.createdAt))
+      .orderBy(desc(categories.createdAt), desc(categories.id))
       .limit(perPage)
       .offset((page - 1) * perPage),
   )
@@ -110,7 +110,7 @@ export async function getCategories({
     })
     .from(pageCategories)
     .leftJoin(usage, eq(usage.categoryId, pageCategories.id))
-    .orderBy(desc(pageCategories.createdAt))
+    .orderBy(desc(pageCategories.createdAt), desc(pageCategories.id))
 
   console.log(rows)
 

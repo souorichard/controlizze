@@ -1,5 +1,8 @@
 import type { ReadonlyURLSearchParams } from 'next/navigation'
-import type { CategoryFilters } from '@/interfaces/category-filters'
+import {
+  type CategoryFilters,
+  categoryNameFilterSchema,
+} from '@/interfaces/category-filters'
 import {
   recurrenceFrequencySchema,
   recurrenceStatusSchema,
@@ -76,11 +79,13 @@ export function getCategoryFilters(
   const page = searchParams.get('page') ?? '1'
   const perPage = searchParams.get('perPage') ?? '12'
 
-  const name = searchParams.get('name')
+  const name = categoryNameFilterSchema.safeParse(
+    searchParams.get('name') ?? '',
+  )
 
   const filters: CategoryFilters = { page, perPage }
 
-  if (name) filters.name = name
+  if (name.success && name.data) filters.name = name.data
 
   return filters
 }
