@@ -19,7 +19,10 @@ export const auth = fastifyPlugin(async (app: FastifyInstance) => {
       }
     }
 
-    request.verifyEmailVerification = async (userId: string) => {
+    request.verifyEmailVerification = async (
+      userId,
+      { allowGracePeriod = true } = {},
+    ) => {
       const [user] = await db
         .select({
           emailVerifiedAt: schema.users.emailVerifiedAt,
@@ -33,7 +36,11 @@ export const auth = fastifyPlugin(async (app: FastifyInstance) => {
         throw new UnauthorizedError('User not found')
       }
 
-      if (isEmailVerificationRequired(user)) {
+      const requiresVerification = allowGracePeriod
+        ? isEmailVerificationRequired(user)
+        : !user.emailVerifiedAt
+
+      if (requiresVerification) {
         throw new ForbiddenError('Email verification required')
       }
     }

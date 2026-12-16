@@ -11,7 +11,10 @@ type Member = InferSelectModel<typeof members>
 declare module 'fastify' {
   export interface FastifyRequest {
     getCurrentUserId(): Promise<string>
-    verifyEmailVerification(userId: string): Promise<void>
+    verifyEmailVerification(
+      userId: string,
+      options?: { allowGracePeriod?: boolean },
+    ): Promise<void>
     getUserMembership(
       slug: string,
       userId: string,

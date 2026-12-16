@@ -80,7 +80,7 @@ describe('POST /invites/reject', () => {
     const org = await makeOrganization(owner.id)
     const member = await makeUser({ email: 'member@example.com' })
 
-    const { code } = await makeInvite(org.id, owner.id, member.email, {
+    const { invite, code } = await makeInvite(org.id, owner.id, member.email, {
       expiresAt: dayjs().subtract(1, 'day').toDate(),
     })
 
@@ -91,6 +91,46 @@ describe('POST /invites/reject', () => {
       .set('Authorization', `Bearer ${token}`)
 
     expect(response.status).toBe(400)
+    expect(response.body).toEqual({ message: 'Invalid or expired invite' })
+    expect(
+      await db
+        .select()
+        .from(schema.invites)
+        .where(eq(schema.invites.id, invite.id)),
+    ).toEqual([invite])
+  })
+
+  it.each([
+    'accepted',
+    'rejected',
+    'expired',
+  ] as const)('does not change an invite with status %s', async (status) => {
+    const owner = await makeUser()
+    const org = await makeOrganization(owner.id)
+    const recipient = await makeUser({ email: 'recipient@example.com' })
+    const { invite, code } = await makeInvite(
+      org.id,
+      owner.id,
+      recipient.email,
+      { status },
+    )
+    const token = app.jwt.sign({ sub: recipient.id })
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/invites/reject',
+      query: { code },
+      headers: { authorization: `Bearer ${token}` },
+    })
+
+    expect(response.statusCode).toBe(400)
+    expect(response.json()).toEqual({ message: 'Invalid or expired invite' })
+    expect(
+      await db
+        .select()
+        .from(schema.invites)
+        .where(eq(schema.invites.id, invite.id)),
+    ).toEqual([invite])
   })
 
   it('should not be able to reject an invite without authentication', async () => {
