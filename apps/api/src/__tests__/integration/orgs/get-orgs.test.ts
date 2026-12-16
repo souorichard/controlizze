@@ -36,7 +36,8 @@ describe('GET /orgs', () => {
     expect(response.status).toBe(200)
     expect(response.body.orgs).toHaveLength(2)
     expect(response.body.orgs[0]).toMatchObject({
-      role: 'owner',
+      role: 'admin',
+      isOwner: true,
     })
   })
 
@@ -58,6 +59,7 @@ describe('GET /orgs', () => {
     expect(response.body.orgs).toHaveLength(1)
     expect(response.body.orgs[0].id).toBe(org1.id)
     expect(response.body.orgs[0].role).toBe('member')
+    expect(response.body.orgs[0].isOwner).toBe(false)
   })
 
   it('should return empty array when user has no organizations', async () => {

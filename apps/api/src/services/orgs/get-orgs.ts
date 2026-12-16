@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, sql } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 
@@ -15,6 +15,7 @@ export async function getOrgs({ userId }: GetOrgsOptions) {
       slug: organizations.slug,
       avatarUrl: organizations.avatarUrl,
       role: members.role,
+      isOwner: sql<boolean>`${members.userId} = ${organizations.ownerId}`,
     })
     .from(organizations)
     .innerJoin(members, eq(organizations.id, members.orgId))

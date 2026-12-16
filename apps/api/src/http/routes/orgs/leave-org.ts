@@ -1,9 +1,6 @@
-import { organizationSchema } from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { leaveOrg as leaveOrgService } from '../../../services/orgs/leave-org.ts'
-import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
@@ -33,23 +30,7 @@ export const leaveOrg: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      const { org, membership } = await request.getUserMembership(slug, userId)
-
-      const authOrganization = organizationSchema.parse(org)
-
-      const { cannot } = getUserPermissions(userId, membership.role)
-
-      if (cannot('leave', authOrganization)) {
-        throw new ForbiddenError(
-          'You do not have permission to leave this organization',
-        )
-      }
-
-      await leaveOrgService({
-        organizationId: org.id,
-        ownerId: org.ownerId,
-        userId,
-      })
+      await leaveOrgService({ slug, userId })
 
       return reply.status(204).send()
     },

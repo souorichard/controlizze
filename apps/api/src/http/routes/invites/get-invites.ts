@@ -1,4 +1,9 @@
-import { roleSchema } from '@controlizze/rbac'
+import {
+  inviteSchema,
+  organizationSchema,
+  roleSchema,
+  roleValues,
+} from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { getInvites as getInvitesService } from '../../../services/invites/get-invites.ts'
@@ -65,9 +70,16 @@ export const getInvites: FastifyPluginAsyncZod = async (app) => {
       await request.verifyEmailVerification(userId)
       const { org, membership } = await request.getUserMembership(slug, userId)
 
-      const { cannot } = getUserPermissions(userId, membership.role)
+      const { can } = getUserPermissions(
+        userId,
+        membership.role,
+        organizationSchema.parse(org),
+      )
+      const roles = roleValues.filter((role) =>
+        can('read', inviteSchema.parse({ orgId: org.id, role })),
+      )
 
-      if (cannot('read', 'Invite')) {
+      if (roles.length === 0) {
         throw new ForbiddenError(
           'You do not have permission to view invites in this organization',
         )
@@ -75,6 +87,7 @@ export const getInvites: FastifyPluginAsyncZod = async (app) => {
 
       const { invites, total } = await getInvitesService({
         organizationId: org.id,
+        roles,
         page,
         perPage,
       })

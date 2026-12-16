@@ -2,8 +2,6 @@ import { roleSchema } from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { createInvite as createInviteService } from '../../../services/invites/create-invite.ts'
-import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
@@ -43,22 +41,10 @@ export const createInvite: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      const { org, membership } = await request.getUserMembership(slug, userId)
-
-      const { cannot } = getUserPermissions(userId, membership.role)
-
-      if (cannot('create', 'Invite')) {
-        throw new ForbiddenError('You do not have permission to create invites')
-      }
-
-      const { email, role } = request.body
-
       const { inviteId, emailAccepted } = await createInviteService({
-        organizationId: org.id,
-        organizationName: org.name,
+        slug,
         userId,
-        email,
-        role,
+        ...request.body,
       })
 
       if (!emailAccepted) {

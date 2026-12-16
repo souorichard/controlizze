@@ -32,9 +32,14 @@ describe('GET /orgs/:slug/membership', () => {
 
     expect(response.status).toBe(200)
     expect(response.body.membership).toMatchObject({
-      role: 'owner',
+      role: 'admin',
       userId: user.id,
       orgId: org.id,
+    })
+    expect(response.body.organization).toEqual({
+      id: org.id,
+      name: org.name,
+      ownerId: user.id,
     })
   })
 

@@ -30,7 +30,7 @@ export async function createOrg({
     await tx.insert(schema.members).values({
       userId,
       orgId: organization.id,
-      role: 'owner',
+      role: 'admin',
     })
 
     return organization

@@ -1,11 +1,6 @@
-import { organizationSchema } from '@controlizze/rbac'
-import { eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
-import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
+import { updateOrgProfile } from '../../../services/orgs/update-org-profile.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
@@ -38,26 +33,7 @@ export const updateOrgAvatar: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      const { org, membership } = await request.getUserMembership(slug, userId)
-
-      const { avatarUrl } = request.body
-
-      const authOrganization = organizationSchema.parse(org)
-
-      const { cannot } = getUserPermissions(userId, membership.role)
-
-      if (cannot('update', authOrganization)) {
-        throw new ForbiddenError(
-          'You do not have permission to update this organization',
-        )
-      }
-
-      await db
-        .update(schema.organizations)
-        .set({
-          avatarUrl,
-        })
-        .where(eq(schema.organizations.id, org.id))
+      await updateOrgProfile({ slug, userId, changes: request.body })
 
       return reply.status(204).send()
     },

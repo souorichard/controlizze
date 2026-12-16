@@ -4,6 +4,7 @@ import { Check, ChevronDown, CirclePlus } from 'lucide-react'
 import Link from 'next/link'
 import type { GetOrgsResponse } from '@/http/orgs/get-orgs'
 import { getInitials } from '@/utils/get-initials'
+import { getOrganizationHome } from '@/utils/organization-navigation'
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import {
   DropdownMenu,
@@ -60,7 +61,7 @@ export function OrganizationSwitcher({
           {orgs.length > 0 ? (
             orgs.map((org) => (
               <DropdownMenuItem key={org.id} asChild>
-                <Link href={`/orgs/${org.slug}/overview`}>
+                <Link href={getOrganizationHome(org)}>
                   <Avatar className="size-4 rounded-sm">
                     {org.avatarUrl && (
                       <AvatarImage src={org.avatarUrl} className="rounded-sm" />

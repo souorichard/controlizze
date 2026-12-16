@@ -27,14 +27,17 @@ export const getOrg: FastifyPluginAsyncZod = async (app) => {
         },
       },
     },
-    async (request, reply) => {
+    async (request) => {
       const { slug } = request.params
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
       const { org } = await request.getUserMembership(slug, userId)
 
-      return { org }
+      const { id, name, ownerId, avatarUrl, createdAt } = org
+      return {
+        org: { id, name, slug: org.slug, ownerId, avatarUrl, createdAt },
+      }
     },
   )
 }

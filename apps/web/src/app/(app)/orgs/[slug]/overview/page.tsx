@@ -7,12 +7,18 @@ import {
   ContainerContentTitle,
 } from '@/components/container'
 import { OverviewGrid } from '@/features/overview/components/overview-grid'
+import { requireFinancialAccess } from '@/utils/auth'
 
 export const metadata: Metadata = {
   title: 'Overview',
 }
 
-export default function OverviewPage() {
+export default async function OverviewPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  await requireFinancialAccess((await params).slug)
   return (
     <ContainerContent>
       <ContainerContentHeader>

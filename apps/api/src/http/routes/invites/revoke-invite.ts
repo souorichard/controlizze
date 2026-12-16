@@ -1,8 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { revokeInvite as revokeInviteService } from '../../../services/invites/revoke-invite.ts'
-import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
@@ -33,15 +31,7 @@ export const revokeInvite: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      const { org, membership } = await request.getUserMembership(slug, userId)
-
-      const { cannot } = getUserPermissions(userId, membership.role)
-
-      if (cannot('revoke', 'Invite')) {
-        throw new ForbiddenError('You do not have permission to revoke invites')
-      }
-
-      await revokeInviteService({ organizationId: org.id, inviteId })
+      await revokeInviteService({ slug, userId, inviteId })
 
       return reply.status(204).send()
     },

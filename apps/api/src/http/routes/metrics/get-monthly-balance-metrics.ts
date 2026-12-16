@@ -2,7 +2,13 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { getMonthlyBalance } from '../../../services/metrics/get-monthly-balance.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
+import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
+import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
+import {
+  forbiddenResponseSchema,
+  unauthorizedResponseSchema,
+} from '../../schemas.ts'
 
 export const getMonthlyBalanceMetrics: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
@@ -27,6 +33,8 @@ export const getMonthlyBalanceMetrics: FastifyPluginAsyncZod = async (app) => {
               }),
             ),
           }),
+          401: unauthorizedResponseSchema,
+          403: forbiddenResponseSchema,
         },
       },
     },
@@ -36,7 +44,17 @@ export const getMonthlyBalanceMetrics: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      const { org } = await request.getUserMembership(slug, userId)
+      const { org, membership } = await request.getUserMembership(slug, userId)
+      if (
+        getUserPermissions(userId, membership.role).cannot(
+          'read',
+          'Transaction',
+        )
+      ) {
+        throw new ForbiddenError(
+          'You do not have permission to view transactions in this organization',
+        )
+      }
 
       const balances = await getMonthlyBalance(org.id, months)
 

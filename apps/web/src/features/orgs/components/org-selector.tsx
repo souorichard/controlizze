@@ -6,6 +6,10 @@ import Link from 'next/link'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { getInitials } from '@/utils/get-initials'
+import {
+  getOrganizationHome,
+  getOrganizationRoleLabel,
+} from '@/utils/organization-navigation'
 import { getOrgsAction } from '../actions'
 import { OrgSelectorSkeleton } from './org-skeleton'
 
@@ -52,7 +56,7 @@ export function OrgSelector() {
         {orgs?.map((org) => (
           <Link
             key={org.id}
-            href={`/orgs/${org.slug}/overview`}
+            href={getOrganizationHome(org)}
             className="group h-15 flex items-center gap-3 px-5 bg-card/60 hover:bg-muted/40 transition-colors border-b last:border-0"
           >
             <Avatar className="size-8 shrink-0">
@@ -65,7 +69,7 @@ export function OrgSelector() {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{org.name}</p>
               <p className="text-xs text-muted-foreground">
-                {org.role.charAt(0).toUpperCase() + org.role.slice(1)} · Free
+                {getOrganizationRoleLabel(org)} · Free
               </p>
             </div>
 

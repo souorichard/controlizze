@@ -1,9 +1,6 @@
-import { organizationSchema } from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { transferOrg as transferOrgService } from '../../../services/orgs/transfer-org.ts'
-import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
@@ -37,23 +34,7 @@ export const transferOrg: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      const { org, membership } = await request.getUserMembership(slug, userId)
-
-      const authOrganization = organizationSchema.parse(org)
-
-      const { cannot } = getUserPermissions(userId, membership.role)
-
-      if (cannot('transfer_ownership', authOrganization)) {
-        throw new ForbiddenError(
-          'You do not have permission to transfer ownership of this organization',
-        )
-      }
-
-      await transferOrgService({
-        organizationId: org.id,
-        userId,
-        transferToUserId,
-      })
+      await transferOrgService({ slug, userId, transferToUserId })
 
       return reply.status(204).send()
     },

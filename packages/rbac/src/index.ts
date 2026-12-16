@@ -5,6 +5,7 @@ import {
   type MongoAbility,
 } from '@casl/ability'
 import { z } from 'zod'
+import type { Organization } from './models/organization.ts'
 import type { User } from './models/user.ts'
 import { permissions } from './permissions.ts'
 import { categorySubject } from './subjects/category.ts'
@@ -20,6 +21,8 @@ export * from './models/recurrence.ts'
 export * from './models/transaction.ts'
 export * from './models/user.ts'
 export * from './roles.ts'
+export { inviteSchema } from './subjects/invite.ts'
+export { memberSchema } from './subjects/members.ts'
 
 const appAbilitiesSchema = z.union([
   userSubject,
@@ -38,14 +41,22 @@ type AppAbilities = z.infer<typeof appAbilitiesSchema>
 export type AppAbility = MongoAbility<AppAbilities>
 export const createAppAbility = createMongoAbility as CreateAbility<AppAbility>
 
-export function defineAbilityFor(user: User) {
+export function defineAbilityFor(user: User, organization?: Organization) {
   const builder = new AbilityBuilder(createAppAbility)
 
   if (typeof permissions[user.role] !== 'function') {
     throw new Error(`Permissions for role ${user.role} not found.`)
   }
 
-  permissions[user.role](user, builder)
+  builder.can('update', 'User', { id: user.id })
+  if (organization) {
+    builder.can('read', 'Organization', { id: organization.id })
+    builder.can('leave', 'Organization', {
+      id: organization.id,
+      ownerId: { $ne: user.id },
+    })
+  }
+  permissions[user.role](user, builder, organization)
 
   const ability = builder.build({
     detectSubjectType(subject) {

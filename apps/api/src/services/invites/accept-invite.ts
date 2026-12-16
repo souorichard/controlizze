@@ -8,16 +8,25 @@ import {
 } from './get-pending-invite-for-user.ts'
 
 export async function acceptInvite(options: InviteRecipientOptions) {
-  const { invites, members } = schema
-  const { inviteId, email, codeHash } = await getPendingInviteForUser(options)
+  const { invites, members, organizations } = schema
+  const { inviteId, organizationId, email, codeHash } =
+    await getPendingInviteForUser(options)
 
   await db.transaction(async (tx) => {
+    const [organization] = await tx
+      .select({ id: organizations.id })
+      .from(organizations)
+      .where(eq(organizations.id, organizationId))
+      .for('update')
+    if (!organization) throw new BadRequestError('Invalid or expired invite')
+
     const [acceptedInvite] = await tx
       .update(invites)
       .set({ status: 'accepted' })
       .where(
         and(
           eq(invites.id, inviteId),
+          eq(invites.orgId, organization.id),
           eq(invites.tokenHash, codeHash),
           eq(invites.email, email),
           eq(invites.status, 'pending'),

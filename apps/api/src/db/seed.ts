@@ -62,7 +62,7 @@ async function seed() {
     id: uuidv7(),
     name: 'John Doe',
     email: 'john@example.com',
-    role: 'owner',
+    role: 'admin',
     emailVerifiedAt: now,
   } as const
   const rafael = {

@@ -17,7 +17,7 @@ export async function getPendingInviteForUser({
   const { invites, users } = schema
   const codeHash = hashToken(code)
   const [invite] = await db
-    .select({ id: invites.id, email: invites.email })
+    .select({ id: invites.id, email: invites.email, orgId: invites.orgId })
     .from(invites)
     .where(
       and(
@@ -46,5 +46,10 @@ export async function getPendingInviteForUser({
     throw new BadRequestError('This invite belongs to another user')
   }
 
-  return { inviteId: invite.id, email: user.email, codeHash }
+  return {
+    inviteId: invite.id,
+    organizationId: invite.orgId,
+    email: user.email,
+    codeHash,
+  }
 }

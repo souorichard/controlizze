@@ -10,6 +10,7 @@ import {
 } from '@/components/container'
 import { Button } from '@/components/ui/button'
 import { CategoryView } from '@/features/categories/components/category-view'
+import { requireFinancialAccess } from '@/utils/auth'
 
 export const metadata: Metadata = {
   title: 'Categories',
@@ -23,6 +24,7 @@ interface CategoriesPageProps {
 
 export default async function CategoriesPage({ params }: CategoriesPageProps) {
   const { slug: org } = await params
+  await requireFinancialAccess(org)
 
   return (
     <ContainerContent>

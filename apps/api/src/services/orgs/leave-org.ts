@@ -1,29 +1,29 @@
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
-import { BadRequestError } from '../../http/errors/bad-request-error.ts'
+import { ForbiddenError } from '../../http/errors/forbidden-error.ts'
+import {
+  getOrganizationActor,
+  type OrganizationActorOptions,
+} from './get-organization-actor.ts'
 
-interface LeaveOrgOptions {
-  organizationId: string
-  ownerId: string
-  userId: string
-}
+export async function leaveOrg(actor: OrganizationActorOptions) {
+  await db.transaction(async (tx) => {
+    const { organization, permissions } = await getOrganizationActor(tx, actor)
+    if (permissions.cannot('leave', organization)) {
+      throw new ForbiddenError(
+        'You do not have permission to leave this organization',
+      )
+    }
 
-export async function leaveOrg({
-  organizationId,
-  ownerId,
-  userId,
-}: LeaveOrgOptions) {
-  if (ownerId === userId) {
-    throw new BadRequestError('You cannot leave your own organization')
-  }
-
-  await db
-    .delete(schema.members)
-    .where(
-      and(
-        eq(schema.members.orgId, organizationId),
-        eq(schema.members.userId, userId),
-      ),
-    )
+    const { members } = schema
+    await tx
+      .delete(members)
+      .where(
+        and(
+          eq(members.orgId, organization.id),
+          eq(members.userId, actor.userId),
+        ),
+      )
+  })
 }

@@ -1,7 +1,8 @@
-import { defineAbilityFor } from '@controlizze/rbac'
+import { defineAbilityFor, organizationSchema } from '@controlizze/rbac'
 import { HTTPError } from 'ky'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { cache } from 'react'
 import { getMembership } from '@/http/orgs/get-membership'
 import { getAccount } from '@/http/users/get-account'
 import { actionError } from './action-error'
@@ -24,40 +25,23 @@ async function handleAuthError(error: unknown): Promise<never> {
   throw error
 }
 
-export async function getCurrentOrg() {
-  const cookieStore = await cookies()
-
-  return cookieStore.get('org')?.value ?? null
-}
-
-async function getCurrentMembership() {
-  const org = await getCurrentOrg()
-
-  if (!org) {
-    return null
-  }
-
+export const getOrganizationAccess = cache(async (slug: string) => {
   try {
-    const { membership } = await getMembership(org)
-    return membership
+    const { membership, organization } = await getMembership(slug)
+    const subject = organizationSchema.parse(organization)
+    const permissions = defineAbilityFor(
+      { id: membership.userId, role: membership.role },
+      subject,
+    )
+    return { organization, subject, membership, permissions }
   } catch (error) {
     return await handleAuthError(error)
   }
-}
+})
 
-export async function ability() {
-  const membership = await getCurrentMembership()
-
-  if (!membership) {
-    return null
-  }
-
-  const ability = defineAbilityFor({
-    id: membership.userId,
-    role: membership.role,
-  })
-
-  return ability
+export async function requireFinancialAccess(slug: string) {
+  const { permissions } = await getOrganizationAccess(slug)
+  if (permissions.cannot('read', 'Transaction')) redirect(`/orgs/${slug}`)
 }
 
 export async function auth() {

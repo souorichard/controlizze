@@ -8,6 +8,7 @@ export interface GetOrgsResponse {
     slug: string
     avatarUrl: string | null
     role: Role
+    isOwner: boolean
   }[]
 }
 

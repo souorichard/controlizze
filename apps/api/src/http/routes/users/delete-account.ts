@@ -1,8 +1,6 @@
-import { eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { deleteAccount as deleteAccountService } from '../../../services/users/delete-account.ts'
 import { auth } from '../../middlewares/auth.ts'
 
 export const deleteAccount: FastifyPluginAsyncZod = async (app) => {
@@ -15,6 +13,7 @@ export const deleteAccount: FastifyPluginAsyncZod = async (app) => {
         security: [{ bearerAuth: [] }],
         response: {
           204: z.void(),
+          409: z.object({ message: z.string() }),
         },
       },
     },
@@ -23,7 +22,7 @@ export const deleteAccount: FastifyPluginAsyncZod = async (app) => {
 
       await request.verifyEmailVerification(userId)
 
-      await db.delete(schema.users).where(eq(schema.users.id, userId))
+      await deleteAccountService(userId)
 
       return reply.status(204).send()
     },

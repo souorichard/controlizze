@@ -9,12 +9,14 @@ import { Tabs } from '@/components/tabs'
 
 export default async function OrganizationLayout({
   children,
-}: PropsWithChildren) {
+  params,
+}: PropsWithChildren<{ params: Promise<{ slug: string }> }>) {
+  const { slug } = await params
   return (
     <Container>
       <ContainerHeader className="space-y-4">
-        <Header />
-        <Tabs />
+        <Header slug={slug} />
+        <Tabs slug={slug} />
       </ContainerHeader>
 
       <ContainerMain>{children}</ContainerMain>

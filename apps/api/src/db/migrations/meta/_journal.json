@@ -71,6 +71,13 @@
       "when": 1797208556318,
       "tag": "0009_categories_last_used_index",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797461750606,
+      "tag": "0010_organization_owner_membership",
+      "breakpoints": true
     }
   ]
 }

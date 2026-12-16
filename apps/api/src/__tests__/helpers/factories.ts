@@ -27,29 +27,31 @@ export async function makeOrganization(
   userId: string,
   override?: Partial<typeof schema.organizations.$inferInsert>,
 ) {
-  const [org] = await db
-    .insert(schema.organizations)
-    .values({
-      name: 'Test Org',
-      slug: 'test-org',
-      ownerId: userId,
-      ...override,
+  return db.transaction(async (tx) => {
+    const [org] = await tx
+      .insert(schema.organizations)
+      .values({
+        name: 'Test Org',
+        slug: 'test-org',
+        ownerId: userId,
+        ...override,
+      })
+      .returning()
+
+    await tx.insert(schema.members).values({
+      userId: org.ownerId,
+      orgId: org.id,
+      role: 'admin',
     })
-    .returning()
 
-  await db.insert(schema.members).values({
-    userId,
-    orgId: org.id,
-    role: 'owner',
+    return org
   })
-
-  return org
 }
 
 export async function makeMember(
   userId: string,
   orgId: string,
-  role: 'admin' | 'member' = 'member',
+  role: (typeof schema.members.$inferSelect)['role'] = 'member',
 ) {
   const [member] = await db
     .insert(schema.members)

@@ -55,7 +55,7 @@ describe('PATCH /orgs/:slug/owner', () => {
     expect(roles).toEqual(
       expect.arrayContaining([
         { userId: owner.id, role: 'admin' },
-        { userId: member.id, role: 'owner' },
+        { userId: member.id, role: 'admin' },
       ]),
     )
   })
@@ -101,7 +101,7 @@ describe('PATCH /orgs/:slug/owner', () => {
     expect(organization.ownerId).toBe(owner.id)
     expect(roles).toEqual(
       expect.arrayContaining([
-        { userId: owner.id, role: 'owner' },
+        { userId: owner.id, role: 'admin' },
         { userId: member.id, role: 'member' },
       ]),
     )

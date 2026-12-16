@@ -1,4 +1,11 @@
 import z from 'zod'
+import { roleSchema } from '../roles.ts'
+
+export const inviteSchema = z.object({
+  orgId: z.uuid(),
+  role: roleSchema,
+  __typename: z.literal('Invite').default('Invite'),
+})
 
 export const inviteSubject = z.tuple([
   z.union([
@@ -7,7 +14,7 @@ export const inviteSubject = z.tuple([
     z.literal('revoke'),
     z.literal('manage'),
   ]),
-  z.literal('Invite'),
+  z.union([z.literal('Invite'), inviteSchema]),
 ])
 
 export type InviteSubject = z.infer<typeof inviteSubject>

@@ -22,6 +22,11 @@ export const getOrgMembership: FastifyPluginAsyncZod = async (app) => {
               userId: z.uuid(),
               orgId: z.uuid(),
             }),
+            organization: z.object({
+              id: z.uuid(),
+              ownerId: z.uuid(),
+              name: z.string(),
+            }),
           }),
         },
       },
@@ -31,9 +36,10 @@ export const getOrgMembership: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      const { membership } = await request.getUserMembership(slug, userId)
+      const { org, membership } = await request.getUserMembership(slug, userId)
 
       return {
+        organization: { id: org.id, ownerId: org.ownerId, name: org.name },
         membership: {
           id: membership.id,
           role: membership.role,

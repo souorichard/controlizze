@@ -21,6 +21,7 @@ export const getOrgs: FastifyPluginAsyncZod = async (app) => {
                 slug: z.string(),
                 avatarUrl: z.string().nullable(),
                 role: roleSchema,
+                isOwner: z.boolean(),
               }),
             ),
           }),

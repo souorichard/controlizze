@@ -10,6 +10,7 @@ import {
   User,
 } from 'lucide-react'
 import Link from 'next/link'
+import type { GetOrgsResponse } from '@/http/orgs/get-orgs'
 import type { GetAccountResponse } from '@/http/users/get-account'
 import { getInitials } from '@/utils/get-initials'
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
@@ -24,7 +25,7 @@ import {
 
 interface AccountMenuProps {
   user: GetAccountResponse['user']
-  currentOrg: string | null
+  currentOrg?: GetOrgsResponse['orgs'][number]
 }
 
 export function AccountMenu({ user, currentOrg }: AccountMenuProps) {
@@ -62,38 +63,43 @@ export function AccountMenu({ user, currentOrg }: AccountMenuProps) {
 
         <div className="space-y-4">
           <DropdownMenuGroup>
-            {currentOrg && (
+            {currentOrg?.role === 'billing' && (
+              <DropdownMenuItem asChild>
+                <Link href={`/orgs/${currentOrg.slug}`}>Organization</Link>
+              </DropdownMenuItem>
+            )}
+            {currentOrg && currentOrg.role !== 'billing' && (
               <>
                 <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg}/overview`}>
+                  <Link href={`/orgs/${currentOrg.slug}/overview`}>
                     <LayoutDashboard className={iconStyle} />
                     Overview
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg}/transactions`}>
+                  <Link href={`/orgs/${currentOrg.slug}/transactions`}>
                     <BadgeDollarSign className={iconStyle} />
                     Transactions
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg}/recurrences`}>
+                  <Link href={`/orgs/${currentOrg.slug}/recurrences`}>
                     <Repeat className={iconStyle} />
                     Recurrences
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg}/categories`}>
+                  <Link href={`/orgs/${currentOrg.slug}/categories`}>
                     <Tags className={iconStyle} />
                     Categories
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg}/overview`}>
+                  <Link href={`/orgs/${currentOrg.slug}/overview`}>
                     <Settings className={iconStyle} />
                     Settings
                   </Link>

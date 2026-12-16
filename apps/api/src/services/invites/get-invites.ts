@@ -1,20 +1,25 @@
-import { count, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, inArray } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 
 interface GetInvitesOptions {
   organizationId: string
+  roles: (typeof schema.invites.$inferSelect)['role'][]
   page: number
   perPage: number
 }
 
 export async function getInvites({
   organizationId,
+  roles,
   page,
   perPage,
 }: GetInvitesOptions) {
   const { invites, users } = schema
-  const target = eq(invites.orgId, organizationId)
+  const target = and(
+    eq(invites.orgId, organizationId),
+    inArray(invites.role, roles),
+  )
   const [{ total }] = await db
     .select({ total: count() })
     .from(invites)

@@ -33,6 +33,7 @@ export const getMembers: FastifyPluginAsyncZod = async (app) => {
                 name: z.string().nullable(),
                 email: z.string(),
                 role: roleSchema,
+                isOwner: z.boolean(),
                 avatarUrl: z.url().nullable(),
                 userId: z.uuid(),
                 createdAt: z.date(),

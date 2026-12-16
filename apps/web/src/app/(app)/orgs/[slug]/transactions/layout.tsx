@@ -1,14 +1,18 @@
 import type { ReactNode } from 'react'
+import { requireFinancialAccess } from '@/utils/auth'
 
 interface TransactionLayoutProps {
   children: ReactNode
   dialog: ReactNode
+  params: Promise<{ slug: string }>
 }
 
-export default function TransactionLayout({
+export default async function TransactionLayout({
   children,
   dialog,
+  params,
 }: TransactionLayoutProps) {
+  await requireFinancialAccess((await params).slug)
   return (
     <>
       {children}

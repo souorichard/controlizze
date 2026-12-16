@@ -1,8 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { removeMember as removeMemberService } from '../../../services/members/remove-member.ts'
-import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
@@ -33,17 +31,7 @@ export const removeMember: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      const { org, membership } = await request.getUserMembership(slug, userId)
-
-      const { cannot } = getUserPermissions(userId, membership.role)
-
-      if (cannot('delete', 'Member')) {
-        throw new ForbiddenError(
-          'You do not have permission to remove members from this organization',
-        )
-      }
-
-      await removeMemberService({ organizationId: org.id, memberId })
+      await removeMemberService({ slug, userId, memberId })
 
       return reply.status(204).send()
     },
