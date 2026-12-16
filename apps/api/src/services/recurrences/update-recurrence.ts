@@ -10,17 +10,10 @@ import {
   calculateExecutionDateOnOrAfter,
   calculateNextExecutionDate,
 } from './calculate-next-execution-date.ts'
-
-type RecurrenceRecord = typeof schema.recurrences.$inferSelect
-
-type RecurrenceDetails = Pick<
+import type {
+  RecurrenceDetails,
   RecurrenceRecord,
-  'title' | 'type' | 'amount' | 'frequency' | 'interval' | 'startDate'
-> & {
-  categoryId: NonNullable<RecurrenceRecord['categoryId']>
-  description?: RecurrenceRecord['description']
-  endDate?: NonNullable<RecurrenceRecord['endDate']>
-}
+} from './recurrence-details.ts'
 
 interface UpdateRecurrenceOptions {
   organizationId: string

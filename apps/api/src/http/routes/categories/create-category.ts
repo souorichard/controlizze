@@ -1,8 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
-import { createSlug } from '../../../utils/create-slug.ts'
+import { createCategory as createCategoryService } from '../../../services/categories/create-category.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -46,18 +44,12 @@ export const createCategory: FastifyPluginAsyncZod = async (app) => {
 
       const { name, color } = request.body
 
-      const [category] = await db
-        .insert(schema.categories)
-        .values({
-          name,
-          slug: createSlug(name),
-          color,
-          ownerId: userId,
-          orgId: org.id,
-        })
-        .returning({
-          id: schema.categories.id,
-        })
+      const category = await createCategoryService({
+        organizationId: org.id,
+        userId,
+        name,
+        color,
+      })
 
       return reply.status(201).send({
         categoryId: category.id,

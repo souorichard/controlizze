@@ -1,10 +1,7 @@
-import { and, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { getCategory as getCategoryService } from '../../../services/categories/get-category.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { NotFoundError } from '../../errors/not-found-error.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 
@@ -53,32 +50,10 @@ export const getCategory: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      const [category] = await db
-        .select({
-          id: schema.categories.id,
-          name: schema.categories.name,
-          slug: schema.categories.slug,
-          color: schema.categories.color,
-          owner: {
-            id: schema.users.id,
-            name: schema.users.name,
-            avatarUrl: schema.users.avatarUrl,
-          },
-          createdAt: schema.categories.createdAt,
-        })
-        .from(schema.categories)
-        .innerJoin(schema.users, eq(schema.categories.ownerId, schema.users.id))
-        .where(
-          and(
-            eq(schema.categories.id, categoryId),
-            eq(schema.categories.orgId, org.id),
-          ),
-        )
-        .limit(1)
-
-      if (!category) {
-        throw new NotFoundError('Category not found')
-      }
+      const category = await getCategoryService({
+        organizationId: org.id,
+        categoryId,
+      })
 
       return {
         category,

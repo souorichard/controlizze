@@ -83,13 +83,10 @@ export const recurrenceResponseSchema = z.object({
 })
 
 export function formatRecurrence(
-  recurrence: Omit<z.infer<typeof recurrenceResponseSchema>, 'isScheduleEnded'>,
+  recurrence: z.infer<typeof recurrenceResponseSchema>,
 ) {
   return {
     ...recurrence,
     amount: centsToReal(recurrence.amount),
-    isScheduleEnded:
-      recurrence.endDate !== null &&
-      recurrence.nextExecutionDate > recurrence.endDate,
   }
 }

@@ -1,11 +1,7 @@
-import { and, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
-import { calculateNextExecutionDate } from '../../../services/recurrences/calculate-next-execution-date.ts'
+import { createRecurrence as createRecurrenceService } from '../../../services/recurrences/create-recurrence.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { BadRequestError } from '../../errors/bad-request-error.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import { createRecurrenceBodySchema } from './recurrence-schemas.ts'
@@ -44,96 +40,12 @@ export const createRecurrence: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      const {
-        title,
-        description,
-        type,
-        categoryId,
-        amount: amountInCents,
+      const { status, ...details } = request.body
+      const recurrence = await createRecurrenceService({
+        organizationId: org.id,
+        userId,
         status,
-        frequency,
-        interval,
-        startDate,
-        endDate,
-      } = request.body
-
-      const [category] = await db
-        .select({
-          id: schema.categories.id,
-        })
-        .from(schema.categories)
-        .where(
-          and(
-            eq(schema.categories.id, categoryId),
-            eq(schema.categories.orgId, org.id),
-          ),
-        )
-        .limit(1)
-
-      if (!category) {
-        throw new BadRequestError('Category not found')
-      }
-
-      const recurrence = await db.transaction(async (tx) => {
-        const now = new Date()
-        const shouldCreateFirstTransaction =
-          status === 'active' && startDate <= now
-
-        let nextExecutionDate = startDate
-        try {
-          const following = calculateNextExecutionDate({
-            date: startDate,
-            frequency,
-            interval,
-          })
-          if (shouldCreateFirstTransaction) nextExecutionDate = following
-        } catch (error) {
-          if (error instanceof RangeError) {
-            throw new BadRequestError(
-              'Recurrence exceeds the supported date range',
-            )
-          }
-          throw error
-        }
-
-        const [createdRecurrence] = await tx
-          .insert(schema.recurrences)
-          .values({
-            title,
-            description,
-            type,
-            categoryId,
-            amount: amountInCents,
-            status,
-            frequency,
-            interval,
-            startDate,
-            endDate: endDate ?? null,
-            lastGeneratedAt: shouldCreateFirstTransaction ? startDate : null,
-            nextExecutionDate,
-            ownerId: userId,
-            orgId: org.id,
-          })
-          .returning({
-            id: schema.recurrences.id,
-          })
-
-        if (shouldCreateFirstTransaction) {
-          await tx.insert(schema.transactions).values({
-            title,
-            description,
-            type,
-            categoryId,
-            amount: amountInCents,
-            status: 'pending',
-            transactionDate: startDate,
-            recurrenceId: createdRecurrence.id,
-            ownerId: userId,
-            orgId: org.id,
-          })
-        }
-
-        return createdRecurrence
+        details,
       })
 
       return reply.status(201).send({

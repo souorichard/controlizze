@@ -106,7 +106,10 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
         status: 'paid',
       })
 
-    expect(response.status).toBe(401)
+    expect(response.status).toBe(403)
+    expect(response.body).toEqual({
+      message: 'You do not have permission to update this transaction',
+    })
   })
 
   it('should not be able to update a non existing transaction', async () => {
@@ -132,16 +135,24 @@ describe('PUT /orgs/:slug/transactions/:transactionId', () => {
     expect(response.status).toBe(404)
   })
 
-  it('should not be able to update a transaction without authentication', async () => {
-    const response = await supertest(app.server)
-      .put('/orgs/any-slug/transactions/00000000-0000-0000-0000-000000000000')
-      .send({
-        title: 'Updated',
-        type: 'expense',
-        categoryId: '00000000-0000-0000-0000-000000000000',
-        amount: 200,
-        status: 'paid',
-      })
+  it.each([
+    { scenario: 'without authentication' },
+    { scenario: 'with an invalid token', token: 'invalid-token' },
+  ])('should not be able to update a transaction $scenario', async ({
+    token,
+  }) => {
+    const request = supertest(app.server).put(
+      '/orgs/any-slug/transactions/00000000-0000-0000-0000-000000000000',
+    )
+    if (token) request.set('Authorization', `Bearer ${token}`)
+
+    const response = await request.send({
+      title: 'Updated',
+      type: 'expense',
+      categoryId: '00000000-0000-0000-0000-000000000000',
+      amount: 200,
+      status: 'paid',
+    })
 
     expect(response.status).toBe(401)
   })

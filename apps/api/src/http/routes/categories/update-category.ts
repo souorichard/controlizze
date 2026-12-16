@@ -1,11 +1,7 @@
-import { and, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
-import { createSlug } from '../../../utils/create-slug.ts'
+import { updateCategory as updateCategoryService } from '../../../services/categories/update-category.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { NotFoundError } from '../../errors/not-found-error.ts'
 import { UnauthorizedError } from '../../errors/unauthorized-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 
@@ -46,36 +42,12 @@ export const updateCategory: FastifyPluginAsyncZod = async (app) => {
       }
 
       const { name, color } = request.body
-
-      const [category] = await db
-        .select({
-          id: schema.categories.id,
-        })
-        .from(schema.categories)
-        .where(
-          and(
-            eq(schema.categories.id, categoryId),
-            eq(schema.categories.orgId, org.id),
-          ),
-        )
-
-      if (!category) {
-        throw new NotFoundError('Category not found')
-      }
-
-      await db
-        .update(schema.categories)
-        .set({
-          name,
-          slug: createSlug(name),
-          color,
-        })
-        .where(
-          and(
-            eq(schema.categories.id, categoryId),
-            eq(schema.categories.orgId, org.id),
-          ),
-        )
+      await updateCategoryService({
+        organizationId: org.id,
+        categoryId,
+        name,
+        color,
+      })
 
       return reply.status(204).send()
     },
