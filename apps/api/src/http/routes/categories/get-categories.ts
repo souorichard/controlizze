@@ -40,11 +40,13 @@ export const getCategories: FastifyPluginAsyncZod = async (app) => {
                 incomesCount: z.number().int().nonnegative(),
                 expensesCount: z.number().int().nonnegative(),
                 isLastUsed: z.boolean(),
-                owner: z.object({
-                  id: z.uuid(),
-                  name: z.string().nullable(),
-                  avatarUrl: z.url().nullable(),
-                }),
+                owner: z
+                  .object({
+                    id: z.uuid(),
+                    name: z.string().nullable(),
+                    avatarUrl: z.url().nullable(),
+                  })
+                  .nullable(),
                 createdAt: z.date(),
               }),
             ),

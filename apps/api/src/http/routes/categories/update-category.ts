@@ -51,6 +51,7 @@ export const updateCategory: FastifyPluginAsyncZod = async (app) => {
       await updateCategoryService({
         organizationId: org.id,
         categoryId,
+        userId,
         name,
         color,
       })

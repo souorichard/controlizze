@@ -1,6 +1,7 @@
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 import { createSlug } from '../../utils/create-slug.ts'
+import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
 
 interface CreateCategoryOptions
   extends Pick<typeof schema.categories.$inferSelect, 'name' | 'color'> {
@@ -14,16 +15,19 @@ export async function createCategory({
   name,
   color,
 }: CreateCategoryOptions) {
-  const [category] = await db
-    .insert(schema.categories)
-    .values({
-      name,
-      slug: createSlug(name),
-      color,
-      ownerId: userId,
-      orgId: organizationId,
-    })
-    .returning({ id: schema.categories.id })
+  return db.transaction(async (tx) => {
+    await lockFinancialOrganization(tx, organizationId, userId)
+    const [category] = await tx
+      .insert(schema.categories)
+      .values({
+        name,
+        slug: createSlug(name),
+        color,
+        ownerId: userId,
+        orgId: organizationId,
+      })
+      .returning({ id: schema.categories.id })
 
-  return category
+    return category
+  })
 }

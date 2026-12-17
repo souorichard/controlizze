@@ -22,6 +22,7 @@ export async function generateRecurrences() {
   const candidates = await db
     .select({
       id: schema.recurrences.id,
+      orgId: schema.recurrences.orgId,
       nextExecutionDate: schema.recurrences.nextExecutionDate,
     })
     .from(schema.recurrences)
@@ -40,6 +41,14 @@ export async function generateRecurrences() {
 
     try {
       processed += await db.transaction(async (tx) => {
+        const [organization] = await tx
+          .select({ id: schema.organizations.id })
+          .from(schema.organizations)
+          .where(eq(schema.organizations.id, candidate.orgId))
+          .for('share', { skipLocked: true })
+
+        if (!organization) return 0
+
         const [recurrence] = await tx
           .select()
           .from(schema.recurrences)

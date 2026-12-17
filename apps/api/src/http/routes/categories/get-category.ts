@@ -28,11 +28,13 @@ export const getCategory: FastifyPluginAsyncZod = async (app) => {
               name: z.string(),
               slug: z.string(),
               color: z.string(),
-              owner: z.object({
-                id: z.uuid(),
-                name: z.string().nullable(),
-                avatarUrl: z.url().nullable(),
-              }),
+              owner: z
+                .object({
+                  id: z.uuid(),
+                  name: z.string().nullable(),
+                  avatarUrl: z.url().nullable(),
+                })
+                .nullable(),
               createdAt: z.date(),
             }),
           }),

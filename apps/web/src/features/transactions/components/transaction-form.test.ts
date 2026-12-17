@@ -60,7 +60,7 @@ const existingTransaction: Transaction = {
   id: 'transaction-1',
   category: null,
   description: null,
-  owner: { id: 'user-1', name: null, avatarUrl: null },
+  owner: null,
   createdAt: '2026-12-04',
 }
 

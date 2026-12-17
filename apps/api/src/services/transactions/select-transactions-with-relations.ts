@@ -27,5 +27,5 @@ export function selectTransactionsWithRelations() {
     })
     .from(transactions)
     .leftJoin(categories, eq(transactions.categoryId, categories.id))
-    .innerJoin(users, eq(transactions.ownerId, users.id))
+    .leftJoin(users, eq(transactions.ownerId, users.id))
 }

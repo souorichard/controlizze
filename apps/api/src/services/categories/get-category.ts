@@ -27,7 +27,7 @@ export async function getCategory({
       createdAt: categories.createdAt,
     })
     .from(categories)
-    .innerJoin(users, eq(categories.ownerId, users.id))
+    .leftJoin(users, eq(categories.ownerId, users.id))
     .where(
       and(eq(categories.id, categoryId), eq(categories.orgId, organizationId)),
     )

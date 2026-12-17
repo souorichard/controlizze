@@ -36,6 +36,6 @@ export interface Recurrence {
     id: string
     name: string | null
     avatarUrl: string | null
-  }
+  } | null
   createdAt: string
 }

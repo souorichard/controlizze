@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import {
   index,
   integer,
@@ -39,9 +40,7 @@ export const recurrences = pgTable(
     nextExecutionDate: timestamp({ withTimezone: true }).notNull(),
     lastGeneratedAt: timestamp({ withTimezone: true }),
 
-    ownerId: uuid()
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+    ownerId: uuid().references(() => users.id, { onDelete: 'set null' }),
 
     orgId: uuid()
       .notNull()
@@ -50,6 +49,9 @@ export const recurrences = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index('recurrences_owner_id_idx')
+      .on(table.ownerId)
+      .where(sql`${table.ownerId} is not null`),
     index('recurrences_org_id_idx').on(table.orgId),
     index('recurrences_status_next_execution_date_idx').on(
       table.status,

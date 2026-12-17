@@ -32,7 +32,7 @@ export function selectRecurrencesWithRelations() {
     })
     .from(recurrences)
     .leftJoin(categories, eq(recurrences.categoryId, categories.id))
-    .innerJoin(users, eq(recurrences.ownerId, users.id))
+    .leftJoin(users, eq(recurrences.ownerId, users.id))
 }
 
 type RecurrenceWithRelations = Awaited<

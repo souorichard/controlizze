@@ -222,3 +222,14 @@ Mantenha a resposta objetiva e evite repetir informações desnecessárias.
 - Não reverta alterações realizadas pelo usuário.
 - Preserve alterações existentes no working tree.
 - Utilize Conventional Commits em inglês quando solicitado a sugerir mensagens de commit.
+
+## Simplicity and maintainability
+
+- Prefer the simplest solution that satisfies the current requirements.
+- Avoid premature abstractions and speculative optimizations.
+- Introduce new layers only when they provide a clear benefit.
+- Keep implementations proportional to the actual problem.
+- Prefer small, focused changes over broad refactoring.
+- Preserve security, authorization and financial integrity.
+- Report unrelated improvements separately without expanding the task.
+- Follow existing patterns when they remain appropriate.

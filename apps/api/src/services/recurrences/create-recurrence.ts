@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 import { BadRequestError } from '../../http/errors/bad-request-error.ts'
+import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
 import { calculateNextExecutionDate } from './calculate-next-execution-date.ts'
 import type {
   RecurrenceDetails,
@@ -22,22 +23,21 @@ export async function createRecurrence({
   details,
 }: CreateRecurrenceOptions) {
   const { categoryId, startDate, frequency, interval, endDate } = details
-  const [category] = await db
-    .select({ id: schema.categories.id })
-    .from(schema.categories)
-    .where(
-      and(
-        eq(schema.categories.id, categoryId),
-        eq(schema.categories.orgId, organizationId),
-      ),
-    )
-    .limit(1)
-
-  if (!category) {
-    throw new BadRequestError('Category not found')
-  }
-
   return db.transaction(async (tx) => {
+    await lockFinancialOrganization(tx, organizationId, userId)
+    const [category] = await tx
+      .select({ id: schema.categories.id })
+      .from(schema.categories)
+      .where(
+        and(
+          eq(schema.categories.id, categoryId),
+          eq(schema.categories.orgId, organizationId),
+        ),
+      )
+      .limit(1)
+
+    if (!category) throw new BadRequestError('Category not found')
+
     const now = new Date()
     const shouldCreateFirstTransaction = status === 'active' && startDate <= now
 

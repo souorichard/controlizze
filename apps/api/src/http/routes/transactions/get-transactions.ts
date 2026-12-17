@@ -54,11 +54,13 @@ export const getTransactions: FastifyPluginAsyncZod = async (app) => {
                 amount: z.number(),
                 status: statusSchema,
                 transactionDate: z.date(),
-                owner: z.object({
-                  id: z.uuid(),
-                  name: z.string().nullable(),
-                  avatarUrl: z.url().nullable(),
-                }),
+                owner: z
+                  .object({
+                    id: z.uuid(),
+                    name: z.string().nullable(),
+                    avatarUrl: z.url().nullable(),
+                  })
+                  .nullable(),
                 createdAt: z.date(),
               }),
             ),

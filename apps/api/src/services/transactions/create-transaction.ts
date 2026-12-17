@@ -1,5 +1,6 @@
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
+import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
 import type {
   TransactionDetails,
   TransactionRecord,
@@ -19,18 +20,21 @@ export async function createTransaction({
   status,
   details,
 }: CreateTransactionOptions) {
-  await validateTransactionRelations(db, organizationId, details)
+  return db.transaction(async (tx) => {
+    await lockFinancialOrganization(tx, organizationId, userId)
+    await validateTransactionRelations(tx, organizationId, details)
 
-  const [transaction] = await db
-    .insert(schema.transactions)
-    .values({
-      ...details,
-      status,
-      transactionDate: details.transactionDate ?? new Date(),
-      ownerId: userId,
-      orgId: organizationId,
-    })
-    .returning({ id: schema.transactions.id })
+    const [transaction] = await tx
+      .insert(schema.transactions)
+      .values({
+        ...details,
+        status,
+        transactionDate: details.transactionDate ?? new Date(),
+        ownerId: userId,
+        orgId: organizationId,
+      })
+      .returning({ id: schema.transactions.id })
 
-  return transaction
+    return transaction
+  })
 }

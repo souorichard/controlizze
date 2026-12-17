@@ -5,6 +5,7 @@ import { schema } from '../../db/schema/index.ts'
 import { ForbiddenError } from '../../http/errors/forbidden-error.ts'
 import { NotFoundError } from '../../http/errors/not-found-error.ts'
 import { getUserPermissions } from '../../utils/get-user-permissions.ts'
+import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
 
 interface DeleteTransactionOptions {
   organizationId: string
@@ -24,24 +25,27 @@ export async function deleteTransaction({
     eq(schema.transactions.id, transactionId),
     eq(schema.transactions.orgId, organizationId),
   )
-  const [transaction] = await db
-    .select({
-      id: schema.transactions.id,
-      ownerId: schema.transactions.ownerId,
-    })
-    .from(schema.transactions)
-    .where(target)
-    .limit(1)
+  await db.transaction(async (tx) => {
+    await lockFinancialOrganization(tx, organizationId, userId)
+    const [transaction] = await tx
+      .select({
+        id: schema.transactions.id,
+        ownerId: schema.transactions.ownerId,
+      })
+      .from(schema.transactions)
+      .where(target)
+      .for('update')
 
-  if (!transaction) {
-    throw new NotFoundError('Transaction not found')
-  }
+    if (!transaction) {
+      throw new NotFoundError('Transaction not found')
+    }
 
-  if (cannot('delete', transactionSchema.parse(transaction))) {
-    throw new ForbiddenError(
-      'You do not have permission to delete this transaction',
-    )
-  }
+    if (cannot('delete', transactionSchema.parse(transaction))) {
+      throw new ForbiddenError(
+        'You do not have permission to delete this transaction',
+      )
+    }
 
-  await db.delete(schema.transactions).where(target)
+    await tx.delete(schema.transactions).where(target)
+  })
 }

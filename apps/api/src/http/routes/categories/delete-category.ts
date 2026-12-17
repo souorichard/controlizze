@@ -1,8 +1,6 @@
-import { and, eq } from 'drizzle-orm'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { db } from '../../../db/index.ts'
-import { schema } from '../../../db/schema/index.ts'
+import { deleteCategory as deleteCategoryService } from '../../../services/categories/delete-category.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -45,14 +43,7 @@ export const deleteCategory: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      await db
-        .delete(schema.categories)
-        .where(
-          and(
-            eq(schema.categories.id, categoryId),
-            eq(schema.categories.orgId, org.id),
-          ),
-        )
+      await deleteCategoryService(org.id, categoryId, userId)
 
       return reply.status(204).send()
     },

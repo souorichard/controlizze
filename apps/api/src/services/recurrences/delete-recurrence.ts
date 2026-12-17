@@ -5,6 +5,7 @@ import { schema } from '../../db/schema/index.ts'
 import { ForbiddenError } from '../../http/errors/forbidden-error.ts'
 import { NotFoundError } from '../../http/errors/not-found-error.ts'
 import { getUserPermissions } from '../../utils/get-user-permissions.ts'
+import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
 
 interface DeleteRecurrenceOptions {
   organizationId: string
@@ -24,24 +25,27 @@ export async function deleteRecurrence({
     eq(schema.recurrences.id, recurrenceId),
     eq(schema.recurrences.orgId, organizationId),
   )
-  const [recurrence] = await db
-    .select({
-      id: schema.recurrences.id,
-      ownerId: schema.recurrences.ownerId,
-    })
-    .from(schema.recurrences)
-    .where(target)
-    .limit(1)
+  await db.transaction(async (tx) => {
+    await lockFinancialOrganization(tx, organizationId, userId)
+    const [recurrence] = await tx
+      .select({
+        id: schema.recurrences.id,
+        ownerId: schema.recurrences.ownerId,
+      })
+      .from(schema.recurrences)
+      .where(target)
+      .for('update')
 
-  if (!recurrence) {
-    throw new NotFoundError('Recurrence not found')
-  }
+    if (!recurrence) {
+      throw new NotFoundError('Recurrence not found')
+    }
 
-  if (cannot('delete', recurrenceSchema.parse(recurrence))) {
-    throw new ForbiddenError(
-      'You do not have permission to delete this recurrence',
-    )
-  }
+    if (cannot('delete', recurrenceSchema.parse(recurrence))) {
+      throw new ForbiddenError(
+        'You do not have permission to delete this recurrence',
+      )
+    }
 
-  await db.delete(schema.recurrences).where(target)
+    await tx.delete(schema.recurrences).where(target)
+  })
 }

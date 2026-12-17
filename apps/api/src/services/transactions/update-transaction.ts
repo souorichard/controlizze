@@ -5,6 +5,7 @@ import { schema } from '../../db/schema/index.ts'
 import { ForbiddenError } from '../../http/errors/forbidden-error.ts'
 import { NotFoundError } from '../../http/errors/not-found-error.ts'
 import { getUserPermissions } from '../../utils/get-user-permissions.ts'
+import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
 import type {
   TransactionDetails,
   TransactionRecord,
@@ -35,6 +36,7 @@ export async function updateTransaction({
   )
 
   await db.transaction(async (tx) => {
+    await lockFinancialOrganization(tx, organizationId, userId)
     const [transaction] = await tx
       .select({
         id: schema.transactions.id,

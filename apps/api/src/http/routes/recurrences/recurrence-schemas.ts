@@ -74,11 +74,13 @@ export const recurrenceResponseSchema = z.object({
   nextExecutionDate: z.date(),
   lastGeneratedAt: z.date().nullable(),
   isScheduleEnded: z.boolean(),
-  owner: z.object({
-    id: z.uuid(),
-    name: z.string().nullable(),
-    avatarUrl: z.url().nullable(),
-  }),
+  owner: z
+    .object({
+      id: z.uuid(),
+      name: z.string().nullable(),
+      avatarUrl: z.url().nullable(),
+    })
+    .nullable(),
   createdAt: z.date(),
 })
 

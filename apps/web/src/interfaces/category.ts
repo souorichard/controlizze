@@ -11,6 +11,6 @@ export interface Category {
     id: string
     name: string | null
     avatarUrl: string | null
-  }
+  } | null
   createdAt: string
 }

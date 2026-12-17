@@ -34,12 +34,9 @@ export async function getCategories({
         slug: categories.slug,
         color: categories.color,
         createdAt: categories.createdAt,
-        ownerId: sql<string>`${users.id}`.as('owner_id'),
-        ownerName: sql<string | null>`${users.name}`.as('owner_name'),
-        ownerAvatarUrl: users.avatarUrl,
+        ownerId: categories.ownerId,
       })
       .from(categories)
-      .innerJoin(users, eq(categories.ownerId, users.id))
       .where(filters)
       .orderBy(desc(categories.createdAt), desc(categories.id))
       .limit(perPage)
@@ -102,14 +99,15 @@ export async function getCategories({
       expensesCount: expensesCount.mapWith(Number),
       isLastUsed: sql<boolean>`coalesce(${pageCategories.id} = (${lastUsedCategory}), false)`,
       owner: {
-        id: pageCategories.ownerId,
-        name: pageCategories.ownerName,
-        avatarUrl: pageCategories.ownerAvatarUrl,
+        id: users.id,
+        name: users.name,
+        avatarUrl: users.avatarUrl,
       },
       createdAt: pageCategories.createdAt,
     })
     .from(pageCategories)
     .leftJoin(usage, eq(usage.categoryId, pageCategories.id))
+    .leftJoin(users, eq(pageCategories.ownerId, users.id))
     .orderBy(desc(pageCategories.createdAt), desc(pageCategories.id))
 
   console.log(rows)
