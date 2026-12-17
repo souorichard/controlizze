@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { deleteTransaction } from './delete-transaction'
 import { updateTransaction } from './update-transaction'
+import { updateTransactionStatus } from './update-transaction-status'
 
 const { fetchUpstream } = vi.hoisted(() => ({
   fetchUpstream: vi.fn<typeof globalThis.fetch>(),
@@ -35,11 +36,20 @@ const changes = {
 const mutations = [
   {
     method: 'PUT',
+    suffix: '',
     body: changes,
     execute: () => updateTransaction({ ...target, ...changes }),
   },
   {
+    method: 'PATCH',
+    suffix: '/status',
+    body: { status: changes.status },
+    execute: () =>
+      updateTransactionStatus({ ...target, status: changes.status }),
+  },
+  {
     method: 'DELETE',
+    suffix: '',
     body: null,
     execute: () => deleteTransaction(target),
   },
@@ -51,6 +61,7 @@ beforeEach(() => {
 
 test.each(mutations)('$method resolves without a body on 204', async ({
   method,
+  suffix,
   body,
   execute,
 }) => {
@@ -70,7 +81,7 @@ test.each(mutations)('$method resolves without a body on 204', async ({
   expect(fetchUpstream).toHaveBeenCalledOnce()
   expect(received).toEqual({
     method,
-    url: `https://api.example.test/orgs/${target.org}/transactions/${target.transactionId}`,
+    url: `https://api.example.test/orgs/${target.org}/transactions/${target.transactionId}${suffix}`,
     body,
   })
 })

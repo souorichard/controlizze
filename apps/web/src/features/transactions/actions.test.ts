@@ -1,7 +1,13 @@
+import { HTTPError } from 'ky'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { createTransaction } from '@/http/transactions/create-transaction'
 import { getTransactions } from '@/http/transactions/get-transactions'
-import { createTransactionAction, getTransactionsAction } from './actions'
+import { updateTransactionStatus } from '@/http/transactions/update-transaction-status'
+import {
+  createTransactionAction,
+  getTransactionsAction,
+  updateTransactionStatusAction,
+} from './actions'
 
 vi.mock('@/http/transactions/create-transaction', () => ({
   createTransaction: vi.fn(),
@@ -14,6 +20,9 @@ vi.mock('@/http/transactions/get-transactions', () => ({
 }))
 vi.mock('@/http/transactions/update-transaction', () => ({
   updateTransaction: vi.fn(),
+}))
+vi.mock('@/http/transactions/update-transaction-status', () => ({
+  updateTransactionStatus: vi.fn(),
 }))
 vi.mock('@/utils/auth', () => ({
   getCurrentOrg: async () => '[slug]',
@@ -70,5 +79,42 @@ test('creates a transaction for the supplied organization', async () => {
     org: 'workshop',
     categoryId,
     ...transaction,
+  })
+})
+
+test('updates only the status using the supplied organization', async () => {
+  vi.mocked(updateTransactionStatus).mockResolvedValueOnce(undefined)
+
+  await expect(
+    updateTransactionStatusAction('workshop', 'transaction-1', 'paid'),
+  ).resolves.toEqual({
+    success: true,
+    message: 'Successfully updated transaction status',
+  })
+  expect(updateTransactionStatus).toHaveBeenCalledExactlyOnceWith({
+    org: 'workshop',
+    transactionId: 'transaction-1',
+    status: 'paid',
+  })
+})
+
+test('returns the API error in the existing action format', async () => {
+  const { default: ky } = await import('ky')
+  const api = ky.create({
+    fetch: async () =>
+      Response.json({ message: 'Permission denied' }, { status: 403 }),
+  })
+  const error: unknown = await api
+    .patch('https://api.example.test')
+    .catch((error) => error)
+  expect(error).toBeInstanceOf(HTTPError)
+  vi.mocked(updateTransactionStatus).mockRejectedValueOnce(error)
+
+  await expect(
+    updateTransactionStatusAction('workshop', 'transaction-1', 'canceled'),
+  ).resolves.toEqual({
+    success: false,
+    message: 'Permission denied',
+    status: 403,
   })
 })

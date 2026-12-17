@@ -10,6 +10,7 @@ import {
 } from '@/components/container'
 import { Button } from '@/components/ui/button'
 import { TransactionView } from '@/features/transactions/components/transaction-view'
+import { getOrganizationAccess } from '@/utils/auth'
 
 export const metadata: Metadata = {
   title: 'Transactions',
@@ -25,6 +26,7 @@ export default async function TransactionsPage({
   params,
 }: TransactionsPageProps) {
   const { slug: org } = await params
+  const { membership } = await getOrganizationAccess(org)
 
   return (
     <ContainerContent>
@@ -52,7 +54,9 @@ export default async function TransactionsPage({
         </Button>
       </ContainerContentHeader>
 
-      <TransactionView />
+      <TransactionView
+        actor={{ id: membership.userId, role: membership.role }}
+      />
     </ContainerContent>
   )
 }

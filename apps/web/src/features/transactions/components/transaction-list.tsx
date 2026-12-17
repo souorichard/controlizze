@@ -1,3 +1,8 @@
+import {
+  defineAbilityFor,
+  transactionSchema,
+  type User,
+} from '@controlizze/rbac'
 import { CircleAlert } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Card, CardContent } from '@/components/card'
@@ -14,12 +19,14 @@ import type { Transaction } from '@/interfaces/transaction'
 import { TransactionActions } from './transaction-actions'
 
 interface TransactionListProps extends ComponentProps<'div'> {
+  actor: User
   transactions: Transaction[] | undefined
   isLoading?: boolean
   isError?: boolean
 }
 
 export function TransactionList({
+  actor,
   className,
   transactions,
   isLoading,
@@ -27,6 +34,7 @@ export function TransactionList({
   ...props
 }: TransactionListProps) {
   const isEmpty = !isLoading && !isError && transactions?.length === 0
+  const { can } = defineAbilityFor(actor)
 
   return (
     <Card className={className} {...props}>
@@ -58,13 +66,28 @@ export function TransactionList({
           </ContentState>
         ) : (
           <List>
-            {transactions?.map((transaction) => (
-              <TransactionListItem
-                key={transaction.id}
-                transaction={transaction}
-                actions={<TransactionActions transactionId={transaction.id} />}
-              />
-            ))}
+            {transactions?.map((transaction) => {
+              const subject = transactionSchema.safeParse({
+                id: transaction.id,
+                ownerId: transaction.owner?.id ?? null,
+              })
+
+              return (
+                <TransactionListItem
+                  key={transaction.id}
+                  transaction={transaction}
+                  actions={
+                    subject.success &&
+                    can('update', subject.data) && (
+                      <TransactionActions
+                        transactionId={transaction.id}
+                        transactionStatus={transaction.status}
+                      />
+                    )
+                  }
+                />
+              )
+            })}
           </List>
         )}
       </CardContent>
