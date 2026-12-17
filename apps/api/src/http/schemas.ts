@@ -18,19 +18,24 @@ export const forbiddenResponseSchema = errorMessageSchema.describe(
   'The authenticated user does not have permission',
 )
 
-const amountValueSchema = z
-  .union([z.number(), z.string().trim().min(1, 'Enter a valid amount')], {
-    error: 'Enter a valid amount',
-  })
-  .pipe(z.coerce.number({ error: 'Enter a valid amount' }))
+const minimumAmountSchema = z.number().min(0.01, 'Amount must be at least 0.01')
 
-const convertAmountToCents = z.number().transform(realToCents).pipe(z.int32())
-
-export const amountInCentsSchema = amountValueSchema.pipe(convertAmountToCents)
-
-export const recurrenceAmountInCentsSchema = amountValueSchema
-  .pipe(z.number().min(0.01, 'Amount must be at least 0.01'))
-  .pipe(convertAmountToCents)
+export const amountInCentsSchema = z
+  .union(
+    [
+      minimumAmountSchema,
+      z
+        .string()
+        .trim()
+        .min(1, 'Enter a valid amount')
+        .describe('Numeric string representing an amount of at least 0.01')
+        .pipe(z.coerce.number({ error: 'Enter a valid amount' }))
+        .pipe(minimumAmountSchema),
+    ],
+    { error: 'Enter a valid amount' },
+  )
+  .transform(realToCents)
+  .pipe(z.int32())
 
 const transactionDateString = z.string().refine((value) => {
   const text = value.trim()

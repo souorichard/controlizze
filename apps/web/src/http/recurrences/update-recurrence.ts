@@ -22,6 +22,7 @@ interface UpdateRecurrenceRequest {
 
 export async function updateRecurrence({
   org,
+  recurrenceId,
   title,
   description,
   type,
@@ -33,7 +34,7 @@ export async function updateRecurrence({
   startDate,
   endDate,
 }: UpdateRecurrenceRequest): Promise<void> {
-  await api.post(`orgs/${org}/recurrences`, {
+  await api.put(`orgs/${org}/recurrences/${recurrenceId}`, {
     json: {
       title,
       description,
@@ -44,7 +45,7 @@ export async function updateRecurrence({
       frequency,
       interval,
       startDate,
-      endDate,
+      endDate: endDate?.trim() ? endDate : undefined,
     },
   })
 }

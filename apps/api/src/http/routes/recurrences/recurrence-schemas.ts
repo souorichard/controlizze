@@ -1,8 +1,8 @@
 import z from 'zod'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import {
+  amountInCentsSchema,
   frequencySchema,
-  recurrenceAmountInCentsSchema,
   recurrenceDateSchema,
   recurrenceIntervalSchema,
   recurrenceStatusSchema,
@@ -16,7 +16,7 @@ const recurrenceBodyFields = {
   description: z.string().nullable().optional(),
   type: typeSchema,
   categoryId: z.uuid(),
-  amount: recurrenceAmountInCentsSchema,
+  amount: amountInCentsSchema,
   status: recurrenceStatusSchema,
   frequency: frequencySchema,
   interval: recurrenceIntervalSchema,

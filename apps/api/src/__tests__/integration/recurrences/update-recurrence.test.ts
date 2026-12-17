@@ -28,11 +28,13 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
     await app.close()
   })
 
-  it('should be able to update a recurrence as OWNER', async () => {
+  it('updates the existing recurrence without creating transactions as OWNER', async () => {
     const user = await makeUser()
     const org = await makeOrganization(user.id)
     const category = await makeCategory(user.id, org.id)
-    const recurrence = await makeRecurrence(user.id, org.id, category.id)
+    const recurrence = await makeRecurrence(user.id, org.id, category.id, {
+      endDate: new Date('2100-08-01T12:00:00Z'),
+    })
 
     const token = await authenticate(app)
 
@@ -51,6 +53,14 @@ describe('PUT /orgs/:slug/recurrences/:recurrenceId', () => {
       })
 
     expect(response.status).toBe(204)
+    expect(await db.select().from(schema.recurrences)).toEqual([
+      expect.objectContaining({
+        id: recurrence.id,
+        title: 'Updated Salary',
+        endDate: null,
+      }),
+    ])
+    expect(await db.select().from(schema.transactions)).toEqual([])
   })
 
   it('recalculates the next execution when the schedule changes', async () => {

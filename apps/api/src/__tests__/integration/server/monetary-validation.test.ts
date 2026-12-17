@@ -69,13 +69,11 @@ it.each([
       .from(table)
       .orderBy(asc(table.id))
 
-  const validAmounts: [number | string, number][] = [
+  const validAmounts = [
     ['21474836.474', 2_147_483_647],
     [0.01, 1],
-  ]
-  if (!recurrence) {
-    validAmounts.push([-21_474_836.484, -2_147_483_648], [-12.345, -1234])
-  }
+    [' 1e-2 ', 1],
+  ] as const
 
   for (const [amount, cents] of validAmounts) {
     const response = await request(amount)
@@ -85,10 +83,17 @@ it.each([
   }
 
   const before = await persistedAmounts()
-  const invalidAmounts = [21_474_836.475, -21_474_836.49, 1e308]
-  if (recurrence) {
-    invalidAmounts.push(-21_474_836.484, -12.345, 0, 0.009)
-  }
+  const invalidAmounts = [
+    21_474_836.475,
+    1e308,
+    -21_474_836.49,
+    -12.345,
+    '-0.01',
+    0,
+    '0',
+    0.009,
+    '0.009',
+  ]
 
   for (const amount of invalidAmounts) {
     const response = await request(amount)

@@ -67,6 +67,9 @@ it.each([
         '  ',
         'R$ 10',
         'Infinity',
+        -1,
+        0,
+        0.009,
         21_474_836.476,
         -21_474_836.486,
       ],
@@ -109,7 +112,7 @@ it.each([
 it.each([
   'POST',
   'PUT',
-] as const)('preserves supported formats, rounding, signed bounds and date omission on %s', async (method) => {
+] as const)('preserves supported formats, rounding, positive bounds and date omission on %s', async (method) => {
   const { existing, send } = await setup(method)
 
   for (const { payload, cents, date } of [
@@ -120,10 +123,10 @@ it.each([
     },
     {
       payload: {
-        amount: -21_474_836.48,
+        amount: 0.01,
         transactionDate: '2026-06-23T09:00:00-03:00',
       },
-      cents: -2_147_483_648,
+      cents: 1,
       date: '2026-06-23T12:00:00.000Z',
     },
     {
@@ -132,8 +135,8 @@ it.each([
       date: '1970-01-01T00:00:00.000Z',
     },
     {
-      payload: { amount: 0, transactionDate: 'Mon, 10 Jun 2024 12:00:00 GMT' },
-      cents: 0,
+      payload: { amount: 10, transactionDate: 'Mon, 10 Jun 2024 12:00:00 GMT' },
+      cents: 1000,
       date: '2024-06-10T12:00:00.000Z',
     },
     { payload: { amount: 12.5 }, cents: 1250, date: undefined },
@@ -178,7 +181,15 @@ it('documents accepted monetary and date input types for the financial write rou
       expect.objectContaining({ type: 'number' }),
       expect.objectContaining({ type: 'string' }),
     ])
-    expect(schema.properties.amount.anyOf).toEqual(numericOrString)
+    expect(schema.properties.amount.anyOf).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: 'number', minimum: 0.01 }),
+        expect.objectContaining({
+          type: 'string',
+          description: 'Numeric string representing an amount of at least 0.01',
+        }),
+      ]),
+    )
     if (path.includes('/transactions/')) {
       expect(schema.properties.transactionDate.anyOf).toEqual(numericOrString)
       expect(schema.required).not.toContain('transactionDate')

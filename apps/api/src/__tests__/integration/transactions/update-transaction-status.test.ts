@@ -112,6 +112,30 @@ it('preserves a legacy transaction without a category or a recurrence in its org
   })
 })
 
+it.each([
+  0, -100,
+])('updates status without revalidating the legacy amount %i', async (amount) => {
+  const { owner, org, category, token } = await setupOrganization()
+  const transaction = await makeTransaction(owner.id, org.id, {
+    amount,
+    categoryId: category.id,
+    status: 'pending',
+  })
+
+  const response = await changeStatus(
+    org.slug,
+    transaction.id,
+    { status: 'paid' },
+    token,
+  )
+
+  expect(response.statusCode).toBe(204)
+  expect(await readTransaction(transaction.id)).toEqual({
+    ...transaction,
+    status: 'paid',
+  })
+})
+
 it('returns 204 without rewriting the row when the status is unchanged', async () => {
   const { owner, org, token } = await setupOrganization()
   const transaction = await makeTransaction(owner.id, org.id)

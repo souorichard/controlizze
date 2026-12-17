@@ -28,16 +28,12 @@ Após a aprovação, implemente somente as alterações autorizadas. Caso identi
 
 ## Scope and code quality
 
-- Realize somente as alterações necessárias para atender à solicitação.
-- Evite refatorações fora do escopo.
-- Preserve os comportamentos existentes que não estejam relacionados à alteração.
-- Priorize soluções simples, legíveis e de fácil manutenção.
-- Evite abstrações prematuras e complexidade desnecessária.
-- Reutilize componentes, funções, tipos e utilitários existentes.
-- Evite duplicação de código.
-- Não adicione dependências sem aprovação.
-- Não utilize soluções temporárias para ocultar problemas estruturais.
-- Não adicione comentários que apenas descrevam o que o código já expressa claramente.
+- Aplique KISS e YAGNI. Escolha a solução mais simples que satisfaça o requisito atual e preserve as implementações que já atendem ao problema.
+- Aplique DRY quando dois fluxos realmente compartilham a mesma regra e a extração reduz o esforço de manutenção. Reutilize componentes, tipos e funções existentes quando fizerem sentido no contexto.
+- Evite abstrações prematuras, camadas de repasse e otimizações especulativas. Meça o problema antes de propor mudanças de desempenho, como novos índices.
+- Mantenha as alterações proporcionais ao escopo aprovado. Reporte problemas preexistentes e melhorias não relacionadas separadamente.
+- Preserve segurança, autorização, compatibilidade e integridade financeira. Respeite a aprovação exigida para novas dependências e decisões arquiteturais.
+- Use comentários para registrar decisões ou invariantes que o código sozinho não explica. Evite soluções temporárias que ocultem problemas estruturais.
 
 ## TypeScript
 
@@ -51,16 +47,10 @@ Após a aprovação, implemente somente as alterações autorizadas. Caso identi
 
 ## Frontend
 
-- Preserve os padrões existentes de composição de componentes React.
-- Priorize componentes reutilizáveis e composição em vez de abstrações excessivas.
-- Mantenha a separação de responsabilidades entre componentes, actions, requisições HTTP e regras de negócio.
-- Preserve os padrões existentes de gerenciamento de estado e cache com TanStack Query.
-- Reutilize os componentes compartilhados antes de criar novos.
-- Ao modificar componentes compartilhados, preserve a retrocompatibilidade e o comportamento padrão.
-- Prefira propriedades opcionais quando for necessário estender o comportamento de componentes reutilizáveis.
-- Preserve os estados de loading, error, empty e success.
-- Preserve os mecanismos existentes de retry e refetch.
-- Não altere contratos da API ou server actions quando a solicitação estiver restrita à apresentação visual.
+- Use o Composition Pattern existente. Componha primitivos como `Card` e `List` com `children` e slots, mantendo o conteúdo e as decisões de domínio nas features.
+- Reutilize componentes compartilhados e preserve seu comportamento padrão. Quando precisar estendê-los, prefira propriedades opcionais com uma responsabilidade clara.
+- Preserve os estados de loading, error, empty e success, com o retry ou refetch associado à consulta que falhou. Trate ausência de dados e valores iguais a zero conforme o contrato.
+- Mantenha mudanças de apresentação nos componentes e preserve os contratos e as Server Actions que os atendem.
 
 ### Web architecture
 
@@ -78,13 +68,13 @@ Estas convenções se aplicam a `apps/web`. Para a API e os demais pacotes do mo
 #### Feature boundaries
 
 - Crie uma feature quando houver uma responsabilidade de domínio clara. Agrupe os arquivos que mudam juntos e adicione subdiretórios conforme a necessidade concreta. Use Overview e Organizations como referência para essa organização.
+- Use nomes de arquivos em kebab-case, componentes em PascalCase e funções em camelCase. Nomeie cada arquivo pela responsabilidade que ele concentra, como `category-view.tsx` ou `update-recurrence.ts`.
 - Preserve as fronteiras entre Server Components e Client Components. Use `'use client'` nos pontos que precisam de efeitos, estado interativo ou APIs do navegador. Mantenha módulos que acessam sessão ou variáveis privadas no servidor.
 - Mantenha os imports em uma direção. `app/` compõe features e componentes compartilhados. Features usam os módulos compartilhados e a camada HTTP. Componentes e utilitários compartilhados são independentes de `app/` e das features. Use imports diretos e verifique o grafo ao mover arquivos ou introduzir uma dependência entre features, para evitar ciclos.
-- Componha a interface com as partes existentes de `Card` e `List`. Extraia abstrações quando houver reutilização concreta e uma responsabilidade clara. Mantenha a lógica específica de domínio dentro da feature.
 
 #### Data access
 
-- Use Route Handlers `GET` para consultas disparadas pelo cliente. Declare as operações permitidas explicitamente e reutilize os clientes de `http/`. Em Server Components, chame esses clientes diretamente.
+- Use Route Handlers `GET` para novas consultas disparadas pelo cliente, seguindo os exemplos de Categories e Overview. Declare as operações permitidas e reutilize os clientes de `http/`. Em Server Components, chame esses clientes diretamente. Migre consultas existentes apenas quando fizer parte do escopo.
 - Reserve Server Actions para mutations. Mantenha as actions específicas da feature em `features/<feature>/actions.ts`, com `'use server'`.
 - Trate erros esperados nas Server Actions com o contrato existente. Nos componentes, preserve a mensagem retornada, trate rejeições inesperadas, restaure o loading manual e execute efeitos pós-sucesso separadamente da mutation. Deixe os clientes HTTP e as `queryFn` propagarem erros.
 - Alinhe os tipos de resposta dos clientes HTTP aos contratos da API. Para respostas sem corpo, use `Promise<void>` e aguarde a requisição diretamente, sem chamar `.json()`.
@@ -92,7 +82,8 @@ Estas convenções se aplicam a `apps/web`. Para a API e os demais pacotes do mo
 - Leia a sessão no servidor e encaminhe a autenticação pelo cliente HTTP existente. Passe o slug da organização explicitamente na URL e mantenha a autorização na API.
 - Use `Cache-Control: private, no-store` nas respostas autenticadas gerenciadas pelo TanStack Query e `cache: 'no-store'` na chamada à API. Encaminhe o `AbortSignal` do cliente até a API.
 - Preserve o status HTTP e os cabeçalhos relevantes, incluindo `Retry-After`. Concentre as retentativas no TanStack Query para evitar múltiplas camadas de retry.
-- Inclua a organização nas query keys. Após uma mutation, invalide apenas o prefixo das consultas afetadas na organização, como `['metrics', org]`. Preserve o refetch individual.
+- Inclua na query key a mesma organização e os parâmetros usados pela queryFn. Separe consultas com finalidades distintas, como as opções de categorias e a listagem filtrada. Após uma mutation, invalide somente os prefixos afetados na organização, como `['metrics', org]`, sem atrasar o fechamento do formulário. Preserve o refetch individual.
+- Use React Hook Form e Zod para validação de formulários. Normalize filtros antes de atualizar a URL e reinicie a paginação quando o valor efetivo mudar. Preserve o significado de campos omitidos ao serializar, como `endDate` vazio em Recurrences.
 
 #### Tests
 
@@ -137,19 +128,35 @@ Estas convenções se aplicam a `apps/api`.
 
 ### API architecture and HTTP boundary
 
-- Mantenha a arquitetura Fastify em camadas, organizada por domínio. `http/routes/` concentra schemas de entrada e saída, autenticação, autorização e montagem das respostas. `http/middlewares/` concentra verificações transversais. Use `http/schemas.ts` para schemas HTTP reutilizados por rotas.
-- Organize consultas e processamento de domínio em `services/` quando a extração tiver responsabilidade clara. Services e jobs ficam independentes dos handlers e dos schemas HTTP. `db/` mantém Drizzle, schema e migrations. `jobs/` concentra agendamento e execução, `lib/` integrações externas e `utils/` utilitários compartilhados.
-- Preserve as rotas, métodos, schemas de resposta e regras do domínio. Qualquer alteração de contrato HTTP, schema de banco ou execução de migrations requer aprovação. Mantenha o CORS alinhado aos métodos registrados, incluindo `PUT`, e preserve as políticas de origem, credenciais e headers.
+- Organize a API Fastify por domínio. Handlers em `http/routes/` validam os contratos HTTP, autenticam a requisição, identificam a organização e montam a resposta. `http/middlewares/` concentra verificações transversais. Use `http/schemas.ts` para schemas reutilizados na fronteira HTTP.
+- Coloque em `services/<domínio>/` as consultas, regras de domínio e operações transacionais com responsabilidade própria. Use arquivos e funções correspondentes, como `update-recurrence.ts` e `updateRecurrence`. Derive tipos do Drizzle quando representam dados persistidos. Mantenha services e jobs independentes dos handlers e schemas HTTP.
+- Use `db/` para Drizzle, schema e migrations, `jobs/` para agendamento e execução, `lib/` para integrações externas e `utils/` para utilitários compartilhados.
+- Preserve rotas, métodos, schemas de resposta e regras do domínio. Alterações de contrato HTTP, schema de banco ou execução de migrations requerem aprovação. Mantenha o OpenAPI e os consumidores alinhados ao contrato. Preserve o CORS, incluindo `PUT`, as políticas de origem, credenciais e headers.
 - Use valores em minúsculas para enums de domínio no PostgreSQL, Drizzle, API, Web e pacotes compartilhados. Derive schemas Zod dos `enumValues` do Drizzle quando aplicável e reutilize os valores de papéis definidos pelo RBAC. Mantenha os rótulos de apresentação separados dos valores do contrato. Normalize URLs antigas na entrada do Web e mantenha filtros ausentes opcionais.
-- Valide entradas com Zod na fronteira HTTP. Use UUIDs para identificadores UUID e inteiros positivos na paginação. Converta valores monetários com `realToCents` antes de validar a faixa `int32`, preservando sinais e arredondamento. Mantenha os cálculos em centavos e use os conversores existentes na resposta.
-- Centralize o mapeamento de erros em `http/error-handler.ts`. Use `400` para entrada inválida, `415` para mídia não suportada e `429` para rate limit global ou por rota, preservando `Retry-After`. Mantenha o envelope Zod com `statusCode`, `message` e `errors`, com caminhos em segmentos, inclusive índices de arrays. Falhas internas inesperadas retornam `500` genérico.
-- Use a organização autorizada pelo middleware nas consultas e escritas. O middleware retorna `401` para ausência de autenticação e `403` para falta de vínculo com a organização. Preserve os códigos de autorização definidos em cada rota. Na criação e edição de transações, valide o pertencimento da recorrência à organização. Recorrências inexistentes e de outra organização recebem o mesmo `400`.
+- Valide entradas com Zod na fronteira HTTP. Use UUIDs para identificadores UUID e inteiros positivos na paginação. Valide o tipo antes da coerção e diferencie campos omitidos, valores nulos e inválidos. Preserve os formatos de data e o fuso de cada contrato. `transactionDate` é opcional nos corpos de Transactions. Omitir `endDate` no `PUT` de Recurrences limpa o encerramento.
+- Centralize erros em `http/error-handler.ts`. Use `400` para entrada inválida, `401` para autenticação ausente ou inválida, `403` para falta de permissão ou vínculo, `415` para mídia não suportada e `429` para rate limit, preservando `Retry-After`. Preserve os `404` que protegem o isolamento. Mantenha o envelope Zod com `statusCode`, `message` e `errors`, com caminhos em segmentos, inclusive índices de arrays. Respostas `204` são sem corpo. Falhas internas inesperadas retornam `500` genérico.
 - Use `GET /health` para verificar a disponibilidade do processo, sem consultar o PostgreSQL.
+
+### RBAC, organization ownership and isolation
+
+- Use a matriz de permissões de `packages/rbac` com os papéis `admin`, `member` e `billing`. A API autoriza as operações. A interface usa as permissões para orientar a navegação e as ações disponíveis.
+- Identifique o proprietário por `organizations.ownerId`. Preserve a FK composta diferível que exige um vínculo `admin` para esse usuário. `Owner` é um rótulo de apresentação derivado da propriedade.
+- Reserve ao proprietário a edição, exclusão e transferência da organização e a gestão de administradores e convites administrativos. Preserve o bloqueio de saída, remoção e rebaixamento do proprietário. A transferência promove o destinatário para `admin` e mantém o proprietário anterior como `admin`.
+- Use a organização autorizada para escopar leituras, escritas e relacionamentos. Avalie o registro alvo e, nas alterações de papel, considere o papel atual e o solicitado. Revalide o vínculo na transação quando a operação puder disputar com alterações de propriedade ou de membros. Na escrita de transações, recorrências inexistentes e de outra organização recebem o mesmo `400`.
+- Preserve a gestão financeira de `admin`, a leitura e as permissões de autoria de `member` e o acesso básico à organização de `billing`. Billing fica fora das operações financeiras e métricas.
+
+### Financial integrity and concurrency
+
+- Use `amountInCentsSchema` na criação e na edição de Transactions e Recurrences. Aceite números e strings numéricas não vazias, exija pelo menos `0.01` em reais antes do arredondamento e use `realToCents` antes de validar a faixa `int32`. Calcule em centavos e preserve os valores legados, inclusive zero e negativos. O corpo do PATCH de status aceita apenas `status`, sem revalidação monetária dos registros existentes.
+- Os registros financeiros pertencem à organização. Preserve transações, recorrências e categorias com autoria nula após excluir a conta, bem como convites válidos que ela emitiu. Use `ON DELETE SET NULL` nas FKs de autoria e `ON DELETE CASCADE` nas FKs de organização. Mantenha o `409` ao tentar excluir a conta proprietária.
+- Preserve `ownerId` e `owner` como nomes da autoria financeira. Retorne `owner: null` quando a autoria estiver indisponível e use `LEFT JOIN` para preservar esses registros na leitura. Em telas que exibam autoria, use `Author unavailable`. Mantenha os mesmos filtros da paginação na contagem e na leitura e preserve o desempate das listagens.
+- Use transações para validar e gravar mudanças que precisam ser atômicas. Nos fluxos financeiros, bloqueie a organização antes dos registros e preserve a ordem por ID quando a exclusão de conta abranger várias organizações. Revalide a autorização relevante sob o bloqueio. Mantenha chamadas externas fora dessas transações.
 
 ### API authentication and email
 
 - No login por senha, use `400` com `Invalid credentials` para conta inexistente, conta sem senha ou senha incorreta. Faça uma comparação bcrypt de custo equivalente nesses casos. Exija verificação de e-mail ao completar uma hora do cadastro no login e no middleware. No login, confirme a senha antes de informar essa exigência.
-- Consuma tokens de redefinição de senha e verificação de e-mail com `DELETE ... RETURNING`, filtrando hash, tipo e expiração na mesma transação que aplica o efeito. No aceite de convite, condicione o vínculo à transição de `pending` para `accepted` de um convite ainda válido, na mesma transação.
+- Na substituição de tokens de redefinição de senha e verificação de e-mail, bloqueie a conta e invalide os tokens anteriores da mesma finalidade na transação que emite o novo. Consuma tokens com `DELETE ... RETURNING`, filtrando hash, tipo e expiração na mesma transação que aplica o efeito.
+- Exija e-mail verificado desde o cadastro para listar, aceitar e rejeitar convites pendentes, com `403` e `Email verification required`. Filtre a listagem por estado e expiração. Faça transições condicionais de convites válidos, preservando a criação atômica do vínculo no aceite.
 - Identifique contas OAuth pelo par `provider` e `providerAccountId`. Novas contas exigem e-mail verificado pelo provedor e retornam `409` se já houver uma conta com esse e-mail. Preserve a verificação local e o cadastro atômico do usuário e da identidade antes de emitir o JWT. Consuma atomicamente o `state` de uso único, com validade de dez minutos, vinculado ao provedor e ao desafio PKCE `S256`.
 - Concentre o envio do Resend em `lib/mail/resend.ts` e confirme a aceitação pelo ID retornado. Escape os campos dinâmicos no HTML e codifique os códigos nos links. Registre apenas o tipo da mensagem e a categoria da falha, sem credenciais, destinatários, tokens ou links. Faça uma tentativa por envio.
 - Preserve o `201` sem corpo na recuperação de senha, inclusive para conta inexistente ou falha do provedor. O convite é gravado antes do envio e permanece persistido quando a aceitação do e-mail pelo Resend não pode ser confirmada.
@@ -173,7 +180,7 @@ Estas convenções se aplicam a Recurrences e Jobs em `apps/api`.
 
 - Mantenha o cálculo do calendário e a geração nos services. Use `America/Sao_Paulo`, intervalos inteiros positivos e `startDate` como âncora para meses e anos. Trate `endDate` como um instante inclusivo e exclua da geração os cursores posteriores ao encerramento.
 - Gere o primeiro lançamento apenas para recorrências ativas e vencidas. Recalcule a agenda quando seus parâmetros mudarem ou houver retomada, preservando o histórico e deixando de fora o período pausado.
-- Revalide a ocorrência sob `FOR UPDATE SKIP LOCKED`. Grave os lançamentos e o avanço da agenda na mesma transação. Recupere até 10 ocorrências por recorrência e 100 por rodada. Em caso de conflito, confirme as ocorrências anteriores do lote, preserve o lançamento existente e mantenha o cursor na ocorrência ocupada. Registre a falha e prossiga com as demais recorrências.
+- Adquira `FOR SHARE SKIP LOCKED` na organização antes de revalidar a ocorrência sob `FOR UPDATE SKIP LOCKED`. Uma recorrência ativa sem autor continua gerando lançamentos pendentes com autoria nula. Grave os lançamentos e o avanço da agenda na mesma transação. Recupere até 10 ocorrências por recorrência e 100 por rodada. Em caso de conflito, confirme as ocorrências anteriores do lote, preserve o lançamento existente e mantenha o cursor na ocorrência ocupada. Registre a falha e prossiga com as demais recorrências.
 - Inicie os jobs após `listen()` e mantenha os handles. No encerramento, bloqueie novos disparos, aguarde as tarefas ativas e feche o pool depois dos jobs e do Fastify. Preserve a proteção local contra sobreposição e o isolamento de falhas.
 - Use `America/Sao_Paulo` explicitamente nos agendamentos. Execute a geração a cada cinco minutos e a limpeza OAuth a cada dez minutos. Em produção, limpe tokens expirados e atualize convites à meia-noite.
 
@@ -185,23 +192,20 @@ Estas convenções se aplicam a Recurrences e Jobs em `apps/api`.
 
 ### API deployment and pending validation
 
-- Confirme o destino de `DATABASE_URL` e aplique as migrations versionadas pendentes no ambiente aprovado. A migration [`0007_oauth_attempts`](apps/api/src/db/migrations/0007_oauth_attempts.sql) deve estar aplicada antes da ativação coordenada do Web e da API. As entregas seguintes de fronteira HTTP, credenciais e e-mails usam o schema existente.
-- Implante a migration [`0008_lowercase_enum_values`](apps/api/src/db/migrations/0008_lowercase_enum_values.sql), a API e o Web na mesma janela de manutenção. Interrompa as instâncias e os jobs que usam os valores antigos, aplique a migration no destino aprovado e então inicie a API e publique o Web compatíveis. Coordene a reversão do banco e das aplicações caso seja necessário voltar à versão anterior. Valide mudanças de enums em banco isolado, com dados preexistentes e em uma base vazia.
+- Confirme o destino de `DATABASE_URL` e aplique as migrations versionadas pendentes somente no ambiente aprovado. A migration [`0007_oauth_attempts`](apps/api/src/db/migrations/0007_oauth_attempts.sql) é pré-requisito do fluxo OAuth.
+- Coordene API, Web e jobs em migrations que alteram contratos ou invariantes, como [`0008_lowercase_enum_values`](apps/api/src/db/migrations/0008_lowercase_enum_values.sql), [`0010_organization_owner_membership`](apps/api/src/db/migrations/0010_organization_owner_membership.sql) e [`0011_preserve_financial_author_history`](apps/api/src/db/migrations/0011_preserve_financial_author_history.sql). Suspenda os fluxos incompatíveis até que as versões atualizadas estejam ativas. Planeje a reversão com atenção aos dados produzidos sob o schema novo, incluindo registros sem autor.
 - Em produção, configure `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `API_URL` e `WEB_URL` na API. Configure a chave em `RESEND_API_KEY` e um endereço de domínio verificado no Resend em `RESEND_FROM_EMAIL`. Fora de produção, o endereço de testes do Resend é o padrão quando a variável do remetente estiver ausente.
 - Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID` e `GITHUB_CLIENT_SECRET` na API. No Web, configure `NEXT_PUBLIC_GOOGLE_CLIENT_ID` e `NEXT_PUBLIC_GITHUB_CLIENT_ID` com os IDs correspondentes. Alinhe `API_URL` no Web com o endereço da API e `NEXT_PUBLIC_WEB_URL` com a origem `WEB_URL`. Siga [OAuth deployment](README.md#oauth-deployment) para HTTPS, callbacks, escopos, proteção dos logs e homologação com os provedores reais. Na homologação, valide também o rate limit com o IP de saída do Web.
 - Homologue o envio real dos três templates no Resend com destinatários de teste e domínio verificado. Confira os links de recuperação, verificação e convite no Web e o tratamento de convite persistido com `502` ao integrar a interface.
-- Use `.env.test` e confirme a conexão com o banco isolado `controlizze-db-test` na porta `5433` antes de executar testes de integração. Simule os serviços externos. A linha de base ao encerrar a reorganização é de 428 testes aprovados, sendo 60 unitários e 368 de integração. O Biome aponta oito problemas de formatação preexistentes nos metadados de migrations.
 
 ## Validation
 
-Após implementar uma alteração autorizada:
-
-- Revise as alterações realizadas.
-- Verifique possíveis erros de tipagem, lint e formatação.
-- Utilize os comandos de validação existentes no projeto.
-- Verifique possíveis regressões nos componentes ou funcionalidades afetados.
-- Não corrija problemas preexistentes fora do escopo sem aprovação.
-- Não afirme que uma validação foi executada quando ela não foi realizada.
+- Revise o diff e execute `git diff --check`. Para alterações de documentação, revise também os links e os comandos citados.
+- Em alterações de código, execute os testes direcionados, TypeScript e Biome nos arquivos ou pacotes afetados. Adicione testes de regressão quando a cobertura existente não exercitar o comportamento corrigido.
+- Amplie a validação conforme o impacto. Em mudanças transversais, use as suítes dos pacotes afetados com `pnpm --filter @controlizze/api test run` e `pnpm --filter @controlizze/web test`. Verifique o OpenAPI gerado em mudanças HTTP e execute `pnpm --filter @controlizze/web build` quando a alteração afetar a aplicação Web ou sua integração com a API.
+- Use `.env.test` e confirme a conexão com `controlizze-db-test` na porta `5433` antes de executar testes de integração. Use PostgreSQL real para verificar locks, constraints e transações, e simule serviços externos.
+- Em alterações de schema, use o fluxo versionado do Drizzle Kit. Preserve migrations anteriores e valide a aplicação no banco isolado, com dados preexistentes e em base vazia.
+- Informe quais verificações foram executadas, seus resultados e as limitações. Reporte falhas preexistentes separadamente.
 
 ## Implementation summary
 
@@ -222,14 +226,3 @@ Mantenha a resposta objetiva e evite repetir informações desnecessárias.
 - Não reverta alterações realizadas pelo usuário.
 - Preserve alterações existentes no working tree.
 - Utilize Conventional Commits em inglês quando solicitado a sugerir mensagens de commit.
-
-## Simplicity and maintainability
-
-- Prefer the simplest solution that satisfies the current requirements.
-- Avoid premature abstractions and speculative optimizations.
-- Introduce new layers only when they provide a clear benefit.
-- Keep implementations proportional to the actual problem.
-- Prefer small, focused changes over broad refactoring.
-- Preserve security, authorization and financial integrity.
-- Report unrelated improvements separately without expanding the task.
-- Follow existing patterns when they remain appropriate.

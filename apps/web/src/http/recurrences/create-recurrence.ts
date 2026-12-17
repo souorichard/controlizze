@@ -48,7 +48,7 @@ export async function createRecurrence({
         frequency,
         interval,
         startDate,
-        endDate,
+        endDate: endDate?.trim() ? endDate : undefined,
       },
     })
     .json<CreateRecurrenceResponse>()
