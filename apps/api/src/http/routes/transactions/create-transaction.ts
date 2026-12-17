@@ -8,6 +8,7 @@ import {
   amountInCentsSchema,
   forbiddenResponseSchema,
   statusSchema,
+  transactionDateSchema,
   typeSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
@@ -30,7 +31,7 @@ export const createTransaction: FastifyPluginAsyncZod = async (app) => {
           categoryId: z.uuid(),
           amount: amountInCentsSchema,
           status: statusSchema.default('pending'),
-          transactionDate: z.coerce.date().optional(),
+          transactionDate: transactionDateSchema.optional(),
           recurrenceId: z.uuid().nullable().optional(),
         }),
         response: {

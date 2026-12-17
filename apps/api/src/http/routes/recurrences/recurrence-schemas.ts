@@ -1,7 +1,8 @@
 import z from 'zod'
-import { centsToReal, realToCents } from '../../../utils/amount-converter.ts'
+import { centsToReal } from '../../../utils/amount-converter.ts'
 import {
   frequencySchema,
+  recurrenceAmountInCentsSchema,
   recurrenceDateSchema,
   recurrenceIntervalSchema,
   recurrenceStatusSchema,
@@ -15,11 +16,7 @@ const recurrenceBodyFields = {
   description: z.string().nullable().optional(),
   type: typeSchema,
   categoryId: z.uuid(),
-  amount: z.coerce
-    .number()
-    .min(0.01, 'Amount must be at least 0.01')
-    .transform(realToCents)
-    .pipe(z.int32()),
+  amount: recurrenceAmountInCentsSchema,
   status: recurrenceStatusSchema,
   frequency: frequencySchema,
   interval: recurrenceIntervalSchema,
