@@ -45,4 +45,42 @@ describe('GET /invites', () => {
 
     expect(response.status).toBe(404)
   })
+
+  it.each([
+    'pending',
+    'expired',
+    'accepted',
+    'rejected',
+  ] as const)('keeps the public lookup available for an overdue invite with stored status %s', async (status) => {
+    const owner = await makeUser({
+      avatarUrl: 'https://example.com/avatar.png',
+    })
+    const org = await makeOrganization(owner.id)
+    const expiresAt = new Date(Date.now() - 60_000)
+    const { invite, code } = await makeInvite(
+      org.id,
+      owner.id,
+      'invited@example.com',
+      {
+        status,
+        expiresAt,
+      },
+    )
+
+    const response = await app.inject({ url: '/invites', query: { code } })
+
+    expect(response.statusCode).toBe(200)
+    expect(response.json()).toEqual({
+      invite: {
+        id: invite.id,
+        email: invite.email,
+        role: invite.role,
+        status,
+        expiresAt: expiresAt.toISOString(),
+        createdAt: invite.createdAt.toISOString(),
+        author: { id: owner.id, name: owner.name, avatarUrl: owner.avatarUrl },
+        org: { name: org.name },
+      },
+    })
+  })
 })

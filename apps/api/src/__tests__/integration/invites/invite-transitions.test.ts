@@ -10,7 +10,7 @@ import {
   makeUser,
 } from '../../helpers/factories.ts'
 
-const { invites, members } = schema
+const { invites, members, users } = schema
 type TestTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 type RequestInvite = () => Promise<{ statusCode: number; body: string }>
 
@@ -25,10 +25,13 @@ afterEach(async () => {
   await app.close()
 })
 
-async function setup() {
+async function setup(recipientOverrides?: Partial<typeof users.$inferInsert>) {
   const owner = await makeUser()
   const org = await makeOrganization(owner.id)
-  const recipient = await makeUser({ email: 'recipient@example.com' })
+  const recipient = await makeUser({
+    email: 'recipient@example.com',
+    ...recipientOverrides,
+  })
   const { invite, code } = await makeInvite(org.id, owner.id, recipient.email)
   const recipientToken = app.jwt.sign({ sub: recipient.id })
   const ownerToken = app.jwt.sign({ sub: owner.id })
@@ -176,4 +179,62 @@ it('checks expiration after waiting for the invite row', async () => {
   expect(
     await db.select().from(invites).where(eq(invites.id, invite.id)),
   ).toEqual([{ ...invite, expiresAt, status: 'pending' }])
+})
+
+it.each([
+  0, 2,
+])('blocks concurrent acceptance and rejection for an unverified account created %i hours ago', async (ageInHours) => {
+  const { invite, org, recipient, requests } = await setup({
+    emailVerifiedAt: null,
+    createdAt: new Date(Date.now() - ageInHours * 60 * 60 * 1000),
+  })
+
+  const responses = await Promise.all([requests.accept(), requests.reject()])
+
+  for (const response of responses) {
+    expect(response.statusCode).toBe(403)
+    expect(response.json()).toEqual({ message: 'Email verification required' })
+  }
+  expect(
+    await db.select().from(invites).where(eq(invites.id, invite.id)),
+  ).toEqual([invite])
+  expect(
+    await db
+      .select()
+      .from(members)
+      .where(and(eq(members.orgId, org.id), eq(members.userId, recipient.id))),
+  ).toEqual([])
+})
+
+it('allows a newly verified account to accept with the same session while a concurrent rejection loses', async () => {
+  const { invite, org, recipient, requests } = await setup({
+    emailVerifiedAt: null,
+  })
+
+  const blocked = await requests.accept()
+  expect(blocked.statusCode).toBe(403)
+  await db
+    .update(users)
+    .set({ emailVerifiedAt: new Date() })
+    .where(eq(users.id, recipient.id))
+
+  const [accepted, rejected] = await queueInviteRequests(invite.id, [
+    requests.accept,
+    requests.reject,
+  ])
+
+  expect(accepted.statusCode).toBe(204)
+  expect(rejected.statusCode).toBe(400)
+  expect(JSON.parse(rejected.body)).toEqual({
+    message: 'Invalid or expired invite',
+  })
+  expect(
+    await db.select().from(invites).where(eq(invites.id, invite.id)),
+  ).toEqual([{ ...invite, status: 'accepted' }])
+  expect(
+    await db
+      .select({ role: members.role })
+      .from(members)
+      .where(and(eq(members.orgId, org.id), eq(members.userId, recipient.id))),
+  ).toEqual([{ role: invite.role }])
 })

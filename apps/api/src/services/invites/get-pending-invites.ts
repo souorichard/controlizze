@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, gt } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 import { NotFoundError } from '../../http/errors/not-found-error.ts'
@@ -21,6 +21,12 @@ export async function getPendingInvites({ userId }: GetPendingInvitesOptions) {
   }
 
   return selectInvitesWithOrganization()
-    .where(and(eq(invites.email, user.email), eq(invites.status, 'pending')))
+    .where(
+      and(
+        eq(invites.email, user.email),
+        eq(invites.status, 'pending'),
+        gt(invites.expiresAt, new Date()),
+      ),
+    )
     .orderBy(desc(invites.createdAt))
 }
