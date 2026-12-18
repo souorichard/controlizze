@@ -13,11 +13,17 @@ type MonthlyTransactionRow = {
   opening_balance?: string
 }
 
-export async function getMonthlyTransactionTotals(
-  organizationId: string,
-  { start, endExclusive, months }: ReturnType<typeof getMetricsMonthPeriod>,
-  { includeOpeningBalance = false } = {},
-) {
+interface GetMonthlyTransactionTotalsOptions {
+  organizationId: string
+  period: ReturnType<typeof getMetricsMonthPeriod>
+  includeOpeningBalance?: boolean
+}
+
+export async function getMonthlyTransactionTotals({
+  organizationId,
+  period: { start, endExclusive, months },
+  includeOpeningBalance = false,
+}: GetMonthlyTransactionTotalsOptions) {
   const monthlyTotalsQuery = sql`
     SELECT
       TO_CHAR(

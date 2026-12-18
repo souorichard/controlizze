@@ -21,7 +21,7 @@ export async function createTransaction({
   details,
 }: CreateTransactionOptions) {
   return db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, organizationId, userId)
+    await lockFinancialOrganization(tx, { organizationId, userId })
     await validateTransactionRelations(tx, organizationId, details)
 
     const [transaction] = await tx

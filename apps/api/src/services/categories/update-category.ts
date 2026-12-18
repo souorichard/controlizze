@@ -24,7 +24,7 @@ export async function updateCategory({
     eq(schema.categories.orgId, organizationId),
   )
   await db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, organizationId, userId)
+    await lockFinancialOrganization(tx, { organizationId, userId })
     const [category] = await tx
       .update(schema.categories)
       .set({ name, slug: createSlug(name), color })

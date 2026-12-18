@@ -69,10 +69,10 @@ export const getTransactionsPerMonthMetricsRoute: FastifyPluginAsyncZod =
         }
 
         const period = getMetricsMonthPeriod(months)
-        const { monthlyTotals } = await getMonthlyTransactionTotals(
-          org.id,
+        const { monthlyTotals } = await getMonthlyTransactionTotals({
+          organizationId: org.id,
           period,
-        )
+        })
 
         return {
           transactions: monthlyTotals.map(

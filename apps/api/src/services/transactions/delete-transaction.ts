@@ -26,7 +26,7 @@ export async function deleteTransaction({
     eq(schema.transactions.orgId, organizationId),
   )
   await db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, organizationId, userId)
+    await lockFinancialOrganization(tx, { organizationId, userId })
     const [transaction] = await tx
       .select({
         id: schema.transactions.id,

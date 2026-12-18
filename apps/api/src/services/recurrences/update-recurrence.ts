@@ -40,7 +40,7 @@ export async function updateRecurrence({
   )
 
   await db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, organizationId, userId)
+    await lockFinancialOrganization(tx, { organizationId, userId })
     const [recurrence] = await tx
       .select({
         id: schema.recurrences.id,

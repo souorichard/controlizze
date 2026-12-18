@@ -3,10 +3,14 @@ import type { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 import { ForbiddenError } from '../../http/errors/forbidden-error.ts'
 
+interface LockFinancialOrganizationOptions {
+  organizationId: string
+  userId: string
+}
+
 export async function lockFinancialOrganization(
   tx: Pick<typeof db, 'select'>,
-  organizationId: string,
-  userId: string,
+  { organizationId, userId }: LockFinancialOrganizationOptions,
 ) {
   const { organizations, members } = schema
   await tx

@@ -24,7 +24,7 @@ export async function createRecurrence({
 }: CreateRecurrenceOptions) {
   const { categoryId, startDate, frequency, interval, endDate } = details
   return db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, organizationId, userId)
+    await lockFinancialOrganization(tx, { organizationId, userId })
     const [category] = await tx
       .select({ id: schema.categories.id })
       .from(schema.categories)

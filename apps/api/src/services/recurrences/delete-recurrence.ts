@@ -26,7 +26,7 @@ export async function deleteRecurrence({
     eq(schema.recurrences.orgId, organizationId),
   )
   await db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, organizationId, userId)
+    await lockFinancialOrganization(tx, { organizationId, userId })
     const [recurrence] = await tx
       .select({
         id: schema.recurrences.id,

@@ -7,7 +7,9 @@ export async function getMonthlyBalance(
 ) {
   const period = getMetricsMonthPeriod(months)
   const { openingBalanceInCents, monthlyTotals } =
-    await getMonthlyTransactionTotals(organizationId, period, {
+    await getMonthlyTransactionTotals({
+      organizationId,
+      period,
       includeOpeningBalance: true,
     })
   let balanceInCents = openingBalanceInCents

@@ -16,7 +16,7 @@ export async function createCategory({
   color,
 }: CreateCategoryOptions) {
   return db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, organizationId, userId)
+    await lockFinancialOrganization(tx, { organizationId, userId })
     const [category] = await tx
       .insert(schema.categories)
       .values({

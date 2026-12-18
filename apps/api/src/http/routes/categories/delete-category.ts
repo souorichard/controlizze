@@ -43,7 +43,7 @@ export const deleteCategoryRoute: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      await deleteCategory(org.id, categoryId, userId)
+      await deleteCategory({ organizationId: org.id, categoryId, userId })
 
       return reply.status(204).send()
     },
