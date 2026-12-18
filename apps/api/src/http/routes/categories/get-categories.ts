@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { getCategories as listCategories } from '../../../services/categories/get-categories.ts'
+import { getCategories } from '../../../services/categories/get-categories.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -9,7 +9,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const getCategories: FastifyPluginAsyncZod = async (app) => {
+export const getCategoriesRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
     '/',
     {
@@ -78,7 +78,7 @@ export const getCategories: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      const { categories, total } = await listCategories({
+      const { categories, total } = await getCategories({
         organizationId: org.id,
         name,
         page,

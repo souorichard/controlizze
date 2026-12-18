@@ -1,8 +1,10 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { requestPasswordRecover as requestPasswordRecoverService } from '../../../services/auth/request-password-recover.ts'
+import { requestPasswordRecover } from '../../../services/auth/request-password-recover.ts'
 
-export const requestPasswordRecover: FastifyPluginAsyncZod = async (app) => {
+export const requestPasswordRecoverRoute: FastifyPluginAsyncZod = async (
+  app,
+) => {
   app.post(
     '/',
     {
@@ -24,7 +26,7 @@ export const requestPasswordRecover: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      await requestPasswordRecoverService(request.body)
+      await requestPasswordRecover(request.body)
 
       return reply.status(201).send()
     },

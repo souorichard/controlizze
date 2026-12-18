@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { updateTransaction as updateTransactionService } from '../../../services/transactions/update-transaction.ts'
+import { updateTransaction } from '../../../services/transactions/update-transaction.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   amountInCentsSchema,
@@ -11,7 +11,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
+export const updateTransactionRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).put(
     '/',
     {
@@ -48,7 +48,7 @@ export const updateTransaction: FastifyPluginAsyncZod = async (app) => {
       const { org, membership } = await request.getUserMembership(slug, userId)
 
       const { status, ...details } = request.body
-      await updateTransactionService({
+      await updateTransaction({
         organizationId: org.id,
         transactionId,
         userId,

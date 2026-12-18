@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { createCategory as createCategoryService } from '../../../services/categories/create-category.ts'
+import { createCategory } from '../../../services/categories/create-category.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -9,7 +9,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const createCategory: FastifyPluginAsyncZod = async (app) => {
+export const createCategoryRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
     '/',
     {
@@ -50,7 +50,7 @@ export const createCategory: FastifyPluginAsyncZod = async (app) => {
 
       const { name, color } = request.body
 
-      const category = await createCategoryService({
+      const category = await createCategory({
         organizationId: org.id,
         userId,
         name,

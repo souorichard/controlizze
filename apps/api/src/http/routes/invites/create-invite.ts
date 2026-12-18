@@ -1,14 +1,14 @@
 import { roleSchema } from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { createInvite as createInviteService } from '../../../services/invites/create-invite.ts'
+import { createInvite } from '../../../services/invites/create-invite.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const createInvite: FastifyPluginAsyncZod = async (app) => {
+export const createInviteRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
     '/',
     {
@@ -41,7 +41,7 @@ export const createInvite: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      const { inviteId, emailAccepted } = await createInviteService({
+      const { inviteId, emailAccepted } = await createInvite({
         slug,
         userId,
         ...request.body,

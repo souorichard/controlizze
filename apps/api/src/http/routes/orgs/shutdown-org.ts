@@ -1,13 +1,13 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { shutdownOrg as shutdownOrgService } from '../../../services/orgs/shutdown-org.ts'
+import { shutdownOrg } from '../../../services/orgs/shutdown-org.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const shutdownOrg: FastifyPluginAsyncZod = async (app) => {
+export const shutdownOrgRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
     '/',
     {
@@ -30,7 +30,7 @@ export const shutdownOrg: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      await shutdownOrgService({ slug, userId })
+      await shutdownOrg({ slug, userId })
 
       return reply.status(204).send()
     },

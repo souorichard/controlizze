@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { updateCategory as updateCategoryService } from '../../../services/categories/update-category.ts'
+import { updateCategory } from '../../../services/categories/update-category.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -9,7 +9,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const updateCategory: FastifyPluginAsyncZod = async (app) => {
+export const updateCategoryRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).put(
     '/',
     {
@@ -48,7 +48,7 @@ export const updateCategory: FastifyPluginAsyncZod = async (app) => {
       }
 
       const { name, color } = request.body
-      await updateCategoryService({
+      await updateCategory({
         organizationId: org.id,
         categoryId,
         userId,

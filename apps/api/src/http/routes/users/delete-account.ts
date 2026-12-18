@@ -1,9 +1,9 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { deleteAccount as deleteAccountService } from '../../../services/users/delete-account.ts'
+import { deleteAccount } from '../../../services/users/delete-account.ts'
 import { auth } from '../../middlewares/auth.ts'
 
-export const deleteAccount: FastifyPluginAsyncZod = async (app) => {
+export const deleteAccountRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
     '/',
     {
@@ -22,7 +22,7 @@ export const deleteAccount: FastifyPluginAsyncZod = async (app) => {
 
       await request.verifyEmailVerification(userId)
 
-      await deleteAccountService(userId)
+      await deleteAccount(userId)
 
       return reply.status(204).send()
     },

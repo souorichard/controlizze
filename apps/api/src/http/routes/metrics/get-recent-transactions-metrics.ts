@@ -13,7 +13,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const getRecentTransactionsMetrics: FastifyPluginAsyncZod = async (
+export const getRecentTransactionsMetricsRoute: FastifyPluginAsyncZod = async (
   app,
 ) => {
   app.register(auth).get(

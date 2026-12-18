@@ -5,7 +5,7 @@ import { db } from '../../../db/index.ts'
 import { schema } from '../../../db/schema/index.ts'
 import { auth } from '../../middlewares/auth.ts'
 
-export const updateAccountAvatar: FastifyPluginAsyncZod = async (app) => {
+export const updateAccountAvatarRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).patch(
     '/',
     {

@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { deleteCategory as deleteCategoryService } from '../../../services/categories/delete-category.ts'
+import { deleteCategory } from '../../../services/categories/delete-category.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -9,7 +9,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const deleteCategory: FastifyPluginAsyncZod = async (app) => {
+export const deleteCategoryRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
     '/',
     {
@@ -43,7 +43,7 @@ export const deleteCategory: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      await deleteCategoryService(org.id, categoryId, userId)
+      await deleteCategory(org.id, categoryId, userId)
 
       return reply.status(204).send()
     },

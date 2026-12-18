@@ -1,13 +1,13 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { leaveOrg as leaveOrgService } from '../../../services/orgs/leave-org.ts'
+import { leaveOrg } from '../../../services/orgs/leave-org.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const leaveOrg: FastifyPluginAsyncZod = async (app) => {
+export const leaveOrgRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
     '/',
     {
@@ -30,7 +30,7 @@ export const leaveOrg: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      await leaveOrgService({ slug, userId })
+      await leaveOrg({ slug, userId })
 
       return reply.status(204).send()
     },

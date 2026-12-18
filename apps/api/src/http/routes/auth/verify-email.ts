@@ -1,8 +1,8 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { verifyEmail as verifyEmailService } from '../../../services/auth/verify-email.ts'
+import { verifyEmail } from '../../../services/auth/verify-email.ts'
 
-export const verifyEmail: FastifyPluginAsyncZod = async (app) => {
+export const verifyEmailRoute: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/',
     {
@@ -24,7 +24,7 @@ export const verifyEmail: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      await verifyEmailService(request.query)
+      await verifyEmail(request.query)
 
       return reply.status(204).send()
     },

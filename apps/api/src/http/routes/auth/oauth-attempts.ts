@@ -11,7 +11,7 @@ import {
   oauthProviderSchema,
 } from './oauth-attempt.ts'
 
-export const oauthAttempts: FastifyPluginAsyncZod = async (app) => {
+export const oauthAttemptsRoute: FastifyPluginAsyncZod = async (app) => {
   if (!app.hasDecorator('createRateLimit')) {
     await app.register(rateLimit, { global: false })
   }

@@ -1,13 +1,13 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { acceptInvite as acceptInviteService } from '../../../services/invites/accept-invite.ts'
+import { acceptInvite } from '../../../services/invites/accept-invite.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const acceptInvite: FastifyPluginAsyncZod = async (app) => {
+export const acceptInviteRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
     '/',
     {
@@ -30,7 +30,7 @@ export const acceptInvite: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId, { allowGracePeriod: false })
-      await acceptInviteService({ code, userId })
+      await acceptInvite({ code, userId })
 
       return reply.status(204).send()
     },

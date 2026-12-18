@@ -1,13 +1,13 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { removeMember as removeMemberService } from '../../../services/members/remove-member.ts'
+import { removeMember } from '../../../services/members/remove-member.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const removeMember: FastifyPluginAsyncZod = async (app) => {
+export const removeMemberRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
     '/',
     {
@@ -31,7 +31,7 @@ export const removeMember: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      await removeMemberService({ slug, userId, memberId })
+      await removeMember({ slug, userId, memberId })
 
       return reply.status(204).send()
     },

@@ -7,7 +7,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const updateOrgAvatar: FastifyPluginAsyncZod = async (app) => {
+export const updateOrgAvatarRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).patch(
     '/',
     {

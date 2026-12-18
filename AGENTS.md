@@ -33,7 +33,8 @@ Após a aprovação, implemente somente as alterações autorizadas. Caso identi
 - Evite abstrações prematuras, camadas de repasse e otimizações especulativas. Meça o problema antes de propor mudanças de desempenho, como novos índices.
 - Mantenha as alterações proporcionais ao escopo aprovado. Reporte problemas preexistentes e melhorias não relacionadas separadamente.
 - Preserve segurança, autorização, compatibilidade e integridade financeira. Respeite a aprovação exigida para novas dependências e decisões arquiteturais.
-- Use comentários para registrar decisões ou invariantes que o código sozinho não explica. Evite soluções temporárias que ocultem problemas estruturais.
+- Priorize código autoexplicativo, com nomes descritivos, responsabilidades claras e leitura natural. Registre explicações técnicas e justificativas no relatório de implementação. Não adicione comentários explicativos, JSDoc, comentários decorativos, separadores de seções, marcações de alterações ou referências à IA, ao Codex, a prompts ou ao processo de implementação. Preserve comentários existentes fora do escopo e diretivas técnicas necessárias, como as do Biome e TypeScript.
+- Evite soluções temporárias que ocultem problemas estruturais.
 
 ## TypeScript
 
@@ -129,7 +130,8 @@ Estas convenções se aplicam a `apps/api`.
 ### API architecture and HTTP boundary
 
 - Organize a API Fastify por domínio. Handlers em `http/routes/` validam os contratos HTTP, autenticam a requisição, identificam a organização e montam a resposta. `http/middlewares/` concentra verificações transversais. Use `http/schemas.ts` para schemas reutilizados na fronteira HTTP.
-- Coloque em `services/<domínio>/` as consultas, regras de domínio e operações transacionais com responsabilidade própria. Use arquivos e funções correspondentes, como `update-recurrence.ts` e `updateRecurrence`. Derive tipos do Drizzle quando representam dados persistidos. Mantenha services e jobs independentes dos handlers e schemas HTTP.
+- Use o sufixo `Route` nas funções exportadas que registram rotas Fastify. Use nomes descritivos para services e helpers, sem os sufixos `Service` ou `Helper`. Mantenha nomes de arquivos em kebab-case, sem os sufixos `-route` ou `-service`. Importe os services pelo nome original quando o sufixo `Route` resolver a colisão.
+- Coloque em `services/<domínio>/` as consultas, regras de domínio e operações transacionais com responsabilidade própria. Derive tipos do Drizzle quando representam dados persistidos. Mantenha services e jobs independentes dos handlers e schemas HTTP.
 - Use `db/` para Drizzle, schema e migrations, `jobs/` para agendamento e execução, `lib/` para integrações externas e `utils/` para utilitários compartilhados.
 - Preserve rotas, métodos, schemas de resposta e regras do domínio. Alterações de contrato HTTP, schema de banco ou execução de migrations requerem aprovação. Mantenha o OpenAPI e os consumidores alinhados ao contrato. Preserve o CORS, incluindo `PUT`, as políticas de origem, credenciais e headers.
 - Use valores em minúsculas para enums de domínio no PostgreSQL, Drizzle, API, Web e pacotes compartilhados. Derive schemas Zod dos `enumValues` do Drizzle quando aplicável e reutilize os valores de papéis definidos pelo RBAC. Mantenha os rótulos de apresentação separados dos valores do contrato. Normalize URLs antigas na entrada do Web e mantenha filtros ausentes opcionais.

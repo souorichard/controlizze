@@ -4,7 +4,9 @@ import { updateRecurrence } from '../../../services/recurrences/update-recurrenc
 import { auth } from '../../middlewares/auth.ts'
 import { recurrenceStatusSchema } from '../../schemas.ts'
 
-export const updateRecurrenceStatus: FastifyPluginAsyncZod = async (app) => {
+export const updateRecurrenceStatusRoute: FastifyPluginAsyncZod = async (
+  app,
+) => {
   app.register(auth).patch(
     '/',
     {

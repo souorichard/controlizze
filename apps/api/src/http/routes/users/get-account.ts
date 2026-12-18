@@ -6,7 +6,7 @@ import { schema } from '../../../db/schema/index.ts'
 import { NotFoundError } from '../../errors/not-found-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 
-export const getAccount: FastifyPluginAsyncZod = async (app) => {
+export const getAccountRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
     '/',
     {

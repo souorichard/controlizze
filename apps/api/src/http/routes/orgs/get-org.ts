@@ -2,7 +2,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { auth } from '../../middlewares/auth.ts'
 
-export const getOrg: FastifyPluginAsyncZod = async (app) => {
+export const getOrgRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
     '/',
     {

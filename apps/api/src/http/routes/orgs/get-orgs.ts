@@ -1,10 +1,10 @@
 import { roleSchema } from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { getOrgs as getOrgsService } from '../../../services/orgs/get-orgs.ts'
+import { getOrgs } from '../../../services/orgs/get-orgs.ts'
 import { auth } from '../../middlewares/auth.ts'
 
-export const getOrgs: FastifyPluginAsyncZod = async (app) => {
+export const getOrgsRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
     '/',
     {
@@ -32,7 +32,7 @@ export const getOrgs: FastifyPluginAsyncZod = async (app) => {
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
 
-      const orgs = await getOrgsService({ userId })
+      const orgs = await getOrgs({ userId })
 
       return { orgs }
     },

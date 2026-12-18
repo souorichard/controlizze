@@ -1,13 +1,13 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { transferOrg as transferOrgService } from '../../../services/orgs/transfer-org.ts'
+import { transferOrg } from '../../../services/orgs/transfer-org.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const transferOrg: FastifyPluginAsyncZod = async (app) => {
+export const transferOrgRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).patch(
     '/',
     {
@@ -34,7 +34,7 @@ export const transferOrg: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      await transferOrgService({ slug, userId, transferToUserId })
+      await transferOrg({ slug, userId, transferToUserId })
 
       return reply.status(204).send()
     },

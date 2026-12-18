@@ -1,13 +1,13 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { deleteTransaction as deleteTransactionService } from '../../../services/transactions/delete-transaction.ts'
+import { deleteTransaction } from '../../../services/transactions/delete-transaction.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const deleteTransaction: FastifyPluginAsyncZod = async (app) => {
+export const deleteTransactionRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).delete(
     '/',
     {
@@ -33,7 +33,7 @@ export const deleteTransaction: FastifyPluginAsyncZod = async (app) => {
       await request.verifyEmailVerification(userId)
       const { org, membership } = await request.getUserMembership(slug, userId)
 
-      await deleteTransactionService({
+      await deleteTransaction({
         organizationId: org.id,
         transactionId,
         userId,

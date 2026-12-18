@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { createTransaction as createTransactionService } from '../../../services/transactions/create-transaction.ts'
+import { createTransaction } from '../../../services/transactions/create-transaction.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -13,7 +13,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const createTransaction: FastifyPluginAsyncZod = async (app) => {
+export const createTransactionRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
     '/',
     {
@@ -59,7 +59,7 @@ export const createTransaction: FastifyPluginAsyncZod = async (app) => {
       }
 
       const { status, ...details } = request.body
-      const transaction = await createTransactionService({
+      const transaction = await createTransaction({
         organizationId: org.id,
         userId,
         status,

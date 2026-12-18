@@ -1,10 +1,10 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { updateRecurrence as updateRecurrenceService } from '../../../services/recurrences/update-recurrence.ts'
+import { updateRecurrence } from '../../../services/recurrences/update-recurrence.ts'
 import { auth } from '../../middlewares/auth.ts'
 import { updateRecurrenceBodySchema } from './recurrence-schemas.ts'
 
-export const updateRecurrence: FastifyPluginAsyncZod = async (app) => {
+export const updateRecurrenceRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).put(
     '/',
     {
@@ -29,7 +29,7 @@ export const updateRecurrence: FastifyPluginAsyncZod = async (app) => {
       const { org, membership } = await request.getUserMembership(slug, userId)
 
       const { status, ...details } = request.body
-      await updateRecurrenceService({
+      await updateRecurrence({
         organizationId: org.id,
         recurrenceId,
         userId,

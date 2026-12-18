@@ -1,8 +1,8 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { resendVerification as resendVerificationService } from '../../../services/auth/resend-verification.ts'
+import { resendVerification } from '../../../services/auth/resend-verification.ts'
 
-export const resendVerification: FastifyPluginAsyncZod = async (app) => {
+export const resendVerificationRoute: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/',
     {
@@ -24,7 +24,7 @@ export const resendVerification: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      await resendVerificationService(request.body)
+      await resendVerification(request.body)
 
       return reply.status(201).send()
     },

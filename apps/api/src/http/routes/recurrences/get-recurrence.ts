@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { getRecurrence as getRecurrenceService } from '../../../services/recurrences/get-recurrence.ts'
+import { getRecurrence } from '../../../services/recurrences/get-recurrence.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -9,7 +9,7 @@ import {
   recurrenceResponseSchema,
 } from './recurrence-schemas.ts'
 
-export const getRecurrence: FastifyPluginAsyncZod = async (app) => {
+export const getRecurrenceRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
     '/',
     {
@@ -43,7 +43,7 @@ export const getRecurrence: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      const recurrence = await getRecurrenceService({
+      const recurrence = await getRecurrence({
         organizationId: org.id,
         recurrenceId,
       })

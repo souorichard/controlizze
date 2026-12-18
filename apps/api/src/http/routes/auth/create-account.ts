@@ -1,8 +1,8 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { createAccount as createAccountService } from '../../../services/auth/create-account.ts'
+import { createAccount } from '../../../services/auth/create-account.ts'
 
-export const createAccount: FastifyPluginAsyncZod = async (app) => {
+export const createAccountRoute: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/',
     {
@@ -29,7 +29,7 @@ export const createAccount: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      await createAccountService(request.body)
+      await createAccount(request.body)
 
       return reply.status(201).send()
     },

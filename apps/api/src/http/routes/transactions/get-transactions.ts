@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { getTransactions as getTransactionsService } from '../../../services/transactions/get-transactions.ts'
+import { getTransactions } from '../../../services/transactions/get-transactions.ts'
 import { centsToReal } from '../../../utils/amount-converter.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
@@ -12,7 +12,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const getTransactions: FastifyPluginAsyncZod = async (app) => {
+export const getTransactionsRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
     '/',
     {
@@ -101,7 +101,7 @@ export const getTransactions: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      const { transactions, total } = await getTransactionsService({
+      const { transactions, total } = await getTransactions({
         organizationId: org.id,
         title,
         type,

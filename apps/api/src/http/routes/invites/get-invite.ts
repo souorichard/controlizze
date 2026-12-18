@@ -1,10 +1,10 @@
 import { roleSchema } from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { getInvite as getInviteService } from '../../../services/invites/get-invite.ts'
+import { getInvite } from '../../../services/invites/get-invite.ts'
 import { inviteStatusSchema } from '../../schemas.ts'
 
-export const getInvite: FastifyPluginAsyncZod = async (app) => {
+export const getInviteRoute: FastifyPluginAsyncZod = async (app) => {
   app.get(
     '/',
     {
@@ -47,7 +47,7 @@ export const getInvite: FastifyPluginAsyncZod = async (app) => {
     async (request, reply) => {
       const { code } = request.query
 
-      const invite = await getInviteService({ code })
+      const invite = await getInvite({ code })
 
       return {
         invite,

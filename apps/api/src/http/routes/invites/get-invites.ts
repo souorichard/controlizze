@@ -6,7 +6,7 @@ import {
 } from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { getInvites as getInvitesService } from '../../../services/invites/get-invites.ts'
+import { getInvites } from '../../../services/invites/get-invites.ts'
 import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
 import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
@@ -16,7 +16,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const getInvites: FastifyPluginAsyncZod = async (app) => {
+export const getInvitesRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
     '/',
     {
@@ -85,7 +85,7 @@ export const getInvites: FastifyPluginAsyncZod = async (app) => {
         )
       }
 
-      const { invites, total } = await getInvitesService({
+      const { invites, total } = await getInvites({
         organizationId: org.id,
         roles,
         page,

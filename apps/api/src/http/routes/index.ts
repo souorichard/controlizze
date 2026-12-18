@@ -1,74 +1,78 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import {
-  authenticateWithGithub,
-  authenticateWithGoogle,
-  authenticateWithPassword,
-  createAccount,
-  requestPasswordRecover,
-  resetPassword,
-  verifyEmail,
+  authenticateWithGithubRoute,
+  authenticateWithGoogleRoute,
+  authenticateWithPasswordRoute,
+  createAccountRoute,
+  requestPasswordRecoverRoute,
+  resetPasswordRoute,
+  verifyEmailRoute,
 } from './auth/index.ts'
-import { oauthAttempts } from './auth/oauth-attempts.ts'
-import { resendVerification } from './auth/resend-verification.ts'
+import { oauthAttemptsRoute } from './auth/oauth-attempts.ts'
+import { resendVerificationRoute } from './auth/resend-verification.ts'
 import {
-  createCategory,
-  deleteCategory,
-  getCategories,
-  getCategory,
-  updateCategory,
+  createCategoryRoute,
+  deleteCategoryRoute,
+  getCategoriesRoute,
+  getCategoryRoute,
+  updateCategoryRoute,
 } from './categories/index.ts'
 import {
-  acceptInvite,
-  createInvite,
-  getInvite,
-  getInvites,
-  getPendingInvites,
-  rejectInvite,
-  revokeInvite,
+  acceptInviteRoute,
+  createInviteRoute,
+  getInviteRoute,
+  getInvitesRoute,
+  getPendingInvitesRoute,
+  rejectInviteRoute,
+  revokeInviteRoute,
 } from './invites/index.ts'
-import { getMembers, removeMember, updateMemberRole } from './members/index.ts'
 import {
-  getMonthlyBalanceMetrics,
-  getPendingTransactionsMetrics,
-  getRecentTransactionsMetrics,
-  getTopExpenseCategoriesMetrics,
-  getTransactionsAmountMetrics,
-  getTransactionsBalanceAmountMetrics,
-  getTransactionsPerMonthMetrics,
+  getMembersRoute,
+  removeMemberRoute,
+  updateMemberRoleRoute,
+} from './members/index.ts'
+import {
+  getMonthlyBalanceMetricsRoute,
+  getPendingTransactionsMetricsRoute,
+  getRecentTransactionsMetricsRoute,
+  getTopExpenseCategoriesMetricsRoute,
+  getTransactionsAmountMetricsRoute,
+  getTransactionsBalanceAmountMetricsRoute,
+  getTransactionsPerMonthMetricsRoute,
 } from './metrics/index.ts'
 import {
-  createOrg,
-  getOrg,
-  getOrgMembership,
-  getOrgs,
-  leaveOrg,
-  shutdownOrg,
-  transferOrg,
-  updateOrgAvatar,
-  updateOrgName,
+  createOrgRoute,
+  getOrgMembershipRoute,
+  getOrgRoute,
+  getOrgsRoute,
+  leaveOrgRoute,
+  shutdownOrgRoute,
+  transferOrgRoute,
+  updateOrgAvatarRoute,
+  updateOrgNameRoute,
 } from './orgs/index.ts'
-import { getRecurrence } from './recurrences/get-recurrence.ts'
+import { getRecurrenceRoute } from './recurrences/get-recurrence.ts'
 import {
-  createRecurrence,
-  deleteRecurrence,
-  getRecurrences,
-  updateRecurrence,
-  updateRecurrenceStatus,
+  createRecurrenceRoute,
+  deleteRecurrenceRoute,
+  getRecurrencesRoute,
+  updateRecurrenceRoute,
+  updateRecurrenceStatusRoute,
 } from './recurrences/index.ts'
-import { healthCheck } from './server/index.ts'
-import { getTransaction } from './transactions/get-transaction.ts'
+import { healthCheckRoute } from './server/index.ts'
+import { getTransactionRoute } from './transactions/get-transaction.ts'
 import {
-  createTransaction,
-  deleteTransaction,
-  getTransactions,
-  updateTransaction,
-  updateTransactionStatus,
+  createTransactionRoute,
+  deleteTransactionRoute,
+  getTransactionsRoute,
+  updateTransactionRoute,
+  updateTransactionStatusRoute,
 } from './transactions/index.ts'
 import {
-  deleteAccount,
-  getAccount,
-  updateAccountAvatar,
-  updateAccountName,
+  deleteAccountRoute,
+  getAccountRoute,
+  updateAccountAvatarRoute,
+  updateAccountNameRoute,
 } from './users/index.ts'
 
 type Route = {
@@ -78,249 +82,249 @@ type Route = {
 
 export const routes: Route[] = [
   {
-    plugin: healthCheck,
+    plugin: healthCheckRoute,
     prefix: '/health',
   },
 
   // Users
   {
-    plugin: getAccount,
+    plugin: getAccountRoute,
     prefix: '/me',
   },
   {
-    plugin: updateAccountName,
+    plugin: updateAccountNameRoute,
     prefix: '/me/name',
   },
   {
-    plugin: updateAccountAvatar,
+    plugin: updateAccountAvatarRoute,
     prefix: '/me/avatar',
   },
   {
-    plugin: deleteAccount,
+    plugin: deleteAccountRoute,
     prefix: '/me',
   },
 
   // Authentication
   {
-    plugin: createAccount,
+    plugin: createAccountRoute,
     prefix: '/accounts',
   },
   {
-    plugin: authenticateWithPassword,
+    plugin: authenticateWithPasswordRoute,
     prefix: '/sessions',
   },
   {
-    plugin: oauthAttempts,
+    plugin: oauthAttemptsRoute,
     prefix: '/sessions/oauth/attempts',
   },
   {
-    plugin: authenticateWithGoogle,
+    plugin: authenticateWithGoogleRoute,
     prefix: '/sessions/google',
   },
   {
-    plugin: authenticateWithGithub,
+    plugin: authenticateWithGithubRoute,
     prefix: '/sessions/github',
   },
   {
-    plugin: requestPasswordRecover,
+    plugin: requestPasswordRecoverRoute,
     prefix: '/sessions/forgot-password',
   },
   {
-    plugin: resetPassword,
+    plugin: resetPasswordRoute,
     prefix: '/sessions/forgot-password/reset',
   },
   {
-    plugin: verifyEmail,
+    plugin: verifyEmailRoute,
     prefix: '/sessions/verify-email',
   },
   {
-    plugin: resendVerification,
+    plugin: resendVerificationRoute,
     prefix: '/sessions/resend-verification',
   },
 
   // Organizations
   {
-    plugin: createOrg,
+    plugin: createOrgRoute,
     prefix: '/orgs',
   },
   {
-    plugin: getOrgs,
+    plugin: getOrgsRoute,
     prefix: '/orgs',
   },
   {
-    plugin: getOrg,
+    plugin: getOrgRoute,
     prefix: '/orgs/:slug',
   },
   {
-    plugin: updateOrgName,
+    plugin: updateOrgNameRoute,
     prefix: '/orgs/:slug/name',
   },
   {
-    plugin: updateOrgAvatar,
+    plugin: updateOrgAvatarRoute,
     prefix: '/orgs/:slug/avatar',
   },
   {
-    plugin: shutdownOrg,
+    plugin: shutdownOrgRoute,
     prefix: '/orgs/:slug',
   },
   {
-    plugin: transferOrg,
+    plugin: transferOrgRoute,
     prefix: '/orgs/:slug/owner',
   },
   {
-    plugin: leaveOrg,
+    plugin: leaveOrgRoute,
     prefix: '/orgs/:slug/leave',
   },
   {
-    plugin: getOrgMembership,
+    plugin: getOrgMembershipRoute,
     prefix: '/orgs/:slug/membership',
   },
 
   // Members
   {
-    plugin: getMembers,
+    plugin: getMembersRoute,
     prefix: '/orgs/:slug/members',
   },
   {
-    plugin: updateMemberRole,
+    plugin: updateMemberRoleRoute,
     prefix: '/orgs/:slug/members/:memberId',
   },
   {
-    plugin: removeMember,
+    plugin: removeMemberRoute,
     prefix: '/orgs/:slug/members/:memberId',
   },
 
   // Invites
   {
-    plugin: createInvite,
+    plugin: createInviteRoute,
     prefix: '/orgs/:slug/invites',
   },
   {
-    plugin: getInvite,
+    plugin: getInviteRoute,
     prefix: '/invites',
   },
   {
-    plugin: getInvites,
+    plugin: getInvitesRoute,
     prefix: '/orgs/:slug/invites',
   },
   {
-    plugin: revokeInvite,
+    plugin: revokeInviteRoute,
     prefix: '/orgs/:slug/invites/:inviteId',
   },
   {
-    plugin: getPendingInvites,
+    plugin: getPendingInvitesRoute,
     prefix: '/pending-invites',
   },
   {
-    plugin: acceptInvite,
+    plugin: acceptInviteRoute,
     prefix: '/invites/accept',
   },
   {
-    plugin: rejectInvite,
+    plugin: rejectInviteRoute,
     prefix: '/invites/reject',
   },
 
   // Categories
   {
-    plugin: createCategory,
+    plugin: createCategoryRoute,
     prefix: '/orgs/:slug/categories',
   },
   {
-    plugin: getCategories,
+    plugin: getCategoriesRoute,
     prefix: '/orgs/:slug/categories',
   },
   {
-    plugin: getCategory,
+    plugin: getCategoryRoute,
     prefix: '/orgs/:slug/categories/:categoryId',
   },
   {
-    plugin: updateCategory,
+    plugin: updateCategoryRoute,
     prefix: '/orgs/:slug/categories/:categoryId',
   },
   {
-    plugin: deleteCategory,
+    plugin: deleteCategoryRoute,
     prefix: '/orgs/:slug/categories/:categoryId',
   },
 
   // Transactions
   {
-    plugin: createTransaction,
+    plugin: createTransactionRoute,
     prefix: '/orgs/:slug/transactions',
   },
   {
-    plugin: getTransactions,
+    plugin: getTransactionsRoute,
     prefix: '/orgs/:slug/transactions',
   },
   {
-    plugin: getTransaction,
+    plugin: getTransactionRoute,
     prefix: '/orgs/:slug/transactions/:transactionId',
   },
   {
-    plugin: updateTransaction,
+    plugin: updateTransactionRoute,
     prefix: '/orgs/:slug/transactions/:transactionId',
   },
   {
-    plugin: updateTransactionStatus,
+    plugin: updateTransactionStatusRoute,
     prefix: '/orgs/:slug/transactions/:transactionId/status',
   },
   {
-    plugin: deleteTransaction,
+    plugin: deleteTransactionRoute,
     prefix: '/orgs/:slug/transactions/:transactionId',
   },
 
   // Recurrences
   {
-    plugin: createRecurrence,
+    plugin: createRecurrenceRoute,
     prefix: '/orgs/:slug/recurrences',
   },
   {
-    plugin: getRecurrences,
+    plugin: getRecurrencesRoute,
     prefix: '/orgs/:slug/recurrences',
   },
   {
-    plugin: getRecurrence,
+    plugin: getRecurrenceRoute,
     prefix: '/orgs/:slug/recurrences/:recurrenceId',
   },
   {
-    plugin: updateRecurrence,
+    plugin: updateRecurrenceRoute,
     prefix: '/orgs/:slug/recurrences/:recurrenceId',
   },
   {
-    plugin: updateRecurrenceStatus,
+    plugin: updateRecurrenceStatusRoute,
     prefix: '/orgs/:slug/recurrences/:recurrenceId/status',
   },
   {
-    plugin: deleteRecurrence,
+    plugin: deleteRecurrenceRoute,
     prefix: '/orgs/:slug/recurrences/:recurrenceId',
   },
 
   // Metrics
   {
-    plugin: getTransactionsAmountMetrics,
+    plugin: getTransactionsAmountMetricsRoute,
     prefix: '/orgs/:slug/metrics/transactions-amount',
   },
   {
-    plugin: getPendingTransactionsMetrics,
+    plugin: getPendingTransactionsMetricsRoute,
     prefix: '/orgs/:slug/metrics/pending-transactions',
   },
   {
-    plugin: getTransactionsBalanceAmountMetrics,
+    plugin: getTransactionsBalanceAmountMetricsRoute,
     prefix: '/orgs/:slug/metrics/transactions-balance',
   },
   {
-    plugin: getTransactionsPerMonthMetrics,
+    plugin: getTransactionsPerMonthMetricsRoute,
     prefix: '/orgs/:slug/metrics/transactions-per-month',
   },
   {
-    plugin: getTopExpenseCategoriesMetrics,
+    plugin: getTopExpenseCategoriesMetricsRoute,
     prefix: '/orgs/:slug/metrics/top-expense-categories',
   },
   {
-    plugin: getMonthlyBalanceMetrics,
+    plugin: getMonthlyBalanceMetricsRoute,
     prefix: '/orgs/:slug/metrics/monthly-balance',
   },
   {
-    plugin: getRecentTransactionsMetrics,
+    plugin: getRecentTransactionsMetricsRoute,
     prefix: '/orgs/:slug/metrics/recent-transactions',
   },
 ]

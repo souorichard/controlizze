@@ -7,7 +7,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const updateOrgName: FastifyPluginAsyncZod = async (app) => {
+export const updateOrgNameRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).patch(
     '/',
     {

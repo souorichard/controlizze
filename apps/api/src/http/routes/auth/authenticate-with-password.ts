@@ -1,9 +1,11 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { env } from '../../../env.ts'
-import { authenticateWithPassword as authenticateWithPasswordService } from '../../../services/auth/authenticate-with-password.ts'
+import { authenticateWithPassword } from '../../../services/auth/authenticate-with-password.ts'
 
-export const authenticateWithPassword: FastifyPluginAsyncZod = async (app) => {
+export const authenticateWithPasswordRoute: FastifyPluginAsyncZod = async (
+  app,
+) => {
   app.post(
     '/',
     {
@@ -31,7 +33,7 @@ export const authenticateWithPassword: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const userId = await authenticateWithPasswordService(request.body)
+      const userId = await authenticateWithPassword(request.body)
 
       const token = await reply.jwtSign(
         {

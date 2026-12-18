@@ -1,9 +1,9 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { createOrg as createOrgService } from '../../../services/orgs/create-org.ts'
+import { createOrg } from '../../../services/orgs/create-org.ts'
 import { auth } from '../../middlewares/auth.ts'
 
-export const createOrg: FastifyPluginAsyncZod = async (app) => {
+export const createOrgRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
     '/',
     {
@@ -35,7 +35,7 @@ export const createOrg: FastifyPluginAsyncZod = async (app) => {
 
       const { name, description } = request.body
 
-      const org = await createOrgService({ userId, name, description })
+      const org = await createOrg({ userId, name, description })
 
       return reply.status(201).send({
         orgId: org.id,

@@ -1,8 +1,8 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { resetPassword as resetPasswordService } from '../../../services/auth/reset-password.ts'
+import { resetPassword } from '../../../services/auth/reset-password.ts'
 
-export const resetPassword: FastifyPluginAsyncZod = async (app) => {
+export const resetPasswordRoute: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/',
     {
@@ -32,7 +32,7 @@ export const resetPassword: FastifyPluginAsyncZod = async (app) => {
     async (request, reply) => {
       const { code } = request.query
       const { password } = request.body
-      await resetPasswordService({ code, password })
+      await resetPassword({ code, password })
 
       return reply.status(204).send()
     },

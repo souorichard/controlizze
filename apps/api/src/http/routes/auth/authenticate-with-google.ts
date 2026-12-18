@@ -1,10 +1,12 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { env } from '../../../env.ts'
-import { authenticateWithGoogle as authenticateWithGoogleService } from '../../../services/auth/authenticate-with-google.ts'
+import { authenticateWithGoogle } from '../../../services/auth/authenticate-with-google.ts'
 import { oauthErrorHandler, oauthExchangeSchema } from './oauth-attempt.ts'
 
-export const authenticateWithGoogle: FastifyPluginAsyncZod = async (app) => {
+export const authenticateWithGoogleRoute: FastifyPluginAsyncZod = async (
+  app,
+) => {
   app.post(
     '/',
     {
@@ -28,7 +30,7 @@ export const authenticateWithGoogle: FastifyPluginAsyncZod = async (app) => {
     },
     async (request, reply) => {
       reply.header('Cache-Control', 'no-store')
-      const userId = await authenticateWithGoogleService(request.body)
+      const userId = await authenticateWithGoogle(request.body)
 
       const token = await reply.jwtSign(
         {

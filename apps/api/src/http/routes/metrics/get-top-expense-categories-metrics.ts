@@ -10,66 +10,70 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const getTopExpenseCategoriesMetrics: FastifyPluginAsyncZod = async (
-  app,
-) => {
-  app.register(auth).get(
-    '/',
-    {
-      schema: {
-        tags: ['Metrics'],
-        summary: 'Get organization top expense categories',
-        security: [{ bearerAuth: [] }],
-        params: z.object({
-          slug: z.string(),
-        }),
-        response: {
-          200: z.object({
-            totalAmount: z.number(),
-            categories: z.array(
-              z.object({
-                category: z.string(),
-                color: z.string(),
-                amount: z.number(),
-                percentage: z.number().min(0).max(100),
-              }),
-            ),
+export const getTopExpenseCategoriesMetricsRoute: FastifyPluginAsyncZod =
+  async (app) => {
+    app.register(auth).get(
+      '/',
+      {
+        schema: {
+          tags: ['Metrics'],
+          summary: 'Get organization top expense categories',
+          security: [{ bearerAuth: [] }],
+          params: z.object({
+            slug: z.string(),
           }),
-          401: unauthorizedResponseSchema,
-          403: forbiddenResponseSchema,
+          response: {
+            200: z.object({
+              totalAmount: z.number(),
+              categories: z.array(
+                z.object({
+                  category: z.string(),
+                  color: z.string(),
+                  amount: z.number(),
+                  percentage: z.number().min(0).max(100),
+                }),
+              ),
+            }),
+            401: unauthorizedResponseSchema,
+            403: forbiddenResponseSchema,
+          },
         },
       },
-    },
-    async (request) => {
-      const { slug } = request.params
+      async (request) => {
+        const { slug } = request.params
 
-      const userId = await request.getCurrentUserId()
-      await request.verifyEmailVerification(userId)
-      const { org, membership } = await request.getUserMembership(slug, userId)
-      if (
-        getUserPermissions(userId, membership.role).cannot(
-          'read',
-          'Transaction',
+        const userId = await request.getCurrentUserId()
+        await request.verifyEmailVerification(userId)
+        const { org, membership } = await request.getUserMembership(
+          slug,
+          userId,
         )
-      ) {
-        throw new ForbiddenError(
-          'You do not have permission to view transactions in this organization',
+        if (
+          getUserPermissions(userId, membership.role).cannot(
+            'read',
+            'Transaction',
+          )
+        ) {
+          throw new ForbiddenError(
+            'You do not have permission to view transactions in this organization',
+          )
+        }
+
+        const { totalInCents, categories } = await getTopExpenseCategories(
+          org.id,
         )
-      }
 
-      const { totalInCents, categories } = await getTopExpenseCategories(org.id)
-
-      return {
-        totalAmount: centsToReal(Number(totalInCents)),
-        categories: categories.map(
-          ({ category, color, amountInCents, percentage }) => ({
-            category,
-            color,
-            amount: centsToReal(Number(amountInCents)),
-            percentage,
-          }),
-        ),
-      }
-    },
-  )
-}
+        return {
+          totalAmount: centsToReal(Number(totalInCents)),
+          categories: categories.map(
+            ({ category, color, amountInCents, percentage }) => ({
+              category,
+              color,
+              amount: centsToReal(Number(amountInCents)),
+              percentage,
+            }),
+          ),
+        }
+      },
+    )
+  }

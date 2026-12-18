@@ -1,7 +1,7 @@
 import { roleSchema } from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { getPendingInvites as getPendingInvitesService } from '../../../services/invites/get-pending-invites.ts'
+import { getPendingInvites } from '../../../services/invites/get-pending-invites.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
@@ -9,7 +9,7 @@ import {
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const getPendingInvites: FastifyPluginAsyncZod = async (app) => {
+export const getPendingInvitesRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).get(
     '/',
     {
@@ -49,7 +49,7 @@ export const getPendingInvites: FastifyPluginAsyncZod = async (app) => {
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId, { allowGracePeriod: false })
 
-      const invites = await getPendingInvitesService({ userId })
+      const invites = await getPendingInvites({ userId })
 
       return {
         invites,

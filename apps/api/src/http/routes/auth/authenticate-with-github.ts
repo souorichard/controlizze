@@ -1,10 +1,12 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { env } from '../../../env.ts'
-import { authenticateWithGithub as authenticateWithGithubService } from '../../../services/auth/authenticate-with-github.ts'
+import { authenticateWithGithub } from '../../../services/auth/authenticate-with-github.ts'
 import { oauthErrorHandler, oauthExchangeSchema } from './oauth-attempt.ts'
 
-export const authenticateWithGithub: FastifyPluginAsyncZod = async (app) => {
+export const authenticateWithGithubRoute: FastifyPluginAsyncZod = async (
+  app,
+) => {
   app.post(
     '/',
     {
@@ -28,7 +30,7 @@ export const authenticateWithGithub: FastifyPluginAsyncZod = async (app) => {
     },
     async (request, reply) => {
       reply.header('Cache-Control', 'no-store')
-      const userId = await authenticateWithGithubService(request.body)
+      const userId = await authenticateWithGithub(request.body)
 
       const token = await reply.jwtSign(
         {

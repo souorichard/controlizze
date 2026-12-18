@@ -1,14 +1,14 @@
 import { roleSchema } from '@controlizze/rbac'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
-import { updateMemberRole as updateMemberRoleService } from '../../../services/members/update-member-role.ts'
+import { updateMemberRole } from '../../../services/members/update-member-role.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
 
-export const updateMemberRole: FastifyPluginAsyncZod = async (app) => {
+export const updateMemberRoleRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).put(
     '/',
     {
@@ -35,7 +35,7 @@ export const updateMemberRole: FastifyPluginAsyncZod = async (app) => {
 
       const userId = await request.getCurrentUserId()
       await request.verifyEmailVerification(userId)
-      await updateMemberRoleService({
+      await updateMemberRole({
         slug,
         userId,
         memberId,
