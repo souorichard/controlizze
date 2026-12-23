@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function CreateTransactionPage() {
   return (
-    <ContainerContent>
+    <ContainerContent reduced>
       <ContainerContentHeader>
         <ContainerContentHeading>
           <ContainerContentTitle>Create transaction</ContainerContentTitle>

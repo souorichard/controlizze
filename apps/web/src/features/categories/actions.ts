@@ -1,8 +1,51 @@
 'use server'
 
+import { createCategory } from '@/http/categories/create-category'
 import { deleteCategory } from '@/http/categories/delete-category'
 import type { ActionResponse } from '@/interfaces/action'
 import { actionError } from '@/utils/action-error'
+import type { CategoryData } from './schema'
+
+export async function createCategoryAction(
+  org: string,
+  { name, color }: CategoryData,
+): Promise<ActionResponse> {
+  try {
+    await createCategory({
+      org,
+      name,
+      color,
+    })
+  } catch (error) {
+    return await actionError(error)
+  }
+
+  return {
+    success: true,
+    message: 'Successfully created category',
+  }
+}
+
+export async function updateCategoryAction(
+  org: string,
+  categoryId: string,
+  { name, color }: CategoryData,
+): Promise<ActionResponse> {
+  try {
+    await createCategory({
+      org,
+      name,
+      color,
+    })
+  } catch (error) {
+    return await actionError(error)
+  }
+
+  return {
+    success: true,
+    message: 'Successfully created category',
+  }
+}
 
 export async function deleteCategoryAction(
   org: string,

@@ -31,7 +31,7 @@ export default async function EditTransactionPage({
   })
 
   return (
-    <ContainerContent>
+    <ContainerContent reduced>
       <ContainerContentHeader>
         <ContainerContentHeading>
           <ContainerContentTitle>Edit transaction</ContainerContentTitle>

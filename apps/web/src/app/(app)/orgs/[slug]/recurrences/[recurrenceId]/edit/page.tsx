@@ -31,7 +31,7 @@ export default async function EditRecurrencePage({
   })
 
   return (
-    <ContainerContent>
+    <ContainerContent reduced>
       <ContainerContentHeader>
         <ContainerContentHeading>
           <ContainerContentTitle>Edit recurrence</ContainerContentTitle>

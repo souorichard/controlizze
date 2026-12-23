@@ -4,6 +4,7 @@ import {
   ContainerContent,
   ContainerContentDescription,
   ContainerContentHeader,
+  ContainerContentHeading,
   ContainerContentTitle,
   ContainerHeader,
   ContainerMain,
@@ -23,12 +24,14 @@ export default function CreateOrgPage() {
       </ContainerHeader>
 
       <ContainerMain className="flex flex-1 justify-center">
-        <ContainerContent className="max-w-2xl">
+        <ContainerContent reduced>
           <ContainerContentHeader>
-            <ContainerContentTitle>Create organization</ContainerContentTitle>
-            <ContainerContentDescription>
-              Let's get your organization set up. It only takes a minute
-            </ContainerContentDescription>
+            <ContainerContentHeading>
+              <ContainerContentTitle>Create organization</ContainerContentTitle>
+              <ContainerContentDescription>
+                Let's get your organization set up. It only takes a minute
+              </ContainerContentDescription>
+            </ContainerContentHeading>
           </ContainerContentHeader>
 
           <OrgForm />

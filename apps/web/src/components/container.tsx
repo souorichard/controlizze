@@ -37,14 +37,23 @@ export function ContainerMain({ className, ...props }: ComponentProps<'main'>) {
   )
 }
 
+interface ContainerContentProps extends ComponentProps<'div'> {
+  reduced?: boolean
+}
+
 export function ContainerContent({
   className,
+  reduced = false,
   ...props
-}: ComponentProps<'div'>) {
+}: ContainerContentProps) {
   return (
     <div
       data-slot="container-content"
-      className={cn('max-w-7xl w-full mx-auto space-y-8', className)}
+      className={cn(
+        'w-full mx-auto space-y-8',
+        reduced ? 'max-w-2xl' : 'max-w-7xl',
+        className,
+      )}
       {...props}
     />
   )

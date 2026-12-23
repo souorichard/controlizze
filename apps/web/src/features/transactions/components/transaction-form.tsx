@@ -122,7 +122,7 @@ export function TransactionForm({
           className={cn(
             'grid gap-4',
             isDialog && 'grid-cols-2',
-            !isDialog && 'p-5 grid-cols-2 lg:grid-cols-4',
+            !isDialog && 'p-5 grid-cols-2 sm:grid-cols-4',
           )}
         >
           <div className="space-y-1 col-span-full">
@@ -153,7 +153,7 @@ export function TransactionForm({
             )}
           </div>
 
-          <div className="space-y-1 col-span-full lg:col-span-1">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="type">Type</Label>
             <Controller
               control={control}
@@ -169,7 +169,7 @@ export function TransactionForm({
             {errors.type && <ErrorMessage>{errors.type.message}</ErrorMessage>}
           </div>
 
-          <div className="space-y-1 col-span-full lg:col-span-1">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="category">Category</Label>
             <Controller
               control={control}
@@ -187,7 +187,7 @@ export function TransactionForm({
             )}
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="amount">Amount</Label>
             <Controller
               name="amount"
@@ -217,7 +217,7 @@ export function TransactionForm({
             )}
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="status">Status</Label>
             <Controller
               control={control}

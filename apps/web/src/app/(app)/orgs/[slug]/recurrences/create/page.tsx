@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function CreateRecurrencePage() {
   return (
-    <ContainerContent>
+    <ContainerContent reduced>
       <ContainerContentHeader>
         <ContainerContentHeading>
           <ContainerContentTitle>Create recurrence</ContainerContentTitle>

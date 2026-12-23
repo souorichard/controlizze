@@ -173,7 +173,7 @@ export function RecurrenceForm({
             )}
           </div>
 
-          <div className="space-y-1 lg:col-span-2">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="type">Type</Label>
             <Controller
               control={control}
@@ -189,7 +189,7 @@ export function RecurrenceForm({
             {errors.type && <ErrorMessage>{errors.type.message}</ErrorMessage>}
           </div>
 
-          <div className="space-y-1 lg:col-span-2">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="category">Category</Label>
             <Controller
               control={control}
@@ -207,7 +207,7 @@ export function RecurrenceForm({
             )}
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="amount">Amount</Label>
             <Controller
               name="amount"
@@ -237,7 +237,7 @@ export function RecurrenceForm({
             )}
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="status">Status</Label>
             <Controller
               control={control}
@@ -256,7 +256,7 @@ export function RecurrenceForm({
             )}
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="interval">Repeat every</Label>
 
             <Controller
@@ -285,7 +285,7 @@ export function RecurrenceForm({
             )}
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1 col-span-full sm:col-span-2">
             <Label htmlFor="frequency">Frequency</Label>
             <Controller
               control={control}
@@ -312,7 +312,6 @@ export function RecurrenceForm({
                 <span className="font-medium text-foreground">
                   {formatRecurrenceFrequency(frequency, interval).toLowerCase()}
                 </span>
-                .
               </p>
             </div>
           )}
