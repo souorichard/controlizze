@@ -1,6 +1,10 @@
 import { ReadonlyURLSearchParams } from 'next/navigation'
 import { expect, test } from 'vitest'
-import { getCategoryFilters, getTransactionFilters } from '@/utils/filters'
+import {
+  getCategoryFilters,
+  getRecurrenceFilters,
+  getTransactionFilters,
+} from '@/utils/filters'
 
 test('uses the existing pagination defaults when filters are absent', () => {
   expect(getTransactionFilters(new ReadonlyURLSearchParams())).toStrictEqual({
@@ -70,6 +74,31 @@ test('treats the all selector and empty enums as absent filters', () => {
         }),
       ),
     ).toStrictEqual({ page: '1', perPage: '10', title: 'Rent' })
+  }
+})
+
+test.each([
+  { domain: 'transactions', getFilters: getTransactionFilters, status: 'paid' },
+  { domain: 'recurrences', getFilters: getRecurrenceFilters, status: 'active' },
+])('reads normalized URL titles for $domain without changing other filters', ({
+  getFilters,
+  status,
+}) => {
+  const filters = { page: '2', perPage: '20', status, category: 'office' }
+  for (const [input, title] of [
+    ['  Office  supplies  ', 'Office  supplies'],
+    ['all', 'all'],
+    ['abc', 'abc'],
+  ]) {
+    expect(
+      getFilters(new ReadonlyURLSearchParams({ ...filters, title: input })),
+    ).toEqual({ ...filters, title })
+  }
+
+  for (const title of ['', '  ', ' ab ']) {
+    expect(
+      getFilters(new ReadonlyURLSearchParams({ ...filters, title })),
+    ).toEqual(filters)
   }
 })
 

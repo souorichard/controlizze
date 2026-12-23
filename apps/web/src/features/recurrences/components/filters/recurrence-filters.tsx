@@ -12,12 +12,15 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { useTitleFilter } from '@/hooks/use-title-filter'
 import { RecurrenceTitleFilter } from './recurrence-title-filter'
 
 export function RecurrenceFilters() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const { activeTitle, titleField, titleError, onSubmit, clearTitle } =
+    useTitleFilter(pathname, searchParams)
 
   function handleFilterChange(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString())
@@ -37,28 +40,27 @@ export function RecurrenceFilters() {
     })
   }
 
-  const hasActiveFilters = [
-    'title',
-    'type',
-    'category',
-    'status',
-    'startDate',
-    'endDate',
-  ].some((key) => {
-    const value = searchParams.get(key)
+  const hasActiveFilters =
+    Boolean(activeTitle) ||
+    ['type', 'category', 'status', 'startDate', 'endDate', 'frequency'].some(
+      (key) => {
+        const value = searchParams.get(key)
 
-    return Boolean(value && value !== 'all')
-  })
+        return Boolean(value && value !== 'all')
+      },
+    )
+
+  function clearFilters() {
+    clearTitle()
+    router.replace(pathname, { scroll: false })
+  }
 
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
       <div className="w-full grid grid-cols-2 gap-3 lg:flex lg:items-center">
-        <div className="col-span-full lg:flex-1">
-          <RecurrenceTitleFilter
-            value={searchParams.get('title') ?? ''}
-            onValueChange={(value) => handleFilterChange('title', value)}
-          />
-        </div>
+        <form className="col-span-full lg:flex-1" onSubmit={onSubmit}>
+          <RecurrenceTitleFilter {...titleField} error={titleError} />
+        </form>
 
         <div className="col-span-1 lg:w-36 lg:shrink-0">
           <TypeSelect
@@ -103,10 +105,11 @@ export function RecurrenceFilters() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
+                type="button"
                 size="icon"
                 variant="ghost"
                 className="hidden shrink-0 lg:flex"
-                onClick={() => router.replace(pathname, { scroll: false })}
+                onClick={clearFilters}
               >
                 <FilterX className="size-4" />
                 <span className="sr-only">Clear filters</span>
@@ -117,9 +120,10 @@ export function RecurrenceFilters() {
           </Tooltip>
 
           <Button
+            type="button"
             variant="ghost"
             className="w-full shrink-0 lg:hidden"
-            onClick={() => router.replace(pathname, { scroll: false })}
+            onClick={clearFilters}
           >
             <FilterX className="size-4" />
             Clear filters

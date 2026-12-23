@@ -9,6 +9,7 @@ import {
   recurrenceTypeSchema,
 } from '@/interfaces/recurrence'
 import type { RecurrenceFilters } from '@/interfaces/recurrence-filters'
+import { titleFilterSchema } from '@/interfaces/title-filter'
 import {
   transactionStatusSchema,
   transactionTypeSchema,
@@ -21,7 +22,7 @@ export function getTransactionFilters(
   const page = searchParams.get('page') ?? '1'
   const perPage = searchParams.get('perPage') ?? '10'
 
-  const title = searchParams.get('title')
+  const title = titleFilterSchema.safeParse(searchParams.get('title') ?? '')
   const type = transactionTypeSchema.safeParse(
     searchParams.get('type')?.toLowerCase(),
   )
@@ -34,7 +35,7 @@ export function getTransactionFilters(
 
   const filters: TransactionFilters = { page, perPage }
 
-  if (title) filters.title = title
+  if (title.success && title.data) filters.title = title.data
   if (type.success) filters.type = type.data
   if (status.success) filters.status = status.data
   if (category) filters.category = category
@@ -50,7 +51,7 @@ export function getRecurrenceFilters(
   const page = searchParams.get('page') ?? '1'
   const perPage = searchParams.get('perPage') ?? '10'
 
-  const title = searchParams.get('title')
+  const title = titleFilterSchema.safeParse(searchParams.get('title') ?? '')
   const type = recurrenceTypeSchema.safeParse(
     searchParams.get('type')?.toLowerCase(),
   )
@@ -64,7 +65,7 @@ export function getRecurrenceFilters(
 
   const filters: RecurrenceFilters = { page, perPage }
 
-  if (title) filters.title = title
+  if (title.success && title.data) filters.title = title.data
   if (type.success) filters.type = type.data
   if (status.success) filters.status = status.data
   if (category) filters.category = category

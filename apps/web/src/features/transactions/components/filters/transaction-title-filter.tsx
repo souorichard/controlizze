@@ -1,41 +1,32 @@
 import { Search } from 'lucide-react'
-import { type ComponentProps, useEffect, useState } from 'react'
-import { useDebouncedCallback } from 'use-debounce'
+import { type ComponentProps, useId } from 'react'
+import { ErrorMessage } from '@/components/error-message'
 import { Input } from '@/components/ui/input'
 
 interface TransactionTitleFilterProps extends ComponentProps<typeof Input> {
-  value: string
-  onValueChange: (value: string) => void
+  error?: string
 }
 
 export function TransactionTitleFilter({
-  value,
-  onValueChange,
+  error,
   ...props
 }: TransactionTitleFilterProps) {
-  const [title, setTitle] = useState(value)
-
-  const debounced = useDebouncedCallback(onValueChange, 500)
-
-  useEffect(() => {
-    debounced.cancel()
-    setTitle(value)
-  }, [value, debounced])
-
-  useEffect(() => {
-    return () => debounced.cancel()
-  }, [debounced])
-
+  const errorId = useId()
   return (
-    <Input
-      value={title}
-      onChange={(event) => {
-        setTitle(event.target.value)
-        debounced(event.target.value)
-      }}
-      placeholder="Search transactions..."
-      startAdornment={<Search className="size-4 text-muted-foreground" />}
-      {...props}
-    />
+    <div className="space-y-1">
+      <Input
+        aria-label="Search transactions"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        placeholder="Search transactions..."
+        startAdornment={<Search className="size-4 text-muted-foreground" />}
+        {...props}
+      />
+      {error && (
+        <div id={errorId}>
+          <ErrorMessage>{error}</ErrorMessage>
+        </div>
+      )}
+    </div>
   )
 }
