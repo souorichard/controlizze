@@ -20,7 +20,7 @@ export default function CreateRecurrencePage() {
           <ContainerContentTitle>Create recurrence</ContainerContentTitle>
 
           <ContainerContentDescription>
-            Schedule automatic income or expense transactions
+            Schedule recurring income or expenses
           </ContainerContentDescription>
         </ContainerContentHeading>
       </ContainerContentHeader>

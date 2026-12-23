@@ -20,7 +20,7 @@ export default function CreateTransactionPage() {
           <ContainerContentTitle>Create transaction</ContainerContentTitle>
 
           <ContainerContentDescription>
-            Let's get your transaction set up. It only takes a minute
+            Record a new income or expense
           </ContainerContentDescription>
         </ContainerContentHeading>
       </ContainerContentHeader>

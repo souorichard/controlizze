@@ -33,7 +33,7 @@ export default async function RecurrencesPage({
           <ContainerContentTitle>Recurrences</ContainerContentTitle>
 
           <ContainerContentDescription>
-            Manage and automate your recurring income and expenses
+            Manage your recurring income and expenses
           </ContainerContentDescription>
         </ContainerContentHeading>
 

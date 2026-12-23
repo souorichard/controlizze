@@ -20,7 +20,7 @@ export default function CreateCategoryPage() {
           <ContainerContentTitle>Create category</ContainerContentTitle>
 
           <ContainerContentDescription>
-            Let's get your category set up. It only takes a minute
+            Choose a name and color for your category
           </ContainerContentDescription>
         </ContainerContentHeading>
       </ContainerContentHeader>

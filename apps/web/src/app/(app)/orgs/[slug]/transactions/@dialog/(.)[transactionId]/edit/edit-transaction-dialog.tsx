@@ -20,9 +20,7 @@ export function EditTransactionDialog({
       <InterceptedDialogContent>
         <DialogHeader>
           <DialogTitle>Edit transaction</DialogTitle>
-          <DialogDescription>
-            Update your transaction details.
-          </DialogDescription>
+          <DialogDescription>Update your transaction details</DialogDescription>
         </DialogHeader>
 
         <TransactionForm transaction={transaction} isDialog />

@@ -14,7 +14,7 @@ export function CreateRecurrenceDialog() {
         <DialogHeader>
           <DialogTitle>Create recurrence</DialogTitle>
           <DialogDescription>
-            Schedule automatic income or expense transactions
+            Schedule recurring income or expenses
           </DialogDescription>
         </DialogHeader>
 

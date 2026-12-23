@@ -35,7 +35,7 @@ export default async function TransactionsPage({
           <ContainerContentTitle>Transactions</ContainerContentTitle>
 
           <ContainerContentDescription>
-            Transform financial data into smarter decisions
+            Track your income and expenses in one place
           </ContainerContentDescription>
         </ContainerContentHeading>
 

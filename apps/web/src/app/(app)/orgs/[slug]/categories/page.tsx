@@ -33,7 +33,7 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
           <ContainerContentTitle>Categories</ContainerContentTitle>
 
           <ContainerContentDescription>
-            How your transactions is distributed by category
+            Organize your transactions by category
           </ContainerContentDescription>
         </ContainerContentHeading>
 

@@ -14,7 +14,7 @@ export function CreateCategoryDialog() {
         <DialogHeader>
           <DialogTitle>Create category</DialogTitle>
           <DialogDescription>
-            Schedule automatic income or expense transactions
+            Choose a name and color for your category
           </DialogDescription>
         </DialogHeader>
 
