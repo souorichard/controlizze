@@ -19,6 +19,7 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { cn } from '@/lib/utils'
+import { isCategoryColor } from '@/utils/category-color'
 import { formatAmount } from '@/utils/format-amount'
 import type { TopExpenseCategories } from '../../types'
 
@@ -80,38 +81,23 @@ export function TopExpenseCategoriesCard({
   const chartData = useMemo(() => {
     if (!topExpenseCategories) return []
 
-    return topExpenseCategories.categories.map((category) => ({
+    return topExpenseCategories.categories.map((category, index) => ({
       ...category,
-      fill: category.color,
+      chartKey: `category-${index}`,
+      fill: isCategoryColor(category.color) ? category.color : '#6b7280',
     }))
   }, [topExpenseCategories])
 
-  const chartConfig = useMemo(() => {
-    if (!topExpenseCategories) {
-      return {
-        categories: {
-          label: 'Categories',
-        },
-      } satisfies ChartConfig
-    }
-
-    return topExpenseCategories.categories.reduce(
-      (acc, category) => {
-        const percentage = percentageFormatter.format(category.percentage)
-        acc[category.category] = {
-          label: `${category.category} (${percentage}%)`,
-          color: category.color,
-        }
-
-        return acc
-      },
-      {
-        categories: {
-          label: 'Categories',
-        },
-      } as ChartConfig,
-    )
-  }, [topExpenseCategories])
+  const chartConfig = useMemo(
+    () =>
+      Object.fromEntries(
+        chartData.map(({ chartKey, category, percentage }) => [
+          chartKey,
+          { label: `${category} (${percentageFormatter.format(percentage)}%)` },
+        ]),
+      ) satisfies ChartConfig,
+    [chartData],
+  )
 
   return (
     <Card className={cn('min-w-0', className)} {...props}>
@@ -169,6 +155,7 @@ export function TopExpenseCategoriesCard({
                   content={
                     <ChartTooltipContent
                       className="w-56 max-w-full wrap-anywhere"
+                      nameKey="chartKey"
                       valueFormatter={(value) =>
                         typeof value === 'number'
                           ? formatAmount(value)
@@ -181,7 +168,7 @@ export function TopExpenseCategoriesCard({
                 <Pie
                   data={chartData}
                   dataKey="amount"
-                  nameKey="category"
+                  nameKey="chartKey"
                   innerRadius={isDesktop ? 70 : 60}
                   stroke="var(--card)"
                   strokeWidth={2}
@@ -231,27 +218,29 @@ export function TopExpenseCategoriesCard({
               aria-label="Expense categories"
               className="grid w-full grid-cols-[minmax(0,1fr)_fit-content(45%)_max-content] gap-3 pt-3 text-xs lg:max-h-60 lg:w-auto lg:max-w-48 lg:grid-cols-[minmax(0,1fr)_max-content] lg:gap-y-4 lg:overflow-y-auto lg:pt-0"
             >
-              {chartData.map(({ category, fill, amount, percentage }) => (
-                <li
-                  key={category}
-                  className="col-span-full grid grid-cols-subgrid items-start"
-                >
-                  <span className="flex min-w-0 items-start gap-1.5 text-muted-foreground">
-                    <span
-                      aria-hidden="true"
-                      className="mt-1 size-2 shrink-0 rounded-xs"
-                      style={{ backgroundColor: fill }}
-                    />
-                    <span className="wrap-anywhere">{category}</span>
-                  </span>
-                  <span className="min-w-0 text-right font-medium text-foreground tabular-nums wrap-anywhere lg:hidden">
-                    {formatAmount(amount, true)}
-                  </span>
-                  <span className="text-right text-muted-foreground tabular-nums lg:font-medium lg:text-foreground">
-                    {percentageFormatter.format(percentage)}%
-                  </span>
-                </li>
-              ))}
+              {chartData.map(
+                ({ chartKey, category, fill, amount, percentage }) => (
+                  <li
+                    key={chartKey}
+                    className="col-span-full grid grid-cols-subgrid items-start"
+                  >
+                    <span className="flex min-w-0 items-start gap-1.5 text-muted-foreground">
+                      <span
+                        aria-hidden="true"
+                        className="mt-1 size-2 shrink-0 rounded-xs"
+                        style={{ backgroundColor: fill }}
+                      />
+                      <span className="wrap-anywhere">{category}</span>
+                    </span>
+                    <span className="min-w-0 text-right font-medium text-foreground tabular-nums wrap-anywhere lg:hidden">
+                      {formatAmount(amount, true)}
+                    </span>
+                    <span className="text-right text-muted-foreground tabular-nums lg:font-medium lg:text-foreground">
+                      {percentageFormatter.format(percentage)}%
+                    </span>
+                  </li>
+                ),
+              )}
             </ul>
           </div>
         )}

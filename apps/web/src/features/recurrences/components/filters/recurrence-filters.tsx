@@ -25,7 +25,7 @@ export function RecurrenceFilters() {
   function handleFilterChange(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString())
 
-    if (!value || value === 'all') {
+    if (!value || (key !== 'category' && value === 'all')) {
       params.delete(key)
     } else {
       params.set(key, value)
@@ -46,7 +46,7 @@ export function RecurrenceFilters() {
       (key) => {
         const value = searchParams.get(key)
 
-        return Boolean(value && value !== 'all')
+        return Boolean(value && (key === 'category' || value !== 'all'))
       },
     )
 

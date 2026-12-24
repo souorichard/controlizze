@@ -1,14 +1,28 @@
+import { createElement, type ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { getCategoryPage } from '@/http/categories/get-category-page'
 import type { Category } from '@/interfaces/category'
 import { CategorySelect } from './index'
 
-const { useQuery } = vi.hoisted(() => ({
+const { useQuery, select, trigger, item } = vi.hoisted(() => ({
   useQuery: vi.fn(
     (_options: {
       queryKey: readonly string[]
       queryFn: (context: { signal: AbortSignal }) => Promise<unknown>
-    }) => ({}),
+    }): { data?: Category[] } => ({}),
+  ),
+  select: vi.fn(
+    (props: {
+      value?: string
+      disabled?: boolean
+      onValueChange?: (value: string) => void
+      children: ReactNode
+    }) => props.children,
+  ),
+  trigger: vi.fn((props: { onClear?: () => void }) => null),
+  item: vi.fn(
+    (props: { value: string; children: ReactNode }) => props.children,
   ),
 }))
 
@@ -17,10 +31,90 @@ vi.mock('@/hooks/use-org', () => ({ useOrg: () => 'workshop' }))
 vi.mock('@/http/categories/get-category-page', () => ({
   getCategoryPage: vi.fn(),
 }))
+vi.mock('../../ui/select', () => ({
+  Select: select,
+  SelectTrigger: trigger,
+  SelectValue: () => null,
+  SelectContent: ({ children }: { children: ReactNode }) => children,
+  SelectGroup: ({ children }: { children: ReactNode }) => children,
+  SelectItem: item,
+}))
 
 beforeEach(() => {
-  useQuery.mockClear()
+  vi.clearAllMocks()
   vi.mocked(getCategoryPage).mockReset()
+})
+
+const categories: Category[] = [
+  ['550e8400-e29b-41d4-a716-446655440000', 'All', 'all'],
+  ['550e8400-e29b-41d4-a716-446655440001', 'Coffee!', 'coffee'],
+  ['550e8400-e29b-41d4-a716-446655440002', 'Coffee?', 'coffee'],
+  ['550e8400-e29b-41d4-a716-446655440003', 'Legacy', ''],
+].map(([id, name, slug]) => ({
+  id,
+  name,
+  slug,
+  color: '#fff',
+  transactionsCount: 0,
+  incomesCount: 0,
+  expensesCount: 0,
+  isLastUsed: false,
+  owner: null,
+  createdAt: '2026-12-01T00:00:00.000Z',
+}))
+
+test('groups matching slugs, excludes empty slugs and keeps All distinct', () => {
+  useQuery.mockReturnValueOnce({ data: categories })
+  const onValueChange = vi.fn()
+  const html = renderToStaticMarkup(
+    createElement(CategorySelect, {
+      includeAll: true,
+      value: 'all',
+      onValueChange,
+    }),
+  )
+  const [[control]] = select.mock.calls
+  const [[button]] = trigger.mock.calls
+  const values = item.mock.calls.map(([option]) => option.value)
+
+  expect(values).toEqual(['all-categories', 'slug:all', 'slug:coffee'])
+  expect(html).toContain('Coffee! / Coffee?')
+  expect(html).not.toContain('Legacy')
+  expect(control.value).toBe('slug:all')
+
+  for (const value of values) control.onValueChange?.(value)
+  button.onClear?.()
+  expect(onValueChange.mock.calls).toEqual([[''], ['all'], ['coffee'], ['']])
+})
+
+test('keeps the All categories option usable when no categories have valid slugs', () => {
+  useQuery.mockReturnValueOnce({ data: [categories[3]] })
+  renderToStaticMarkup(createElement(CategorySelect, { includeAll: true }))
+  const [[control]] = select.mock.calls
+
+  expect(control.disabled).toBe(false)
+  expect(control.value).toBe('all-categories')
+  expect(item.mock.calls.map(([option]) => option.value)).toEqual([
+    'all-categories',
+  ])
+})
+
+test('uses individual UUIDs for every form option, including legacy categories', () => {
+  useQuery.mockReturnValueOnce({ data: categories })
+  const onValueChange = vi.fn()
+  const { id } = categories[3]
+  const html = renderToStaticMarkup(
+    createElement(CategorySelect, { value: id, onValueChange }),
+  )
+  const [[control]] = select.mock.calls
+
+  expect(control.value).toBe(id)
+  expect(item.mock.calls.map(([option]) => option.value)).toEqual(
+    categories.map((category) => category.id),
+  )
+  expect(html).toContain('Legacy')
+  control.onValueChange?.(id)
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(id)
 })
 
 test('uses a separate query for all categories of the selected organization', async () => {

@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
+import { useId } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Card, CardContent, CardFooter } from '@/components/card'
@@ -17,6 +18,7 @@ import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
 import type { Category } from '@/interfaces/category'
 import { cn } from '@/lib/utils'
+import { isCategoryColor } from '@/utils/category-color'
 import { createCategoryAction, updateCategoryAction } from '../actions'
 import { type CategoryData, categorySchema } from '../schema'
 
@@ -32,6 +34,7 @@ export function CategoryForm({
   const org = useOrg()
   const router = useRouter()
   const queryClient = useQueryClient()
+  const colorLabelId = useId()
 
   const isEditing = Boolean(category)
 
@@ -116,22 +119,31 @@ export function CategoryForm({
           </div>
 
           <div className="space-y-1 col-span-full">
-            <Label htmlFor="color">Color</Label>
+            <Label id={colorLabelId}>Color</Label>
             <Controller
               control={control}
               name="color"
               render={({ field }) => (
-                // <ColorSelect
-                //   value={field.value}
-                //   onValueChange={field.onChange}
-                //   className="w-full"
-                // />
-                <ColorPicker
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={isSubmitting}
-                  className="mt-2"
-                />
+                <>
+                  {field.value.startsWith('#') &&
+                    isCategoryColor(field.value) && (
+                      <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                        <span
+                          aria-hidden="true"
+                          className="size-4 shrink-0 rounded-full border"
+                          style={{ backgroundColor: field.value }}
+                        />
+                        <span>Current color {field.value}</span>
+                      </div>
+                    )}
+                  <ColorPicker
+                    aria-labelledby={colorLabelId}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isSubmitting}
+                    className="mt-2"
+                  />
+                </>
               )}
             />
             {errors.color && (

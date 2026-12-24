@@ -1,5 +1,8 @@
+import { eq } from 'drizzle-orm'
 import supertest from 'supertest'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { db } from '../../../db/index.ts'
+import { schema } from '../../../db/schema/index.ts'
 import { createTestApp } from '../../helpers/app.ts'
 import { authenticate } from '../../helpers/auth.ts'
 import { cleanDatabase } from '../../helpers/db.ts'
@@ -22,7 +25,11 @@ describe('PUT /orgs/:slug/categories/:categoryId', () => {
     await app.close()
   })
 
-  it('should be able to update a category', async () => {
+  it.each([
+    '#ff0000',
+    '#0000ffCC',
+    'var(--chart-1)',
+  ])('updates the existing category with color %s', async (color) => {
     const user = await makeUser()
     const org = await makeOrganization(user.id)
     const category = await makeCategory(user.id, org.id)
@@ -32,9 +39,47 @@ describe('PUT /orgs/:slug/categories/:categoryId', () => {
     const response = await supertest(app.server)
       .put(`/orgs/${org.slug}/categories/${category.id}`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ name: 'Updated', color: '#0000ff', type: 'income' })
+      .send({ name: '  Updated  category  ', color, type: 'income' })
 
     expect(response.status).toBe(204)
+    const stored = await db.query.categories.findMany({
+      where: eq(schema.categories.orgId, org.id),
+    })
+    expect(stored).toEqual([
+      {
+        ...category,
+        name: 'Updated  category',
+        slug: 'updated-category',
+        color,
+      },
+    ])
+  })
+
+  it.each([
+    { name: ' _ ', color: '#fff', field: 'name' },
+    { name: 'Updated', color: 'rgb(0 0 0)', field: 'color' },
+  ])('rejects invalid $field without changing the category', async ({
+    field,
+    ...payload
+  }) => {
+    const user = await makeUser()
+    const org = await makeOrganization(user.id)
+    const category = await makeCategory(user.id, org.id)
+    const token = await authenticate(app)
+    const response = await app.inject({
+      method: 'PUT',
+      url: `/orgs/${org.slug}/categories/${category.id}`,
+      headers: { authorization: `Bearer ${token}` },
+      payload,
+    })
+
+    expect(response.statusCode).toBe(400)
+    expect(response.json().errors).toMatchObject([{ path: [field] }])
+    await expect(
+      db.query.categories.findFirst({
+        where: eq(schema.categories.id, category.id),
+      }),
+    ).resolves.toEqual(category)
   })
 
   it('should not be able to update a category without authentication', async () => {

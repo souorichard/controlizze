@@ -18,6 +18,9 @@ interface CategorySelectProps extends ComponentProps<typeof Select> {
   includeAll?: boolean
 }
 
+const allCategoriesValue = 'all-categories'
+const slugPrefix = 'slug:'
+
 export function CategorySelect({
   className,
   includeAll = false,
@@ -52,23 +55,42 @@ export function CategorySelect({
     },
   })
 
-  const isEmpty = data?.length === 0
-  const isDisabled = disabled || isLoading || isError || isEmpty
+  const options = new Map<string, { name: string; color?: string }>()
+  for (const { id, name, slug, color } of data ?? []) {
+    if (includeAll && !slug.trim()) continue
 
-  const canClear =
-    includeAll && value && value !== 'all' && !isDisabled && !!onValueChange
+    const optionValue = includeAll ? `${slugPrefix}${slug}` : id
+    const existing = options.get(optionValue)
+    options.set(
+      optionValue,
+      existing ? { name: `${existing.name} / ${name}` } : { name, color },
+    )
+  }
+
+  const isDisabled =
+    disabled || isLoading || isError || (!includeAll && options.size === 0)
+  const filterValue = value ? `${slugPrefix}${value}` : allCategoriesValue
+  const canClear = includeAll && value && !isDisabled && !!onValueChange
+
+  function handleFilterChange(optionValue: string) {
+    onValueChange?.(
+      optionValue === allCategoriesValue
+        ? ''
+        : optionValue.slice(slugPrefix.length),
+    )
+  }
 
   return (
     <Select
-      value={value}
-      onValueChange={onValueChange}
+      value={includeAll ? filterValue : value}
+      onValueChange={includeAll ? handleFilterChange : onValueChange}
       disabled={isDisabled}
       {...props}
     >
       <SelectTrigger
         className={className}
         disabled={isDisabled}
-        onClear={canClear ? () => onValueChange?.('all') : undefined}
+        onClear={canClear ? () => onValueChange?.('') : undefined}
       >
         <SelectValue
           placeholder={includeAll ? 'All categories' : 'Select category'}
@@ -77,18 +99,19 @@ export function CategorySelect({
 
       <SelectContent position="popper">
         <SelectGroup>
-          {includeAll && <SelectItem value="all">All categories</SelectItem>}
+          {includeAll && (
+            <SelectItem value={allCategoriesValue}>All categories</SelectItem>
+          )}
 
-          {data?.map((category) => (
-            <SelectItem
-              key={category.id}
-              value={includeAll ? category.slug : category.id}
-            >
-              <div
-                style={{ backgroundColor: category.color }}
-                className="size-2 shrink-0 rounded-full"
-              />
-              {category.name}
+          {Array.from(options, ([optionValue, { name, color }]) => (
+            <SelectItem key={optionValue} value={optionValue}>
+              {color && (
+                <div
+                  style={{ backgroundColor: color }}
+                  className="size-2 shrink-0 rounded-full"
+                />
+              )}
+              {name}
             </SelectItem>
           ))}
         </SelectGroup>

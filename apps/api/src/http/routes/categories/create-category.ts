@@ -8,6 +8,7 @@ import {
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
+import { categorySchema } from './category-schema.ts'
 
 export const createCategoryRoute: FastifyPluginAsyncZod = async (app) => {
   app.register(auth).post(
@@ -20,10 +21,7 @@ export const createCategoryRoute: FastifyPluginAsyncZod = async (app) => {
         params: z.object({
           slug: z.string(),
         }),
-        body: z.object({
-          name: z.string(),
-          color: z.string(),
-        }),
+        body: categorySchema,
         response: {
           201: z.object({
             categoryId: z.uuid(),

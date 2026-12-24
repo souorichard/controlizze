@@ -2,6 +2,7 @@
 
 import { createCategory } from '@/http/categories/create-category'
 import { deleteCategory } from '@/http/categories/delete-category'
+import { updateCategory } from '@/http/categories/update-category'
 import type { ActionResponse } from '@/interfaces/action'
 import { actionError } from '@/utils/action-error'
 import type { CategoryData } from './schema'
@@ -32,8 +33,9 @@ export async function updateCategoryAction(
   { name, color }: CategoryData,
 ): Promise<ActionResponse> {
   try {
-    await createCategory({
+    await updateCategory({
       org,
+      categoryId,
       name,
       color,
     })
@@ -43,7 +45,7 @@ export async function updateCategoryAction(
 
   return {
     success: true,
-    message: 'Successfully created category',
+    message: 'Successfully updated category',
   }
 }
 
