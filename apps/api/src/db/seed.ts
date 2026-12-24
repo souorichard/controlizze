@@ -92,19 +92,51 @@ async function seed() {
   const orgId = organization.id
 
   const categories = {
-    projects: { id: uuidv7(), name: 'Projetos sob medida', color: '#4F46E5' },
-    maintenance: { id: uuidv7(), name: 'Reparos e ajustes', color: '#7C3AED' },
-    materials: { id: uuidv7(), name: 'Madeira e ferragens', color: '#A16207' },
+    projects: {
+      id: uuidv7(),
+      name: 'Projetos sob medida',
+      color: 'var(--chart-14)',
+    },
+    maintenance: {
+      id: uuidv7(),
+      name: 'Reparos e ajustes',
+      color: 'var(--chart-9)',
+    },
+    materials: {
+      id: uuidv7(),
+      name: 'Madeira e ferragens',
+      color: 'var(--chart-4)',
+    },
     equipment: {
       id: uuidv7(),
       name: 'Máquinas e ferramentas',
-      color: '#BE185D',
+      color: 'var(--chart-2)',
     },
-    rent: { id: uuidv7(), name: 'Aluguel da oficina', color: '#2563EB' },
-    labor: { id: uuidv7(), name: 'Montagem terceirizada', color: '#0F766E' },
-    accounting: { id: uuidv7(), name: 'Contabilidade', color: '#9F1239' },
-    freight: { id: uuidv7(), name: 'Fretes e entregas', color: '#0369A1' },
-    electricity: { id: uuidv7(), name: 'Energia elétrica', color: '#C2410C' },
+    rent: {
+      id: uuidv7(),
+      name: 'Aluguel da oficina',
+      color: 'var(--chart-17)',
+    },
+    labor: {
+      id: uuidv7(),
+      name: 'Montagem terceirizada',
+      color: 'var(--chart-20)',
+    },
+    accounting: {
+      id: uuidv7(),
+      name: 'Contabilidade',
+      color: 'var(--chart-15)',
+    },
+    freight: {
+      id: uuidv7(),
+      name: 'Fretes e entregas',
+      color: 'var(--chart-12)',
+    },
+    electricity: {
+      id: uuidv7(),
+      name: 'Energia elétrica',
+      color: 'var(--chart-6)',
+    },
   }
 
   const schedule = {

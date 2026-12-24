@@ -110,7 +110,5 @@ export async function getCategories({
     .leftJoin(users, eq(pageCategories.ownerId, users.id))
     .orderBy(desc(pageCategories.createdAt), desc(pageCategories.id))
 
-  console.log(rows)
-
   return { categories: rows, total }
 }
