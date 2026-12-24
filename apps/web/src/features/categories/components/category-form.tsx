@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Card, CardContent, CardFooter } from '@/components/card'
+import { ColorPicker } from '@/components/color-picker'
 import { ErrorMessage } from '@/components/error-message'
-import { ColorSelect } from '@/components/selects/color-select'
 import { Spinner } from '@/components/spinner'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -121,10 +121,16 @@ export function CategoryForm({
               control={control}
               name="color"
               render={({ field }) => (
-                <ColorSelect
+                // <ColorSelect
+                //   value={field.value}
+                //   onValueChange={field.onChange}
+                //   className="w-full"
+                // />
+                <ColorPicker
                   value={field.value}
                   onValueChange={field.onChange}
-                  className="w-full"
+                  disabled={isSubmitting}
+                  className="mt-2"
                 />
               )}
             />

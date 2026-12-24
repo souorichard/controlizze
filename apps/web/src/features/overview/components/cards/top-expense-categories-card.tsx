@@ -183,6 +183,8 @@ export function TopExpenseCategoriesCard({
                   dataKey="amount"
                   nameKey="category"
                   innerRadius={isDesktop ? 70 : 60}
+                  stroke="var(--card)"
+                  strokeWidth={2}
                   labelLine={false}
                   label={isDesktop ? renderAmountLabel : false}
                 >
