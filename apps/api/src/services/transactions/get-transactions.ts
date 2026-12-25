@@ -1,7 +1,10 @@
 import { and, count, desc, eq, gte, ilike, lte } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
-import { selectTransactionsWithRelations } from './select-transactions-with-relations.ts'
+import {
+  selectTransactionsWithRelations,
+  transactionCategoryJoin,
+} from './select-transactions-with-relations.ts'
 import type { TransactionRecord } from './transaction-details.ts'
 
 interface GetTransactionsOptions {
@@ -41,7 +44,7 @@ export async function getTransactions({
   const [{ total }] = await db
     .select({ total: count() })
     .from(transactions)
-    .leftJoin(categories, eq(transactions.categoryId, categories.id))
+    .leftJoin(categories, transactionCategoryJoin)
     .where(filters)
 
   const rows = await selectTransactionsWithRelations()

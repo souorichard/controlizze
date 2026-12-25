@@ -1,9 +1,15 @@
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 
+const { recurrences, categories, users } = schema
+
+export const recurrenceCategoryJoin = and(
+  eq(recurrences.categoryId, categories.id),
+  eq(recurrences.orgId, categories.orgId),
+)
+
 export function selectRecurrencesWithRelations() {
-  const { recurrences, categories, users } = schema
   return db
     .select({
       id: recurrences.id,
@@ -31,7 +37,7 @@ export function selectRecurrencesWithRelations() {
       createdAt: recurrences.createdAt,
     })
     .from(recurrences)
-    .leftJoin(categories, eq(recurrences.categoryId, categories.id))
+    .leftJoin(categories, recurrenceCategoryJoin)
     .leftJoin(users, eq(recurrences.ownerId, users.id))
 }
 

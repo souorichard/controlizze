@@ -176,6 +176,65 @@ describe('GET /orgs/:slug/metrics/recent-transactions', () => {
     )
   })
 
+  it('keeps recent transactions with external category references in the ordered results', async () => {
+    const { user, org, request } = await setupOrganization()
+    const other = await makeOrganization(user.id, { slug: 'other-org' })
+    const [local, foreign, anotherForeign] = await Promise.all([
+      makeCategory(user.id, org.id, {
+        name: 'Travel',
+        slug: 'travel',
+        color: '#123456',
+      }),
+      makeCategory(user.id, other.id, {
+        name: 'External travel',
+        slug: 'travel',
+        color: '#654321',
+      }),
+      makeCategory(user.id, other.id, {
+        name: 'External only',
+        color: '#456789',
+      }),
+    ])
+
+    const [first, second, third, fourth] = await Promise.all(
+      [foreign.id, anotherForeign.id, null, local.id].map((categoryId, index) =>
+        makeTransaction(user.id, org.id, {
+          categoryId,
+          amount: 2005 - index,
+          transactionDate: new Date(reportDate.getTime() - index),
+        }),
+      ),
+    )
+    await makeTransaction(user.id, other.id, {
+      categoryId: foreign.id,
+      transactionDate: reportDate,
+    })
+    await makeTransaction(user.id, org.id, {
+      categoryId: anotherForeign.id,
+      transactionDate: new Date(reportDate.getTime() + 1),
+    })
+
+    const [response, limited] = await Promise.all([
+      request(),
+      request('?limit=2'),
+    ])
+    const expected = [
+      { id: first.id, category: null, amount: 20.05 },
+      { id: second.id, category: null, amount: 20.04 },
+      { id: third.id, category: null, amount: 20.03 },
+      {
+        id: fourth.id,
+        category: { id: local.id, name: local.name, color: local.color },
+        amount: 20.02,
+      },
+    ]
+
+    expect(response.status).toBe(200)
+    expect(response.body.transactions).toMatchObject(expected)
+    expect(limited.status).toBe(200)
+    expect(limited.body.transactions).toMatchObject(expected.slice(0, 2))
+  })
+
   it.each(['0', '11'])('rejects limit=%s', async (limit) => {
     const { request } = await setupOrganization()
     const response = await request(`?limit=${limit}`)

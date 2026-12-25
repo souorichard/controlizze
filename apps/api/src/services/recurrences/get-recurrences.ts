@@ -3,6 +3,7 @@ import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 import type { RecurrenceRecord } from './recurrence-details.ts'
 import {
+  recurrenceCategoryJoin,
   selectRecurrencesWithRelations,
   withScheduleStatus,
 } from './recurrences-with-relations.ts'
@@ -41,7 +42,7 @@ export async function getRecurrences({
   const [{ total }] = await db
     .select({ total: count() })
     .from(recurrences)
-    .leftJoin(categories, eq(recurrences.categoryId, categories.id))
+    .leftJoin(categories, recurrenceCategoryJoin)
     .where(filters)
 
   const rows = await selectRecurrencesWithRelations()

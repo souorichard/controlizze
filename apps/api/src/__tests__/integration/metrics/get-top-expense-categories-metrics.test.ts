@@ -154,6 +154,97 @@ describe('GET /orgs/:slug/metrics/top-expense-categories', () => {
     ])
   })
 
+  it('groups distinct external references and null categories together before ranking', async () => {
+    const user = await makeUser()
+    const org = await makeOrganization(user.id)
+    const other = await makeOrganization(user.id, { slug: 'other-org' })
+    const localExpenses = [
+      { category: 'Rent', color: '#112233', cents: 901 },
+      { category: 'Food', color: '#223344', cents: 802 },
+      { category: 'Utilities', color: '#334455', cents: 703 },
+      { category: 'Transport', color: '#445566', cents: 604 },
+      { category: 'Health', color: '#556677', cents: 604 },
+      { category: 'Leisure', color: '#667788', cents: 307 },
+    ]
+    const local = await Promise.all(
+      localExpenses.map(({ category, color }, index) =>
+        makeCategory(user.id, org.id, {
+          id: `00000000-0000-4000-8000-00000000000${index + 1}`,
+          name: category,
+          slug: 'shared',
+          color,
+        }),
+      ),
+    )
+    const [foreign, anotherForeign] = await Promise.all([
+      makeCategory(user.id, other.id, {
+        name: 'External travel',
+        slug: 'shared',
+        color: '#123abc',
+      }),
+      makeCategory(user.id, other.id, {
+        name: 'External only',
+        color: '#321cba',
+      }),
+    ])
+    const expense = {
+      title: 'Expense',
+      type: 'expense',
+      status: 'paid',
+      transactionDate: reportDate,
+      ownerId: user.id,
+      orgId: org.id,
+    } as const
+
+    await db.insert(schema.transactions).values([
+      ...local.map(({ id }, index) => ({
+        ...expense,
+        categoryId: id,
+        amount: localExpenses[index].cents,
+      })),
+      { ...expense, categoryId: null, amount: 123 },
+      { ...expense, categoryId: foreign.id, amount: 456, status: 'pending' },
+      { ...expense, categoryId: anotherForeign.id, amount: 321 },
+      { ...expense, categoryId: foreign.id, amount: 9000, status: 'canceled' },
+      {
+        ...expense,
+        categoryId: anotherForeign.id,
+        amount: 9000,
+        transactionDate: new Date('2026-08-01T03:00:00.000Z'),
+      },
+      { ...expense, categoryId: foreign.id, amount: 9000, orgId: other.id },
+    ])
+
+    const token = app.jwt.sign({ sub: user.id })
+    const queries = vi.spyOn(db.$client, 'query')
+
+    try {
+      const response = await app.inject({
+        url: `/orgs/${org.slug}/metrics/top-expense-categories`,
+        headers: { authorization: `Bearer ${token}` },
+      })
+
+      expect(response.statusCode).toBe(200)
+      expect(response.json()).toEqual({
+        totalAmount: 48.21,
+        categories: [
+          localExpenses[0],
+          { category: 'Uncategorized', color: '#6b7280', cents: 900 },
+          ...localExpenses.slice(1, 4),
+          { category: 'Others', color: '#6b7280', cents: 911 },
+        ].map(({ category, color, cents }) => ({
+          category,
+          color,
+          amount: cents / 100,
+          percentage: expect.closeTo((cents / 4821) * 100),
+        })),
+      })
+      expect(queries).toHaveBeenCalledTimes(3)
+    } finally {
+      queries.mockRestore()
+    }
+  })
+
   it.each([
     { adjustment: -2000, totalAmount: 80, percentages: [100, 0] },
     { adjustment: -10000, totalAmount: 0, percentages: [0, 0] },

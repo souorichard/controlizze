@@ -1,9 +1,15 @@
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 
+const { transactions, categories, users } = schema
+
+export const transactionCategoryJoin = and(
+  eq(transactions.categoryId, categories.id),
+  eq(transactions.orgId, categories.orgId),
+)
+
 export function selectTransactionsWithRelations() {
-  const { transactions, categories, users } = schema
   return db
     .select({
       id: transactions.id,
@@ -26,6 +32,6 @@ export function selectTransactionsWithRelations() {
       createdAt: transactions.createdAt,
     })
     .from(transactions)
-    .leftJoin(categories, eq(transactions.categoryId, categories.id))
+    .leftJoin(categories, transactionCategoryJoin)
     .leftJoin(users, eq(transactions.ownerId, users.id))
 }

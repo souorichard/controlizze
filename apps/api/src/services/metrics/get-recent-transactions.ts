@@ -1,6 +1,7 @@
 import { and, desc, eq, lte } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
+import { transactionCategoryJoin } from '../transactions/select-transactions-with-relations.ts'
 
 export async function getRecentTransactions(
   organizationId: string,
@@ -22,10 +23,7 @@ export async function getRecentTransactions(
       transactionDate: schema.transactions.transactionDate,
     })
     .from(schema.transactions)
-    .leftJoin(
-      schema.categories,
-      eq(schema.transactions.categoryId, schema.categories.id),
-    )
+    .leftJoin(schema.categories, transactionCategoryJoin)
     .where(
       and(
         eq(schema.transactions.orgId, organizationId),

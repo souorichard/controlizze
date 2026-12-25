@@ -1,6 +1,7 @@
-import { and, desc, eq, gte, lt, ne, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, lt, ne, sql } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
+import { transactionCategoryJoin } from '../transactions/select-transactions-with-relations.ts'
 import { getMetricsMonthPeriod } from './get-metrics-month-period.ts'
 
 const NEUTRAL_CATEGORY_COLOR = '#6b7280'
@@ -20,10 +21,7 @@ export async function getTopExpenseCategories(organizationId: string) {
       categoryCount: sql`count(*) over ()`.mapWith(Number),
     })
     .from(schema.transactions)
-    .leftJoin(
-      schema.categories,
-      eq(schema.transactions.categoryId, schema.categories.id),
-    )
+    .leftJoin(schema.categories, transactionCategoryJoin)
     .where(
       and(
         eq(schema.transactions.orgId, organizationId),
@@ -38,7 +36,7 @@ export async function getTopExpenseCategories(organizationId: string) {
       schema.categories.name,
       schema.categories.color,
     )
-    .orderBy(desc(amountSum))
+    .orderBy(desc(amountSum), asc(schema.categories.id))
     .limit(5)
 
   const [firstCategory] = topExpenses
