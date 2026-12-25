@@ -9,6 +9,8 @@ import {
 } from '@/components/ui/select'
 import type { RecurrenceFrequency } from '@/interfaces/recurrence'
 
+const allFrequenciesValue = 'all-frequencies'
+
 const frequencies: { value: RecurrenceFrequency; label: string }[] = [
   { value: 'daily', label: 'Daily' },
   { value: 'weekly', label: 'Weekly' },
@@ -29,29 +31,33 @@ export function FrequencySelect({
   disabled,
   ...props
 }: FrequencySelectProps) {
-  const canClear =
-    includeAll && value && value !== 'all' && !disabled && !!onValueChange
+  const filterValue = value || allFrequenciesValue
+  const canClear = includeAll && !!value && !disabled && !!onValueChange
+
+  function handleFilterChange(optionValue: string) {
+    onValueChange?.(optionValue === allFrequenciesValue ? '' : optionValue)
+  }
 
   return (
     <Select
-      value={value}
-      onValueChange={onValueChange}
+      value={includeAll ? filterValue : value}
+      onValueChange={includeAll ? handleFilterChange : onValueChange}
       disabled={disabled}
       {...props}
     >
       <SelectTrigger
         className={className}
         disabled={disabled}
-        onClear={canClear ? () => onValueChange?.('all') : undefined}
+        onClear={canClear ? () => onValueChange?.('') : undefined}
       >
-        <SelectValue
-          placeholder={includeAll ? 'All frequencies' : 'Select frequency'}
-        />
+        <SelectValue placeholder="Select frequency" />
       </SelectTrigger>
 
       <SelectContent position="popper">
         <SelectGroup>
-          {includeAll && <SelectItem value="all">All frequencies</SelectItem>}
+          {includeAll && (
+            <SelectItem value={allFrequenciesValue}>All frequencies</SelectItem>
+          )}
 
           {frequencies.map((frequency) => (
             <SelectItem key={frequency.value} value={frequency.value}>

@@ -10,6 +10,8 @@ import {
 import type { RecurrenceStatus } from '@/interfaces/recurrence'
 import type { TransactionStatus } from '@/interfaces/transaction'
 
+const allStatusesValue = 'all-statuses'
+
 const transactionStatuses: { value: TransactionStatus; label: string }[] = [
   { value: 'pending', label: 'Pending' },
   { value: 'paid', label: 'Paid' },
@@ -24,14 +26,14 @@ const recurrenceStatuses: { value: RecurrenceStatus; label: string }[] = [
 
 interface StatusSelectProps extends ComponentProps<typeof Select> {
   className?: string
-  isRecurrence?: boolean
   includeAll?: boolean
+  isRecurrence?: boolean
 }
 
 export function StatusSelect({
   className,
-  isRecurrence = false,
   includeAll = false,
+  isRecurrence = false,
   value,
   onValueChange,
   disabled,
@@ -39,29 +41,33 @@ export function StatusSelect({
 }: StatusSelectProps) {
   const statuses = isRecurrence ? recurrenceStatuses : transactionStatuses
 
-  const canClear =
-    includeAll && value && value !== 'all' && !disabled && !!onValueChange
+  const filterValue = value || allStatusesValue
+  const canClear = includeAll && !!value && !disabled && !!onValueChange
+
+  function handleFilterChange(optionValue: string) {
+    onValueChange?.(optionValue === allStatusesValue ? '' : optionValue)
+  }
 
   return (
     <Select
-      value={value}
-      onValueChange={onValueChange}
+      value={includeAll ? filterValue : value}
+      onValueChange={includeAll ? handleFilterChange : onValueChange}
       disabled={disabled}
       {...props}
     >
       <SelectTrigger
         className={className}
         disabled={disabled}
-        onClear={canClear ? () => onValueChange?.('all') : undefined}
+        onClear={canClear ? () => onValueChange?.('') : undefined}
       >
-        <SelectValue
-          placeholder={includeAll ? 'All statuses' : 'Select status'}
-        />
+        <SelectValue placeholder="Select status" />
       </SelectTrigger>
 
       <SelectContent position="popper">
         <SelectGroup>
-          {includeAll && <SelectItem value="all">All statuses</SelectItem>}
+          {includeAll && (
+            <SelectItem value={allStatusesValue}>All statuses</SelectItem>
+          )}
 
           {statuses.map((status) => (
             <SelectItem key={status.value} value={status.value}>

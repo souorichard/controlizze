@@ -12,22 +12,29 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useTitleFilter } from '@/hooks/use-title-filter'
+import { getTransactionFilters } from '@/utils/filters'
 import { TransactionTitleFilter } from './transaction-title-filter'
 
 export function TransactionFilters() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const filters = getTransactionFilters(searchParams)
   const { activeTitle, titleField, titleError, onSubmit, clearTitle } =
     useTitleFilter(pathname, searchParams)
 
-  function handleFilterChange(key: string, value: string) {
+  function handleFilterChange(
+    key: 'type' | 'category' | 'status',
+    value: string,
+  ) {
+    if (value === (filters[key] ?? '')) return
+
     const params = new URLSearchParams(searchParams.toString())
 
-    if (!value || (key !== 'category' && value === 'all')) {
-      params.delete(key)
-    } else {
+    if (value) {
       params.set(key, value)
+    } else {
+      params.delete(key)
     }
 
     params.delete('page')
@@ -40,12 +47,10 @@ export function TransactionFilters() {
   }
 
   const hasActiveFilters =
-    Boolean(activeTitle) ||
-    ['type', 'category', 'status', 'startDate', 'endDate'].some((key) => {
-      const value = searchParams.get(key)
-
-      return Boolean(value && (key === 'category' || value !== 'all'))
-    })
+    Boolean(
+      activeTitle || filters.type || filters.category || filters.status,
+    ) ||
+    [filters.startDate, filters.endDate].some((date) => date && date !== 'all')
 
   function clearFilters() {
     clearTitle()
@@ -61,7 +66,7 @@ export function TransactionFilters() {
 
         <div className="col-span-1 lg:w-36 lg:shrink-0">
           <TypeSelect
-            value={searchParams.get('type') ?? ''}
+            value={filters.type}
             onValueChange={(value) => handleFilterChange('type', value)}
             className="w-full"
             includeAll
@@ -70,7 +75,7 @@ export function TransactionFilters() {
 
         <div className="col-span-full order-4 lg:w-60 lg:shrink-0 lg:order-0">
           <CategorySelect
-            value={searchParams.get('category') ?? ''}
+            value={filters.category}
             onValueChange={(value) => handleFilterChange('category', value)}
             className="w-full"
             includeAll
@@ -79,7 +84,7 @@ export function TransactionFilters() {
 
         <div className="col-span-1 lg:w-36 lg:shrink-0">
           <StatusSelect
-            value={searchParams.get('status') ?? ''}
+            value={filters.status}
             onValueChange={(value) => handleFilterChange('status', value)}
             className="w-full"
             includeAll
