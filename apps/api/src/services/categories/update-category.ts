@@ -4,6 +4,7 @@ import { schema } from '../../db/schema/index.ts'
 import { NotFoundError } from '../../http/errors/not-found-error.ts'
 import { createSlug } from '../../utils/create-slug.ts'
 import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
+import { requireCategoryWriteAccess } from './require-category-write-access.ts'
 
 interface UpdateCategoryOptions
   extends Pick<typeof schema.categories.$inferSelect, 'name' | 'color'> {
@@ -24,7 +25,12 @@ export async function updateCategory({
     eq(schema.categories.orgId, organizationId),
   )
   await db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, { organizationId, userId })
+    const { role } = await lockFinancialOrganization(tx, {
+      organizationId,
+      userId,
+    })
+    requireCategoryWriteAccess(userId, role, 'update')
+
     const [category] = await tx
       .update(schema.categories)
       .set({ name, slug: createSlug(name), color })

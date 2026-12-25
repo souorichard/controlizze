@@ -1,8 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
+import { requireCategoryWriteAccess } from '../../../services/categories/require-category-write-access.ts'
 import { updateCategory } from '../../../services/categories/update-category.ts'
-import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
   forbiddenResponseSchema,
@@ -37,13 +36,7 @@ export const updateCategoryRoute: FastifyPluginAsyncZod = async (app) => {
       await request.verifyEmailVerification(userId)
       const { org, membership } = await request.getUserMembership(slug, userId)
 
-      const { cannot } = getUserPermissions(userId, membership.role)
-
-      if (cannot('update', 'Category')) {
-        throw new ForbiddenError(
-          'You do not have permission to update categories in this organization',
-        )
-      }
+      requireCategoryWriteAccess(userId, membership.role, 'update')
 
       const { name, color } = request.body
       await updateCategory({

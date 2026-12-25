@@ -20,11 +20,13 @@ export async function lockFinancialOrganization(
     .for('no key update')
 
   const [membership] = await tx
-    .select({ id: members.id })
+    .select({ role: members.role })
     .from(members)
     .where(and(eq(members.orgId, organizationId), eq(members.userId, userId)))
 
   if (!membership) {
     throw new ForbiddenError('You are not a member of this organization')
   }
+
+  return membership
 }
