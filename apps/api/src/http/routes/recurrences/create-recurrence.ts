@@ -1,8 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { createRecurrence } from '../../../services/recurrences/create-recurrence.ts'
-import { getUserPermissions } from '../../../utils/get-user-permissions.ts'
-import { ForbiddenError } from '../../errors/forbidden-error.ts'
+import { requireRecurrenceWriteAccess } from '../../../services/recurrences/require-recurrence-write-access.ts'
 import { auth } from '../../middlewares/auth.ts'
 import { createRecurrenceBodySchema } from './recurrence-schemas.ts'
 
@@ -32,13 +31,7 @@ export const createRecurrenceRoute: FastifyPluginAsyncZod = async (app) => {
       await request.verifyEmailVerification(userId)
       const { org, membership } = await request.getUserMembership(slug, userId)
 
-      const { cannot } = getUserPermissions(userId, membership.role)
-
-      if (cannot('create', 'Recurrence')) {
-        throw new ForbiddenError(
-          'You do not have permission to create recurrences',
-        )
-      }
+      requireRecurrenceWriteAccess(userId, membership.role, 'create')
 
       const { status, ...details } = request.body
       const recurrence = await createRecurrence({

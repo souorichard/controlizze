@@ -12,7 +12,7 @@ export default async function CategoryLayout({
   dialog,
   params,
 }: CategoryLayoutProps) {
-  await requireFinancialAccess((await params).slug)
+  await requireFinancialAccess((await params).slug, 'Category')
   return (
     <>
       {children}

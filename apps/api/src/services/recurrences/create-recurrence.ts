@@ -8,6 +8,7 @@ import type {
   RecurrenceDetails,
   RecurrenceRecord,
 } from './recurrence-details.ts'
+import { requireRecurrenceWriteAccess } from './require-recurrence-write-access.ts'
 
 interface CreateRecurrenceOptions {
   organizationId: string
@@ -24,7 +25,12 @@ export async function createRecurrence({
 }: CreateRecurrenceOptions) {
   const { categoryId, startDate, frequency, interval, endDate } = details
   return db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, { organizationId, userId })
+    const { role } = await lockFinancialOrganization(tx, {
+      organizationId,
+      userId,
+    })
+    requireRecurrenceWriteAccess(userId, role, 'create')
+
     const [category] = await tx
       .select({ id: schema.categories.id })
       .from(schema.categories)

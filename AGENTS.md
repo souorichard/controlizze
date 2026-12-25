@@ -147,7 +147,8 @@ Estas convenções se aplicam a `apps/api`.
 - Identifique o proprietário por `organizations.ownerId`. Preserve a FK composta diferível que exige um vínculo `admin` para esse usuário. `Owner` é um rótulo de apresentação derivado da propriedade.
 - Reserve ao proprietário a edição, exclusão e transferência da organização e a gestão de administradores e convites administrativos. Preserve o bloqueio de saída, remoção e rebaixamento do proprietário. A transferência promove o destinatário para `admin` e mantém o proprietário anterior como `admin`.
 - Use a organização autorizada para escopar leituras, escritas e relacionamentos. Avalie o registro alvo e, nas alterações de papel, considere o papel atual e o solicitado. Revalide o vínculo na transação quando a operação puder disputar com alterações de propriedade ou de membros. Na escrita de transações, recorrências inexistentes e de outra organização recebem o mesmo `400`.
-- Preserve a gestão financeira de `admin`, a leitura e as permissões de autoria de `member` e o acesso básico à organização de `billing`. Billing fica fora das operações financeiras e métricas.
+- Preserve a gestão financeira de `admin`. `member` pode ler e criar Transactions e gerenciar exclusivamente os próprios registros. Em Recurrences e Categories, `member` tem somente leitura e o gerenciamento é exclusivo dos administradores. `billing` tem acesso básico à organização e fica fora das operações financeiras e métricas.
+- Em escritas de Recurrences e Categories, autorize a ação no handler e revalide a permissão com o papel vigente do vínculo após bloquear a organização.
 
 ### Financial integrity and concurrency
 
@@ -183,7 +184,7 @@ Estas convenções se aplicam ao domínio de Metrics em `apps/api`.
 Estas convenções se aplicam a Recurrences e Jobs em `apps/api`.
 
 - Mantenha o cálculo do calendário e a geração nos services. Use `America/Sao_Paulo`, intervalos inteiros positivos e `startDate` como âncora para meses e anos. Trate `endDate` como um instante inclusivo e exclua da geração os cursores posteriores ao encerramento.
-- Gere o primeiro lançamento apenas para recorrências ativas e vencidas. Recalcule a agenda quando seus parâmetros mudarem ou houver retomada, preservando o histórico e deixando de fora o período pausado.
+- Gere o primeiro lançamento apenas para recorrências ativas e vencidas. A geração automática de ocorrências válidas independe do papel atual do autor. Recalcule a agenda quando seus parâmetros mudarem ou houver retomada, preservando o histórico e deixando de fora o período pausado.
 - Adquira `FOR SHARE SKIP LOCKED` na organização antes de revalidar a ocorrência sob `FOR UPDATE SKIP LOCKED`. Uma recorrência ativa sem autor continua gerando lançamentos pendentes com autoria nula. Grave os lançamentos e o avanço da agenda na mesma transação. Recupere até 10 ocorrências por recorrência e 100 por rodada. Em caso de conflito, confirme as ocorrências anteriores do lote, preserve o lançamento existente e mantenha o cursor na ocorrência ocupada. Registre a falha e prossiga com as demais recorrências.
 - Inicie os jobs após `listen()` e mantenha os handles. No encerramento, bloqueie novos disparos, aguarde as tarefas ativas e feche o pool depois dos jobs e do Fastify. Preserve a proteção local contra sobreposição e o isolamento de falhas.
 - Use `America/Sao_Paulo` explicitamente nos agendamentos. Execute a geração a cada cinco minutos e a limpeza OAuth a cada dez minutos. Em produção, limpe tokens expirados e atualize convites à meia-noite.

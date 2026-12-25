@@ -12,7 +12,7 @@ export default async function RecurrenceLayout({
   dialog,
   params,
 }: RecurrenceLayoutProps) {
-  await requireFinancialAccess((await params).slug)
+  await requireFinancialAccess((await params).slug, 'Recurrence')
   return (
     <>
       {children}

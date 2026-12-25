@@ -40,11 +40,11 @@ export const permissions: Record<Role, PermissionsRole> = {
   member(user, { can }) {
     can('read', 'User')
     can('read', 'Member')
-    can(['create', 'read'], ['Transaction', 'Recurrence'])
-    can(['update', 'delete'], ['Transaction', 'Recurrence'], {
+    can(['create', 'read'], 'Transaction')
+    can(['update', 'delete'], 'Transaction', {
       ownerId: { $eq: user.id },
     })
-    can('read', 'Category')
+    can('read', ['Recurrence', 'Category'])
   },
   billing() {},
 }

@@ -249,7 +249,7 @@ describe('POST /orgs/:slug/recurrences', () => {
     expect(response.status).toBe(400)
   })
 
-  it('should be able to create a recurrence as MEMBER', async () => {
+  it('rejects a member without creating a recurrence or its first occurrence', async () => {
     const owner = await makeUser()
     const org = await makeOrganization(owner.id)
     const category = await makeCategory(owner.id, org.id, {
@@ -272,10 +272,15 @@ describe('POST /orgs/:slug/recurrences', () => {
         status: 'active',
         frequency: 'monthly',
         interval: 1,
-        startDate: dayjs().toISOString(),
+        startDate: dayjs().subtract(1, 'month').toISOString(),
       })
 
-    expect(response.status).toBe(201)
+    expect(response.status).toBe(403)
+    expect(response.body).toEqual({
+      message: 'You do not have permission to create recurrences',
+    })
+    expect(await db.select().from(schema.recurrences)).toEqual([])
+    expect(await db.select().from(schema.transactions)).toEqual([])
   })
 
   it('should not be able to create a recurrence without authentication', async () => {

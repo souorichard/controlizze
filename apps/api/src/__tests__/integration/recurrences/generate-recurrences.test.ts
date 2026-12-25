@@ -6,6 +6,7 @@ import { generateRecurrences } from '../../../services/recurrences/generate-recu
 import { cleanDatabase } from '../../helpers/db.ts'
 import {
   makeCategory,
+  makeMember,
   makeOrganization,
   makeRecurrence,
   makeTransaction,
@@ -108,6 +109,50 @@ it('generates only active occurrences due at the cutoff and advances their sched
   }
   await expect(generateRecurrences()).resolves.toBe(0)
   expect(await db.select().from(schema.transactions)).toHaveLength(1)
+})
+
+it.each([
+  { authorRole: 'member' },
+  { authorRole: 'billing' },
+  { authorRole: null },
+] as const)('keeps generating with the persisted author when its role is $authorRole', async ({
+  authorRole,
+}) => {
+  const { user, org, createRecurrence } = await setupOrganization()
+  const author = await makeUser({ email: 'author@example.com' })
+  if (authorRole) await makeMember(author.id, org.id, authorRole)
+  const ownerId = authorRole ? author.id : null
+  const recurrence = await createRecurrence({
+    ownerId,
+    lastGeneratedAt: previousDay,
+  })
+  const previous = await makeTransaction(user.id, org.id, {
+    ownerId,
+    recurrenceId: recurrence.id,
+    transactionDate: previousDay,
+  })
+
+  await expect(generateRecurrences()).resolves.toBe(1)
+  await expect(generateRecurrences()).resolves.toBe(0)
+
+  expect(
+    await db
+      .select()
+      .from(schema.transactions)
+      .orderBy(asc(schema.transactions.transactionDate)),
+  ).toEqual([
+    previous,
+    expect.objectContaining({
+      ownerId,
+      orgId: org.id,
+      recurrenceId: recurrence.id,
+      transactionDate: reportDate,
+      status: 'pending',
+    }),
+  ])
+  expect(await db.select().from(schema.recurrences)).toEqual([
+    { ...recurrence, lastGeneratedAt: reportDate, nextExecutionDate: nextDay },
+  ])
 })
 
 it('recovers overdue occurrences in chronological order through the cutoff', async () => {

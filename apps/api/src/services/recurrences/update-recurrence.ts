@@ -1,11 +1,8 @@
-import { type Role, recurrenceSchema } from '@controlizze/rbac'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/index.ts'
 import { schema } from '../../db/schema/index.ts'
 import { BadRequestError } from '../../http/errors/bad-request-error.ts'
-import { ForbiddenError } from '../../http/errors/forbidden-error.ts'
 import { NotFoundError } from '../../http/errors/not-found-error.ts'
-import { getUserPermissions } from '../../utils/get-user-permissions.ts'
 import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
 import {
   calculateExecutionDateOnOrAfter,
@@ -15,12 +12,12 @@ import type {
   RecurrenceDetails,
   RecurrenceRecord,
 } from './recurrence-details.ts'
+import { requireRecurrenceWriteAccess } from './require-recurrence-write-access.ts'
 
 interface UpdateRecurrenceOptions {
   organizationId: string
   recurrenceId: string
   userId: string
-  role: Role
   status: RecurrenceRecord['status']
   details?: RecurrenceDetails
 }
@@ -29,22 +26,23 @@ export async function updateRecurrence({
   organizationId,
   recurrenceId,
   userId,
-  role,
   status,
   details,
 }: UpdateRecurrenceOptions) {
-  const { cannot } = getUserPermissions(userId, role)
   const target = and(
     eq(schema.recurrences.id, recurrenceId),
     eq(schema.recurrences.orgId, organizationId),
   )
 
   await db.transaction(async (tx) => {
-    await lockFinancialOrganization(tx, { organizationId, userId })
+    const { role } = await lockFinancialOrganization(tx, {
+      organizationId,
+      userId,
+    })
+    requireRecurrenceWriteAccess(userId, role, 'update')
+
     const [recurrence] = await tx
       .select({
-        id: schema.recurrences.id,
-        ownerId: schema.recurrences.ownerId,
         frequency: schema.recurrences.frequency,
         interval: schema.recurrences.interval,
         startDate: schema.recurrences.startDate,
@@ -58,12 +56,6 @@ export async function updateRecurrence({
 
     if (!recurrence) {
       throw new NotFoundError('Recurrence not found')
-    }
-
-    if (cannot('update', recurrenceSchema.parse(recurrence))) {
-      throw new ForbiddenError(
-        'You do not have permission to update this recurrence',
-      )
     }
 
     if (!details && recurrence.status === status) return

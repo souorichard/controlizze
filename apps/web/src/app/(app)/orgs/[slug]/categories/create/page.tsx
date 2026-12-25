@@ -7,12 +7,20 @@ import {
   ContainerContentTitle,
 } from '@/components/container'
 import { CategoryForm } from '@/features/categories/components/category-form'
+import { requireFinancialAccess } from '@/utils/auth'
 
 export const metadata: Metadata = {
   title: 'Create category',
 }
 
-export default function CreateCategoryPage() {
+export default async function CreateCategoryPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
+  await requireFinancialAccess(slug, 'Category', 'create')
+
   return (
     <ContainerContent reduced>
       <ContainerContentHeader>

@@ -12,7 +12,7 @@ export default async function TransactionLayout({
   dialog,
   params,
 }: TransactionLayoutProps) {
-  await requireFinancialAccess((await params).slug)
+  await requireFinancialAccess((await params).slug, 'Transaction')
   return (
     <>
       {children}

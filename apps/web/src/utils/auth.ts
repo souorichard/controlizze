@@ -10,15 +10,31 @@ import {
   emailVerificationRequiredUrl,
   isEmailVerificationRequired,
 } from './email-verification'
+import {
+  financialModulePaths,
+  getOrganizationPath,
+} from './organization-navigation'
 
-async function handleAuthError(error: unknown): Promise<never> {
+async function handleAuthError(
+  error: unknown,
+  scope: 'account' | 'organization',
+): Promise<never> {
   if (error instanceof HTTPError) {
     if (error.response.status === 401) {
       redirect('/api/auth/sign-out')
     }
 
-    if (isEmailVerificationRequired(await actionError(error))) {
+    const result = await actionError(error)
+    if (isEmailVerificationRequired(result)) {
       redirect(emailVerificationRequiredUrl)
+    }
+
+    if (
+      scope === 'organization' &&
+      result.status === 403 &&
+      result.message === 'You are not a member of this organization'
+    ) {
+      redirect('/')
     }
   }
 
@@ -35,13 +51,29 @@ export const getOrganizationAccess = cache(async (slug: string) => {
     )
     return { organization, subject, membership, permissions }
   } catch (error) {
-    return await handleAuthError(error)
+    return await handleAuthError(error, 'organization')
   }
 })
 
-export async function requireFinancialAccess(slug: string) {
-  const { permissions } = await getOrganizationAccess(slug)
-  if (permissions.cannot('read', 'Transaction')) redirect(`/orgs/${slug}`)
+type FinancialAccess =
+  | [resource: 'Transaction', action?: 'read' | 'create']
+  | [resource: 'Recurrence' | 'Category', action?: 'read' | 'create' | 'update']
+
+export async function requireFinancialAccess(
+  slug: string,
+  ...[resource, action = 'read']: FinancialAccess
+) {
+  const access = await getOrganizationAccess(slug)
+
+  if (access.permissions.cannot('read', resource)) {
+    redirect(getOrganizationPath(slug))
+  }
+
+  if (action !== 'read' && access.permissions.cannot(action, resource)) {
+    redirect(`${getOrganizationPath(slug)}/${financialModulePaths[resource]}`)
+  }
+
+  return access
 }
 
 export async function auth() {
@@ -57,6 +89,6 @@ export async function auth() {
 
     return { user }
   } catch (error) {
-    return await handleAuthError(error)
+    return await handleAuthError(error, 'account')
   }
 }

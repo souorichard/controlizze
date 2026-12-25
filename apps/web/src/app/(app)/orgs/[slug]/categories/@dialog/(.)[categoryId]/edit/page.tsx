@@ -1,4 +1,5 @@
-import { getCategory } from '@/http/categories/get-category'
+import { EditDetailNotFoundDialog } from '@/components/edit-detail-not-found-dialog'
+import { getCategoryForEdit } from '@/features/categories/get-category-for-edit'
 import { EditCategoryDialog } from './edit-category-dialog'
 
 interface EditCategoryPageProps {
@@ -13,10 +14,8 @@ export default async function EditCategoryPage({
 }: EditCategoryPageProps) {
   const { slug: org, categoryId } = await params
 
-  const { category } = await getCategory({
-    org,
-    categoryId,
-  })
+  const category = await getCategoryForEdit(org, categoryId)
+  if (!category) return <EditDetailNotFoundDialog title="Category not found" />
 
   return <EditCategoryDialog category={category} />
 }

@@ -211,6 +211,9 @@ it('distinguishes missing authentication, forbidden access and a foreign recurre
   const adminToken = await authenticate(app, admin.email)
   const recurrence = await makeRecurrence(user.id, org.id, category.id)
   const ownRecurrence = await makeRecurrence(member.id, org.id, category.id)
+  const transaction = await makeTransaction(member.id, org.id, {
+    recurrenceId: ownRecurrence.id,
+  })
   const otherOrg = await makeOrganization(member.id, { slug: 'other-org' })
   const otherCategory = await makeCategory(member.id, otherOrg.id)
   const foreign = await makeRecurrence(member.id, otherOrg.id, otherCategory.id)
@@ -235,11 +238,12 @@ it('distinguishes missing authentication, forbidden access and a foreign recurre
     payload,
     memberToken,
   )
-  expect(ownResponse.statusCode).toBe(204)
-  expect(await readRecurrence(ownRecurrence.id)).toEqual({
-    ...ownRecurrence,
-    status: 'paused',
+  expect(ownResponse.statusCode).toBe(403)
+  expect(ownResponse.json()).toEqual({
+    message: 'You do not have permission to update this recurrence',
   })
+  expect(await readRecurrence(ownRecurrence.id)).toEqual(ownRecurrence)
+  expect(await db.select().from(schema.transactions)).toEqual([transaction])
 
   const adminResponse = await changeStatus(
     org.slug,

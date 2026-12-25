@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import {
   ContainerContent,
   ContainerContentDescription,
@@ -7,7 +8,7 @@ import {
   ContainerContentTitle,
 } from '@/components/container'
 import { CategoryForm } from '@/features/categories/components/category-form'
-import { getCategory } from '@/http/categories/get-category'
+import { getCategoryForEdit } from '@/features/categories/get-category-for-edit'
 
 export const metadata: Metadata = {
   title: 'Edit category',
@@ -25,10 +26,8 @@ export default async function EditCategoryPage({
 }: EditCategoryPageProps) {
   const { slug: org, categoryId } = await params
 
-  const { category } = await getCategory({
-    org,
-    categoryId,
-  })
+  const category = await getCategoryForEdit(org, categoryId)
+  if (!category) notFound()
 
   return (
     <ContainerContent reduced>

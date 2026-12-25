@@ -7,12 +7,20 @@ import {
   ContainerContentTitle,
 } from '@/components/container'
 import { TransactionForm } from '@/features/transactions/components/transaction-form'
+import { requireFinancialAccess } from '@/utils/auth'
 
 export const metadata: Metadata = {
   title: 'Create transaction',
 }
 
-export default function CreateTransactionPage() {
+export default async function CreateTransactionPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
+  await requireFinancialAccess(slug, 'Transaction', 'create')
+
   return (
     <ContainerContent reduced>
       <ContainerContentHeader>

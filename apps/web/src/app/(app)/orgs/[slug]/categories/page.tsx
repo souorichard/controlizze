@@ -24,7 +24,7 @@ interface CategoriesPageProps {
 
 export default async function CategoriesPage({ params }: CategoriesPageProps) {
   const { slug: org } = await params
-  await requireFinancialAccess(org)
+  await requireFinancialAccess(org, 'Category')
 
   return (
     <ContainerContent>

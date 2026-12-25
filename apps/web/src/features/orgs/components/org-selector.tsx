@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { getInitials } from '@/utils/get-initials'
 import {
-  getOrganizationHome,
+  getOrganizationPath,
   getOrganizationRoleLabel,
 } from '@/utils/organization-navigation'
 import { getOrgsAction } from '../actions'
@@ -56,7 +56,8 @@ export function OrgSelector() {
         {orgs?.map((org) => (
           <Link
             key={org.id}
-            href={getOrganizationHome(org)}
+            href={getOrganizationPath(org.slug)}
+            prefetch={false}
             className="group h-15 flex items-center gap-3 px-5 bg-card/60 hover:bg-muted/40 transition-colors border-b last:border-0"
           >
             <Avatar className="size-8 shrink-0">

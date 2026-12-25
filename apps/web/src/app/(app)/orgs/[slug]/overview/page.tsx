@@ -18,7 +18,7 @@ export default async function OverviewPage({
 }: {
   params: Promise<{ slug: string }>
 }) {
-  await requireFinancialAccess((await params).slug)
+  await requireFinancialAccess((await params).slug, 'Transaction')
   return (
     <ContainerContent>
       <ContainerContentHeader>

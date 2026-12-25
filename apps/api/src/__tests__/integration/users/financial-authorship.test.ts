@@ -1,3 +1,4 @@
+import type { Role } from '@controlizze/rbac'
 import { and, eq, sql } from 'drizzle-orm'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../../db/index.ts'
@@ -53,11 +54,11 @@ function request(
   })
 }
 
-async function setup() {
+async function setup(authorRole: Role = 'member') {
   const owner = await makeUser()
   const author = await makeUser({ email: 'author@example.com' })
   const org = await makeOrganization(owner.id)
-  await makeMember(author.id, org.id, 'member')
+  await makeMember(author.id, org.id, authorRole)
   const category = await makeCategory(author.id, org.id)
   const recurrence = await makeRecurrence(author.id, org.id, category.id)
   const transaction = await makeTransaction(author.id, org.id, {
@@ -421,7 +422,7 @@ it('keeps the job occurrence when account deletion waits for generation to commi
 })
 
 it('retries a due occurrence after account deletion and rejects an overlapping write by the deleted account', async () => {
-  const { author, recurrence, category, path } = await setup()
+  const { author, recurrence, category, path } = await setup('admin')
   const due = await scheduleDue(recurrence.id)
   const held = holdNextTransaction()
   const removal = request(author.id, 'DELETE', '/me')
@@ -442,6 +443,9 @@ it('retries a due occurrence after account deletion and rejects an overlapping w
 
   expect((await removal).statusCode).toBe(204)
   expect((await deletion)?.statusCode).toBe(403)
+  expect((await deletion)?.json()).toEqual({
+    message: 'You are not a member of this organization',
+  })
   expect(await generateRecurrences()).toBe(1)
   expect(await generateRecurrences()).toBe(0)
   expect(

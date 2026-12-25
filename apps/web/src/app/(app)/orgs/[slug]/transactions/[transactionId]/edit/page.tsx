@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import {
   ContainerContent,
   ContainerContentDescription,
@@ -7,7 +8,7 @@ import {
   ContainerContentTitle,
 } from '@/components/container'
 import { TransactionForm } from '@/features/transactions/components/transaction-form'
-import { getTransaction } from '@/http/transactions/get-transaction'
+import { getTransactionForEdit } from '@/features/transactions/get-transaction-for-edit'
 
 export const metadata: Metadata = {
   title: 'Edit transaction',
@@ -25,10 +26,8 @@ export default async function EditTransactionPage({
 }: EditTransactionPageProps) {
   const { slug: org, transactionId } = await params
 
-  const { transaction } = await getTransaction({
-    org,
-    transactionId,
-  })
+  const transaction = await getTransactionForEdit(org, transactionId)
+  if (!transaction) notFound()
 
   return (
     <ContainerContent reduced>

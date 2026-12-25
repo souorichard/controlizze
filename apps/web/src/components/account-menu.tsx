@@ -5,14 +5,12 @@ import {
   LayoutDashboard,
   LogOut,
   Repeat,
-  Settings,
   Tags,
-  User,
 } from 'lucide-react'
 import Link from 'next/link'
-import type { GetOrgsResponse } from '@/http/orgs/get-orgs'
 import type { GetAccountResponse } from '@/http/users/get-account'
 import { getInitials } from '@/utils/get-initials'
+import type { OrganizationLink } from '@/utils/organization-navigation'
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import {
   DropdownMenu,
@@ -25,10 +23,18 @@ import {
 
 interface AccountMenuProps {
   user: GetAccountResponse['user']
-  currentOrg?: GetOrgsResponse['orgs'][number]
+  organizationLinks: OrganizationLink[]
 }
 
-export function AccountMenu({ user, currentOrg }: AccountMenuProps) {
+const organizationIcons = {
+  organization: null,
+  overview: LayoutDashboard,
+  transactions: BadgeDollarSign,
+  recurrences: Repeat,
+  categories: Tags,
+}
+
+export function AccountMenu({ user, organizationLinks }: AccountMenuProps) {
   const iconStyle = 'size-4 text-muted-foreground'
 
   return (
@@ -63,58 +69,18 @@ export function AccountMenu({ user, currentOrg }: AccountMenuProps) {
 
         <div className="space-y-4">
           <DropdownMenuGroup>
-            {currentOrg?.role === 'billing' && (
-              <DropdownMenuItem asChild>
-                <Link href={`/orgs/${currentOrg.slug}`}>Organization</Link>
-              </DropdownMenuItem>
-            )}
-            {currentOrg && currentOrg.role !== 'billing' && (
-              <>
-                <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg.slug}/overview`}>
-                    <LayoutDashboard className={iconStyle} />
-                    Overview
+            {organizationLinks.map(({ id, href, label }) => {
+              const Icon = organizationIcons[id]
+              return (
+                <DropdownMenuItem key={id} asChild>
+                  <Link href={href}>
+                    {Icon && <Icon className={iconStyle} />}
+                    {label}
                   </Link>
                 </DropdownMenuItem>
-
-                <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg.slug}/transactions`}>
-                    <BadgeDollarSign className={iconStyle} />
-                    Transactions
-                  </Link>
-                </DropdownMenuItem>
-
-                <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg.slug}/recurrences`}>
-                    <Repeat className={iconStyle} />
-                    Recurrences
-                  </Link>
-                </DropdownMenuItem>
-
-                <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg.slug}/categories`}>
-                    <Tags className={iconStyle} />
-                    Categories
-                  </Link>
-                </DropdownMenuItem>
-
-                <DropdownMenuItem asChild>
-                  <Link href={`/orgs/${currentOrg.slug}/overview`}>
-                    <Settings className={iconStyle} />
-                    Settings
-                  </Link>
-                </DropdownMenuItem>
-              </>
-            )}
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem asChild>
-              <Link href={'/account'}>
-                <User className={iconStyle} />
-                Profile
-              </Link>
-            </DropdownMenuItem>
+              )
+            })}
+            {organizationLinks.length > 0 && <DropdownMenuSeparator />}
 
             <DropdownMenuItem variant="destructive" asChild>
               <a href="/api/auth/sign-out">

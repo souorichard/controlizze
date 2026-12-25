@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import z from 'zod'
 import { deleteRecurrence } from '../../../services/recurrences/delete-recurrence.ts'
+import { requireRecurrenceWriteAccess } from '../../../services/recurrences/require-recurrence-write-access.ts'
 import { auth } from '../../middlewares/auth.ts'
 
 export const deleteRecurrenceRoute: FastifyPluginAsyncZod = async (app) => {
@@ -27,11 +28,12 @@ export const deleteRecurrenceRoute: FastifyPluginAsyncZod = async (app) => {
       await request.verifyEmailVerification(userId)
       const { org, membership } = await request.getUserMembership(slug, userId)
 
+      requireRecurrenceWriteAccess(userId, membership.role, 'delete')
+
       await deleteRecurrence({
         organizationId: org.id,
         recurrenceId,
         userId,
-        role: membership.role,
       })
 
       return reply.status(204).send()

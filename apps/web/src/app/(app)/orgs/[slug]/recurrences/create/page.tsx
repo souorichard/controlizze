@@ -7,12 +7,20 @@ import {
   ContainerContentTitle,
 } from '@/components/container'
 import { RecurrenceForm } from '@/features/recurrences/components/recurrence-form'
+import { requireFinancialAccess } from '@/utils/auth'
 
 export const metadata: Metadata = {
   title: 'Create recurrence',
 }
 
-export default function CreateRecurrencePage() {
+export default async function CreateRecurrencePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
+  await requireFinancialAccess(slug, 'Recurrence', 'create')
+
   return (
     <ContainerContent reduced>
       <ContainerContentHeader>

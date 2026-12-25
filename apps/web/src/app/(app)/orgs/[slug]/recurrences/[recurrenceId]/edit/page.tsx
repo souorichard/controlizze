@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import {
   ContainerContent,
   ContainerContentDescription,
@@ -7,7 +8,7 @@ import {
   ContainerContentTitle,
 } from '@/components/container'
 import { RecurrenceForm } from '@/features/recurrences/components/recurrence-form'
-import { getRecurrence } from '@/http/recurrences/get-recurrence'
+import { getRecurrenceForEdit } from '@/features/recurrences/get-recurrence-for-edit'
 
 export const metadata: Metadata = {
   title: 'Edit recurrence',
@@ -25,10 +26,8 @@ export default async function EditRecurrencePage({
 }: EditRecurrencePageProps) {
   const { slug: org, recurrenceId } = await params
 
-  const { recurrence } = await getRecurrence({
-    org,
-    recurrenceId,
-  })
+  const recurrence = await getRecurrenceForEdit(org, recurrenceId)
+  if (!recurrence) notFound()
 
   return (
     <ContainerContent reduced>

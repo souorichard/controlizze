@@ -49,7 +49,7 @@ describe('DELETE /orgs/:slug/recurrences/:recurrenceId', () => {
     ])
   })
 
-  it('should be able to delete own recurrence as MEMBER', async () => {
+  it('rejects a member deleting their own recurrence and preserves its history', async () => {
     const owner = await makeUser()
     const org = await makeOrganization(owner.id)
     const category = await makeCategory(owner.id, org.id)
@@ -58,6 +58,9 @@ describe('DELETE /orgs/:slug/recurrences/:recurrenceId', () => {
     await makeMember(member.id, org.id, 'member')
 
     const recurrence = await makeRecurrence(member.id, org.id, category.id)
+    const transaction = await makeTransaction(member.id, org.id, {
+      recurrenceId: recurrence.id,
+    })
 
     const token = await authenticate(app, 'member@example.com')
 
@@ -65,7 +68,12 @@ describe('DELETE /orgs/:slug/recurrences/:recurrenceId', () => {
       .delete(`/orgs/${org.slug}/recurrences/${recurrence.id}`)
       .set('Authorization', `Bearer ${token}`)
 
-    expect(response.status).toBe(204)
+    expect(response.status).toBe(403)
+    expect(response.body).toEqual({
+      message: 'You do not have permission to delete this recurrence',
+    })
+    expect(await db.select().from(schema.recurrences)).toEqual([recurrence])
+    expect(await db.select().from(schema.transactions)).toEqual([transaction])
   })
 
   it('should not be able to delete another member recurrence as MEMBER', async () => {
