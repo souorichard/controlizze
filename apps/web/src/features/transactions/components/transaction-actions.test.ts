@@ -268,8 +268,10 @@ test.each([
   vi.mocked(action).mockResolvedValueOnce({ success: true })
   await confirmationHandler(renderActions('pending', dialog))()
 
-  for (const key of affected)
-    expect(client.getQueryState(key)?.isInvalidated).toBe(true)
+  await vi.waitFor(() => {
+    for (const key of affected)
+      expect(client.getQueryState(key)?.isInvalidated).toBe(true)
+  })
   for (const key of unaffected)
     expect(client.getQueryState(key)?.isInvalidated).toBe(false)
 })
@@ -298,7 +300,7 @@ test.each([
   expect(setPending.mock.calls).toEqual([[true], [false]])
   expect(toast.success).toHaveBeenCalledExactlyOnceWith('Transaction updated')
   expect(toast.warning).not.toHaveBeenCalled()
-  expect(invalidate).toHaveBeenCalledTimes(3)
+  await vi.waitFor(() => expect(invalidate).toHaveBeenCalledTimes(3))
   expect(invalidate).toHaveBeenNthCalledWith(
     1,
     { queryKey: ['transactions', 'workshop'] },

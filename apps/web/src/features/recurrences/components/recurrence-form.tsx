@@ -22,6 +22,7 @@ import { Label } from '@/components/ui/label'
 import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
 import type { Recurrence } from '@/interfaces/recurrence'
+import { invalidateRecurrenceData } from '@/lib/financial-cache'
 import { cn } from '@/lib/utils'
 import { formatAmount } from '@/utils/format-amount'
 import { formatRecurrenceFrequency } from '@/utils/format-recurrence-frequency'
@@ -116,10 +117,11 @@ export function RecurrenceForm({
     }
 
     toast.success(result.message)
-    void Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['recurrences', org] }),
-      queryClient.invalidateQueries({ queryKey: ['metrics', org] }),
-    ]).catch(() => toast.warning('Could not refresh recurrences and metrics'))
+    void invalidateRecurrenceData(
+      queryClient,
+      org,
+      recurrence ? undefined : status,
+    ).catch(() => toast.warning('Could not refresh recurrence data'))
     onDismiss()
   }
 

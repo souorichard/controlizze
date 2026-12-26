@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label'
 import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
 import type { Transaction } from '@/interfaces/transaction'
+import { invalidateTransactionData } from '@/lib/financial-cache'
 import { cn } from '@/lib/utils'
 import { formatAmount } from '@/utils/format-amount'
 import { createTransactionAction, updateTransactionAction } from '../actions'
@@ -96,10 +97,9 @@ export function TransactionForm({
     }
 
     toast.success(result.message)
-    void Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['transactions', org] }),
-      queryClient.invalidateQueries({ queryKey: ['metrics', org] }),
-    ]).catch(() => toast.warning('Could not refresh transactions and metrics'))
+    void invalidateTransactionData(queryClient, org).catch(() =>
+      toast.warning('Could not refresh transaction data'),
+    )
     onDismiss()
   }
 

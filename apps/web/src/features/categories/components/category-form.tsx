@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label'
 import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
 import type { Category } from '@/interfaces/category'
+import { invalidateCategoryData } from '@/lib/financial-cache'
 import { cn } from '@/lib/utils'
 import { isCategoryColor } from '@/utils/category-color'
 import { createCategoryAction, updateCategoryAction } from '../actions'
@@ -77,10 +78,11 @@ export function CategoryForm({
     }
 
     toast.success(result.message)
-    void Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['categories', org] }),
-      queryClient.invalidateQueries({ queryKey: ['metrics', org] }),
-    ]).catch(() => toast.warning('Could not refresh categories and metrics'))
+    void invalidateCategoryData(
+      queryClient,
+      org,
+      category ? 'update' : 'create',
+    ).catch(() => toast.warning('Could not refresh category data'))
     onDismiss()
   }
 

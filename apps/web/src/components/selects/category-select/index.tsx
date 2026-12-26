@@ -31,7 +31,7 @@ export function CategorySelect({
 }: CategorySelectProps) {
   const org = useOrg()
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, isSuccess } = useQuery({
     queryKey: ['categories', org, 'options'],
     queryFn: async ({ signal }) => {
       const perPage = '50'
@@ -71,6 +71,8 @@ export function CategorySelect({
     disabled || isLoading || isError || (!includeAll && options.size === 0)
   const filterValue = value ? `${slugPrefix}${value}` : allCategoriesValue
   const canClear = includeAll && value && !isDisabled && !!onValueChange
+  const isCategoryUnavailable =
+    includeAll && value && isSuccess && !options.has(filterValue)
 
   function handleFilterChange(optionValue: string) {
     onValueChange?.(
@@ -94,7 +96,9 @@ export function CategorySelect({
       >
         <SelectValue
           placeholder={includeAll ? 'All categories' : 'Select category'}
-        />
+        >
+          {isCategoryUnavailable ? 'Category unavailable' : undefined}
+        </SelectValue>
       </SelectTrigger>
 
       <SelectContent position="popper">

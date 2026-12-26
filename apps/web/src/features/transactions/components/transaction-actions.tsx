@@ -41,6 +41,7 @@ import {
 import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
 import type { Transaction, TransactionStatus } from '@/interfaces/transaction'
+import { invalidateTransactionData } from '@/lib/financial-cache'
 import {
   deleteTransactionAction,
   updateTransactionStatusAction,
@@ -97,21 +98,7 @@ export function TransactionActions({
     toast.success(result.message)
     setDialog(null)
 
-    const options = { throwOnError: true }
-    void Promise.all([
-      queryClient.invalidateQueries(
-        { queryKey: ['transactions', org] },
-        options,
-      ),
-      queryClient.invalidateQueries({ queryKey: ['metrics', org] }, options),
-      queryClient.invalidateQueries(
-        {
-          queryKey: ['categories', org],
-          predicate: ({ queryKey }) => queryKey[2] !== 'options',
-        },
-        options,
-      ),
-    ]).catch(() => {
+    void invalidateTransactionData(queryClient, org).catch(() => {
       toast.warning('Could not refresh transaction data')
     })
   }

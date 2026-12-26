@@ -1,4 +1,8 @@
-import { QueryClient, useQueryClient } from '@tanstack/react-query'
+import {
+  QueryClient,
+  QueryObserver,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { FieldErrors } from 'react-hook-form'
@@ -101,11 +105,6 @@ test.each([
     'workshop',
     values,
   )
-  expect(invalidate.mock.calls).toEqual([
-    [{ queryKey: ['transactions', 'workshop'] }],
-    [{ queryKey: ['metrics', 'workshop'] }],
-  ])
-
   if (isDialog) {
     expect(back).toHaveBeenCalledOnce()
     expect(replace).not.toHaveBeenCalled()
@@ -115,6 +114,7 @@ test.each([
     )
     expect(back).not.toHaveBeenCalled()
   }
+  await vi.waitFor(() => expect(invalidate).toHaveBeenCalledTimes(3))
 })
 
 test.each([
@@ -155,10 +155,15 @@ test.each([
 })
 
 test('still closes the form when the mutation succeeds and refetching rejects', async () => {
-  const client = new QueryClient()
-  const invalidate = vi
-    .spyOn(client, 'invalidateQueries')
-    .mockRejectedValueOnce(new Error('Cache unavailable'))
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+  })
+  const queryFn = vi.fn().mockRejectedValue(new Error('Cache unavailable'))
+  const unsubscribe = ['transactions', 'metrics'].map((domain) => {
+    const queryKey = [domain, 'workshop']
+    client.setQueryData(queryKey, [])
+    return new QueryObserver(client, { queryKey, queryFn }).subscribe(() => {})
+  })
   vi.mocked(useQueryClient).mockReturnValueOnce(client)
   vi.mocked(createTransactionAction).mockResolvedValueOnce({
     success: true,
@@ -169,15 +174,52 @@ test('still closes the form when the mutation succeeds and refetching rejects', 
   const [submit] = handleSubmit.mock.calls[0]
   await submit(values)
 
-  expect(invalidate).toHaveBeenCalledTimes(2)
   expect(toast.success).toHaveBeenCalledExactlyOnceWith('Transaction created')
+  expect(back).toHaveBeenCalledOnce()
   await vi.waitFor(() => {
     expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
-      'Could not refresh transactions and metrics',
+      'Could not refresh transaction data',
     )
   })
   expect(toast.error).not.toHaveBeenCalled()
+  expect(queryFn).toHaveBeenCalledTimes(2)
+  for (const stop of unsubscribe) stop()
+  client.clear()
+})
+
+test('refreshes a list that unmounts during form dismissal when it mounts again', async () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+  })
+  const queryKey = ['transactions', 'workshop', { page: '2' }]
+  const queryFn = vi.fn().mockResolvedValue(['updated transaction'])
+  client.setQueryData(queryKey, ['prior transaction'])
+  const observer = new QueryObserver(client, { queryKey, queryFn })
+  const unsubscribe = observer.subscribe(() => {})
+  back.mockImplementationOnce(unsubscribe)
+  vi.mocked(useQueryClient).mockReturnValueOnce(client)
+  vi.mocked(updateTransactionAction).mockResolvedValueOnce({ success: true })
+  renderToStaticMarkup(
+    createElement(TransactionForm, {
+      transaction: existingTransaction,
+      isDialog: true,
+    }),
+  )
+
+  await handleSubmit.mock.calls[0][0](values)
+  await vi.waitFor(() =>
+    expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true),
+  )
   expect(back).toHaveBeenCalledOnce()
+  expect(queryFn).not.toHaveBeenCalled()
+
+  const stop = observer.subscribe(() => {})
+  await vi.waitFor(() =>
+    expect(client.getQueryData(queryKey)).toEqual(['updated transaction']),
+  )
+  expect(queryFn).toHaveBeenCalledOnce()
+  stop()
+  client.clear()
 })
 
 test('does not report a persistence error when navigation fails after creation', async () => {

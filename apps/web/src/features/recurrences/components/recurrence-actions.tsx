@@ -41,6 +41,7 @@ import {
 import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
 import type { Recurrence, RecurrenceStatus } from '@/interfaces/recurrence'
+import { invalidateRecurrenceData } from '@/lib/financial-cache'
 import {
   deleteRecurrenceAction,
   updateRecurrenceStatusAction,
@@ -97,12 +98,7 @@ export function RecurrenceActions({
     toast.success(result.message)
     setIsCancelDialogOpen(false)
 
-    void queryClient
-      .invalidateQueries(
-        { queryKey: ['recurrences', org] },
-        { throwOnError: true },
-      )
-      .catch(() => toast.warning('Could not refresh recurrences'))
+    refreshRecurrences()
   }
 
   async function handleDeleteRecurrence() {
@@ -129,12 +125,13 @@ export function RecurrenceActions({
     toast.success(result.message)
     setIsDeleteDialogOpen(false)
 
-    void queryClient
-      .invalidateQueries(
-        { queryKey: ['recurrences', org] },
-        { throwOnError: true },
-      )
-      .catch(() => toast.warning('Could not refresh recurrences'))
+    refreshRecurrences()
+  }
+
+  function refreshRecurrences() {
+    void invalidateRecurrenceData(queryClient, org).catch(() =>
+      toast.warning('Could not refresh recurrence data'),
+    )
   }
 
   return (

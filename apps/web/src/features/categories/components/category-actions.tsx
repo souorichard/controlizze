@@ -34,6 +34,7 @@ import {
 import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
 import type { Category } from '@/interfaces/category'
+import { invalidateCategoryData } from '@/lib/financial-cache'
 import { deleteCategoryAction } from '../actions'
 
 interface CategoryActionsProps {
@@ -75,10 +76,9 @@ export function CategoryActions({
 
     toast.success(result.message)
     setIsDeleteDialogOpen(false)
-    void Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['categories', org] }),
-      queryClient.invalidateQueries({ queryKey: ['metrics', org] }),
-    ]).catch(() => toast.warning('Could not refresh categories and metrics'))
+    void invalidateCategoryData(queryClient, org, 'delete').catch(() =>
+      toast.warning('Could not refresh category data'),
+    )
   }
 
   return (

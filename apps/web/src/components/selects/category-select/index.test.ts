@@ -10,7 +10,12 @@ const { useQuery, select, trigger, item } = vi.hoisted(() => ({
     (_options: {
       queryKey: readonly string[]
       queryFn: (context: { signal: AbortSignal }) => Promise<unknown>
-    }): { data?: Category[] } => ({}),
+    }): {
+      data?: Category[]
+      isLoading?: boolean
+      isError?: boolean
+      isSuccess?: boolean
+    } => ({}),
   ),
   select: vi.fn(
     (props: {
@@ -20,7 +25,9 @@ const { useQuery, select, trigger, item } = vi.hoisted(() => ({
       children: ReactNode
     }) => props.children,
   ),
-  trigger: vi.fn((props: { onClear?: () => void }) => null),
+  trigger: vi.fn(
+    (props: { onClear?: () => void; children?: ReactNode }) => props.children,
+  ),
   item: vi.fn(
     (props: { value: string; children: ReactNode }) => props.children,
   ),
@@ -34,7 +41,7 @@ vi.mock('@/http/categories/get-category-page', () => ({
 vi.mock('../../ui/select', () => ({
   Select: select,
   SelectTrigger: trigger,
-  SelectValue: () => null,
+  SelectValue: ({ children }: { children?: ReactNode }) => children,
   SelectContent: ({ children }: { children: ReactNode }) => children,
   SelectGroup: ({ children }: { children: ReactNode }) => children,
   SelectItem: item,
@@ -42,6 +49,7 @@ vi.mock('../../ui/select', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
+  useQuery.mockReset().mockReturnValue({})
   vi.mocked(getCategoryPage).mockReset()
 })
 
@@ -64,7 +72,7 @@ const categories: Category[] = [
 }))
 
 test('groups matching slugs, excludes empty slugs and keeps All distinct', () => {
-  useQuery.mockReturnValueOnce({ data: categories })
+  useQuery.mockReturnValueOnce({ data: categories, isSuccess: true })
   const onValueChange = vi.fn()
   const html = renderToStaticMarkup(
     createElement(CategorySelect, {
@@ -80,11 +88,68 @@ test('groups matching slugs, excludes empty slugs and keeps All distinct', () =>
   expect(values).toEqual(['all-categories', 'slug:all', 'slug:coffee'])
   expect(html).toContain('Coffee! / Coffee?')
   expect(html).not.toContain('Legacy')
+  expect(html).not.toContain('Category unavailable')
   expect(control.value).toBe('slug:all')
 
   for (const value of values) control.onValueChange?.(value)
   button.onClear?.()
   expect(onValueChange.mock.calls).toEqual([[''], ['all'], ['coffee'], ['']])
+})
+
+test.each([
+  { options: [] },
+  { options: [categories[0]] },
+])('keeps the unavailable slug active and clearable with options $options', ({
+  options,
+}) => {
+  useQuery.mockReturnValueOnce({ data: options, isSuccess: true })
+  const onValueChange = vi.fn()
+  const html = renderToStaticMarkup(
+    createElement(CategorySelect, {
+      includeAll: true,
+      value: 'deleted',
+      onValueChange,
+    }),
+  )
+
+  expect(html).toContain('Category unavailable')
+  expect(select.mock.lastCall?.[0]).toMatchObject({
+    value: 'slug:deleted',
+    disabled: false,
+  })
+  expect(onValueChange).not.toHaveBeenCalled()
+  trigger.mock.lastCall?.[0].onClear?.()
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith('')
+})
+
+test.each([
+  { isLoading: true },
+  { isError: true, data: [] },
+])('does not mark the category unavailable in state %j', (queryState) => {
+  useQuery.mockReturnValueOnce(queryState)
+  const html = renderToStaticMarkup(
+    createElement(CategorySelect, { includeAll: true, value: 'old-slug' }),
+  )
+
+  expect(html).not.toContain('Category unavailable')
+})
+
+test('only marks missing slug filters unavailable', () => {
+  useQuery.mockReturnValue({ data: [categories[2]], isSuccess: true })
+  const matchingSlug = renderToStaticMarkup(
+    createElement(CategorySelect, { includeAll: true, value: 'coffee' }),
+  )
+  const missingId = renderToStaticMarkup(
+    createElement(CategorySelect, { value: categories[1].id }),
+  )
+  const defaultFilter = renderToStaticMarkup(
+    createElement(CategorySelect, { includeAll: true }),
+  )
+
+  expect(matchingSlug).toContain('Coffee?')
+  for (const html of [matchingSlug, missingId, defaultFilter]) {
+    expect(html).not.toContain('Category unavailable')
+  }
 })
 
 test('keeps the All categories option usable when no categories have valid slugs', () => {
