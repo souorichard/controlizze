@@ -19,7 +19,7 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { cn } from '@/lib/utils'
-import { isCategoryColor } from '@/utils/category-color'
+import { isCategoryColor, NEUTRAL_CATEGORY_COLOR } from '@/utils/category-color'
 import { formatAmount } from '@/utils/format-amount'
 import type { TopExpenseCategories } from '../../types'
 
@@ -84,7 +84,9 @@ export function TopExpenseCategoriesCard({
     return topExpenseCategories.categories.map((category, index) => ({
       ...category,
       chartKey: `category-${index}`,
-      fill: isCategoryColor(category.color) ? category.color : '#6b7280',
+      fill: isCategoryColor(category.color)
+        ? category.color
+        : NEUTRAL_CATEGORY_COLOR,
     }))
   }, [topExpenseCategories])
 

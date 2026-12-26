@@ -76,6 +76,35 @@ const owned: Recurrence = {
 }
 
 test.each([
+  { category: null, label: 'Uncategorized', color: '#6b7280' },
+  {
+    category: { id: 'mint', name: 'Mint', color: 'var(--chart-10)' },
+    label: 'Mint',
+    color: 'var(--chart-10)',
+  },
+  {
+    category: { id: 'services', name: 'Services', color: 'var(--chart-20)' },
+    label: 'Services',
+    color: 'var(--chart-20)',
+  },
+])('renders the Recurrence category indicator for $label', ({
+  category,
+  label,
+  color,
+}) => {
+  const html = renderToStaticMarkup(
+    createElement(RecurrenceList, {
+      canManageRecurrences: false,
+      currentUserId,
+      recurrences: [{ ...owned, category }],
+    }),
+  )
+
+  expect(html).toContain(`>${label}</p>`)
+  expect(html).toContain(`style="background-color:${color}"`)
+})
+
+test.each([
   true,
   false,
 ])('sets recurrence actions and loading cells with canManageRecurrences=%s', (canManageRecurrences) => {

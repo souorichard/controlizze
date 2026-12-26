@@ -76,6 +76,34 @@ const transaction: Transaction = {
 }
 
 test.each([
+  { category: null, label: 'Uncategorized', color: '#6b7280' },
+  {
+    category: { id: 'mint', name: 'Mint', color: 'var(--chart-10)' },
+    label: 'Mint',
+    color: 'var(--chart-10)',
+  },
+  {
+    category: { id: 'office', name: 'Office', color: '#ab1076' },
+    label: 'Office',
+    color: '#ab1076',
+  },
+])('renders the Transaction category indicator for $label', ({
+  category,
+  label,
+  color,
+}) => {
+  const html = renderToStaticMarkup(
+    createElement(TransactionList, {
+      actor: member,
+      transactions: [{ ...transaction, category }],
+    }),
+  )
+
+  expect(html).toContain(`>${label}</p>`)
+  expect(html).toContain(`style="background-color:${color}"`)
+})
+
+test.each([
   { role: 'admin', owner: 'another user', canManage: true },
   { role: 'admin', owner: null, canManage: true },
   { role: 'member', owner: 'current user', canManage: true },

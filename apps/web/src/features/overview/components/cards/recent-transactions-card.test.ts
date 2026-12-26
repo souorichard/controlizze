@@ -36,3 +36,24 @@ test.each([
   expect(html).toContain('href="/orgs/studio/transactions"')
   if (!isLoading) expect(html).toContain('Office rent')
 })
+
+test('shows neutral for Uncategorized and retains the stored Mint color in Recent transactions', () => {
+  const html = renderToStaticMarkup(
+    createElement(RecentTransactionsCard, {
+      data: [
+        transaction,
+        {
+          ...transaction,
+          id: 'travel',
+          title: 'Travel',
+          category: { id: 'mint', name: 'Mint', color: 'var(--chart-10)' },
+        },
+      ],
+    }),
+  )
+
+  expect(html).toContain('>Uncategorized</p>')
+  expect(html).toContain('style="background-color:#6b7280"')
+  expect(html).toContain('>Mint</p>')
+  expect(html).toContain('style="background-color:var(--chart-10)"')
+})

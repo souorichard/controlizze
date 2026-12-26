@@ -59,7 +59,7 @@ test('uses independent slices and safe colors without generating chart CSS', () 
             category: 'Others',
             amount: 80,
             percentage: 40,
-            color: 'var(--chart-20)',
+            color: 'var(--chart-10)',
           },
           { category: 'Others', amount: 60, percentage: 30, color: 'red' },
           {
@@ -83,7 +83,7 @@ test('uses independent slices and safe colors without generating chart CSS', () 
 
   expect(nameKey).toBe('chartKey')
   expect(data.map(({ chartKey, fill }) => [chartKey, fill])).toEqual([
-    ['category-0', 'var(--chart-20)'],
+    ['category-0', 'var(--chart-10)'],
     ['category-1', '#6b7280'],
     ['category-2', '#aBcD'],
     ['category-3', '#6b7280'],
@@ -96,4 +96,30 @@ test('uses independent slices and safe colors without generating chart CSS', () 
   expect(html).toContain('20%')
   expect(html).toContain('200,00')
   expect(html).toContain('Total expenses')
+})
+
+test('keeps the neutral colors sent by the API for Others and Uncategorized', () => {
+  const html = renderToStaticMarkup(
+    createElement(TopExpenseCategoriesCard, {
+      data: {
+        totalAmount: 150,
+        categories: [
+          {
+            category: 'Uncategorized',
+            amount: 120,
+            percentage: 80,
+            color: '#6b7280',
+          },
+          { category: 'Others', amount: 30, percentage: 20, color: '#6b7280' },
+        ],
+      },
+      refetch: vi.fn(),
+    }),
+  )
+
+  for (const label of ['Others', 'Uncategorized']) {
+    expect(html).toContain(
+      `style="background-color:#6b7280"></span><span class="wrap-anywhere">${label}</span>`,
+    )
+  }
 })

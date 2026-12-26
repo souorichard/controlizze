@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import type { Transaction } from '@/interfaces/transaction'
 import { dayjs } from '@/lib/dayjs'
 import { cn } from '@/lib/utils'
+import { NEUTRAL_CATEGORY_COLOR } from '@/utils/category-color'
 import { formatAmount } from '@/utils/format-amount'
 import {
   ListItem,
@@ -66,7 +67,7 @@ export function TransactionListItem({
           className="size-2 shrink-0 rounded-full"
           style={{
             backgroundColor:
-              transaction.category?.color ?? 'var(--color-chart-10)',
+              transaction.category?.color ?? NEUTRAL_CATEGORY_COLOR,
           }}
         />
 

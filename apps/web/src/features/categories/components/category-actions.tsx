@@ -139,8 +139,9 @@ export function CategoryActions({
           <AlertDialogTitle>Delete category?</AlertDialogTitle>
 
           <AlertDialogDescription>
-            This category will be permanently deleted. This action cannot be
-            undone.
+            This category will be permanently deleted. Linked transactions and
+            recurrences will be preserved and become uncategorized. This action
+            cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
 

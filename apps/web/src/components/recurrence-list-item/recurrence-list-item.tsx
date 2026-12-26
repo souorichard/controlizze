@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import type { Recurrence } from '@/interfaces/recurrence'
 import { dayjs } from '@/lib/dayjs'
 import { cn } from '@/lib/utils'
+import { NEUTRAL_CATEGORY_COLOR } from '@/utils/category-color'
 import { formatAmount } from '@/utils/format-amount'
 import { formatRecurrenceFrequency } from '@/utils/format-recurrence-frequency'
 import {
@@ -80,7 +81,7 @@ export function RecurrenceListItem({
           className="size-2 shrink-0 rounded-full"
           style={{
             backgroundColor:
-              recurrence.category?.color ?? 'var(--color-chart-10)',
+              recurrence.category?.color ?? NEUTRAL_CATEGORY_COLOR,
           }}
         />
 
