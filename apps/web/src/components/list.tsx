@@ -89,3 +89,16 @@ export function ListItemCell({ className, ...props }: ComponentProps<'div'>) {
     />
   )
 }
+
+export function ListItemActions({
+  className,
+  ...props
+}: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="list-item-actions"
+      className={cn('flex w-9 shrink-0 items-center justify-center', className)}
+      {...props}
+    />
+  )
+}

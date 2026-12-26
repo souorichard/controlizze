@@ -9,7 +9,15 @@ import { getRecurrencesAction } from '../actions'
 import { RecurrenceFilters } from './filters/recurrence-filters'
 import { RecurrenceList } from './recurrence-list'
 
-export function RecurrenceView() {
+interface RecurrenceViewProps {
+  canManageRecurrences: boolean
+  currentUserId: string
+}
+
+export function RecurrenceView({
+  canManageRecurrences,
+  currentUserId,
+}: RecurrenceViewProps) {
   const org = useOrg()
   const router = useRouter()
   const pathname = usePathname()
@@ -44,6 +52,8 @@ export function RecurrenceView() {
 
       <div className="space-y-2">
         <RecurrenceList
+          canManageRecurrences={canManageRecurrences}
+          currentUserId={currentUserId}
           recurrences={data?.recurrences}
           isLoading={isLoading}
           isError={isError}

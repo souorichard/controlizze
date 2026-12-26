@@ -5,6 +5,7 @@ import { EllipsisVertical, Pencil, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { DropdownAuthorHeader } from '@/components/dropdown-author-header'
 import { Spinner } from '@/components/spinner'
 import {
   AlertDialog,
@@ -32,13 +33,20 @@ import {
 } from '@/components/ui/tooltip'
 import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
+import type { Category } from '@/interfaces/category'
 import { deleteCategoryAction } from '../actions'
 
 interface CategoryActionsProps {
+  author: Category['owner']
+  currentUserId: string
   categoryId: string
 }
 
-export function CategoryActions({ categoryId }: CategoryActionsProps) {
+export function CategoryActions({
+  author,
+  currentUserId,
+  categoryId,
+}: CategoryActionsProps) {
   const org = useOrg()
   const queryClient = useQueryClient()
 
@@ -98,7 +106,12 @@ export function CategoryActions({ categoryId }: CategoryActionsProps) {
           <TooltipContent>Actions</TooltipContent>
         </Tooltip>
 
-        <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuContent
+          align="end"
+          className="w-56 min-w-0 max-w-(--radix-dropdown-menu-content-available-width)"
+        >
+          <DropdownAuthorHeader author={author} currentUserId={currentUserId} />
+
           <DropdownMenuItem asChild>
             <Link href={`/orgs/${org}/categories/${categoryId}/edit`}>
               <Pencil className="size-4" />

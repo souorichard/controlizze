@@ -32,6 +32,8 @@ import type { Category } from '@/interfaces/category'
 import { CategoryActions } from './category-actions'
 
 interface CategoryGridProps extends ComponentProps<'div'> {
+  canManageCategories: boolean
+  currentUserId: string
   categories: Category[] | undefined
   isLoading?: boolean
   isError?: boolean
@@ -39,6 +41,8 @@ interface CategoryGridProps extends ComponentProps<'div'> {
 }
 
 export function CategoryGrid({
+  canManageCategories,
+  currentUserId,
   categories,
   isLoading,
   isError,
@@ -96,8 +100,11 @@ export function CategoryGrid({
     >
       {isLoading
         ? Array.from({ length: 12 }, (_, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: Loading placeholders have no item identity.
-            <CategoryCardSkeleton key={index} />
+            <CategoryCardSkeleton
+              // biome-ignore lint/suspicious/noArrayIndexKey: Loading placeholders have no item identity.
+              key={index}
+              showActions={canManageCategories}
+            />
           ))
         : categories?.map((category) => (
             <CategoryCard key={category.id}>
@@ -107,7 +114,13 @@ export function CategoryGrid({
                 />
                 <CategoryCardTitle>{category.name}</CategoryCardTitle>
 
-                <CategoryActions categoryId={category.id} />
+                {canManageCategories && (
+                  <CategoryActions
+                    author={category.owner}
+                    currentUserId={currentUserId}
+                    categoryId={category.id}
+                  />
+                )}
               </CategoryCardHeader>
 
               <CategoryCardContent>

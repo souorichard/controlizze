@@ -64,4 +64,45 @@ test.each([
 
   expect(markup).toContain('Uncategorized')
   expect(markup.includes('Actions for pending')).toBe(canManage)
+  expect(markup).toContain('data-slot="list-item-actions"')
+  expect(markup.includes('<button')).toBe(canManage)
+  if (!canManage) {
+    expect(markup).toMatch(/data-slot="list-item-actions"[^>]*><\/div>/)
+    expect(markup).not.toMatch(/<a\b|tabindex=/i)
+  }
+})
+
+test('keeps the action cell in the same position for mixed ownership and skeletons', () => {
+  const markup = renderToStaticMarkup(
+    createElement(TransactionList, {
+      actor: member,
+      transactions: [
+        transaction,
+        {
+          ...transaction,
+          id: '019b76c0-0000-7000-8000-000000000004',
+          owner: null,
+        },
+      ],
+    }),
+  )
+  const loading = renderToStaticMarkup(
+    createElement(TransactionList, {
+      actor: member,
+      transactions: undefined,
+      isLoading: true,
+    }),
+  )
+  const cells = (html: string) =>
+    Array.from(
+      html.matchAll(/data-slot="list-item-actions" class="([^"]+)"/g),
+      ([, classes]) => classes,
+    )
+
+  expect(cells(markup)).toHaveLength(2)
+  expect(cells(loading)).toHaveLength(10)
+  expect(cells(markup)[0]).toContain('w-9 shrink-0')
+  expect(new Set([...cells(markup), ...cells(loading)]).size).toBe(1)
+  expect(markup.match(/<button\b/g)).toHaveLength(1)
+  expect(loading).not.toContain('<button')
 })

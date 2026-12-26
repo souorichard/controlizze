@@ -24,7 +24,12 @@ interface CategoriesPageProps {
 
 export default async function CategoriesPage({ params }: CategoriesPageProps) {
   const { slug: org } = await params
-  await requireFinancialAccess(org, 'Category')
+  const { membership, permissions } = await requireFinancialAccess(
+    org,
+    'Category',
+  )
+  const canCreate = permissions.can('create', 'Category')
+  const canManageCategories = permissions.can('manage', 'Category')
 
   return (
     <ContainerContent>
@@ -37,22 +42,29 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
           </ContainerContentDescription>
         </ContainerContentHeading>
 
-        <Button size="icon" className="md:hidden" asChild>
-          <Link href={`/orgs/${org}/categories/create`}>
-            <Plus className="size-4" />
-            <span className="sr-only">New Category</span>
-          </Link>
-        </Button>
+        {canCreate && (
+          <>
+            <Button size="icon" className="md:hidden" asChild>
+              <Link href={`/orgs/${org}/categories/create`}>
+                <Plus className="size-4" />
+                <span className="sr-only">New Category</span>
+              </Link>
+            </Button>
 
-        <Button className="hidden md:inline-flex" asChild>
-          <Link href={`/orgs/${org}/categories/create`}>
-            <Plus className="size-4" />
-            <span>New Category</span>
-          </Link>
-        </Button>
+            <Button className="hidden md:inline-flex" asChild>
+              <Link href={`/orgs/${org}/categories/create`}>
+                <Plus className="size-4" />
+                <span>New Category</span>
+              </Link>
+            </Button>
+          </>
+        )}
       </ContainerContentHeader>
 
-      <CategoryView />
+      <CategoryView
+        canManageCategories={canManageCategories}
+        currentUserId={membership.userId}
+      />
     </ContainerContent>
   )
 }

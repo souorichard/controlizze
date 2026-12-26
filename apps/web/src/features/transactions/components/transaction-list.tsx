@@ -12,9 +12,10 @@ import {
   ContentStateIcon,
   ContentStateMessage,
 } from '@/components/content-state'
-import { List } from '@/components/list'
+import { List, ListItemActions } from '@/components/list'
 import { TransactionListItem } from '@/components/transaction-list-item/transaction-list-item'
 import { TransactionListItemSkeleton } from '@/components/transaction-list-item/transaction-list-item-skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { Transaction } from '@/interfaces/transaction'
 import { TransactionActions } from './transaction-actions'
 
@@ -41,8 +42,15 @@ export function TransactionList({
       <CardContent flush>
         {isLoading ? (
           Array.from({ length: 10 }).map((_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: This is a skeleton component, so using the index as a key is acceptable here.
-            <TransactionListItemSkeleton key={i} showActions />
+            <TransactionListItemSkeleton
+              // biome-ignore lint/suspicious/noArrayIndexKey: This is a skeleton component, so using the index as a key is acceptable here.
+              key={i}
+              actions={
+                <ListItemActions>
+                  <Skeleton className="size-9 rounded-md" />
+                </ListItemActions>
+              }
+            />
           ))
         ) : isError ? (
           <ContentState className="h-62.5">
@@ -77,13 +85,16 @@ export function TransactionList({
                   key={transaction.id}
                   transaction={transaction}
                   actions={
-                    subject.success &&
-                    can('update', subject.data) && (
-                      <TransactionActions
-                        transactionId={transaction.id}
-                        transactionStatus={transaction.status}
-                      />
-                    )
+                    <ListItemActions>
+                      {subject.success && can('update', subject.data) && (
+                        <TransactionActions
+                          author={transaction.owner}
+                          currentUserId={actor.id}
+                          transactionId={transaction.id}
+                          transactionStatus={transaction.status}
+                        />
+                      )}
+                    </ListItemActions>
                   }
                 />
               )

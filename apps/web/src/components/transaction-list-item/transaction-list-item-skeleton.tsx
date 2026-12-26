@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import {
   ListItem,
   ListItemCell,
@@ -9,11 +9,11 @@ import {
 import { Skeleton } from '../ui/skeleton'
 
 interface TransactionListItemSkeletonProps extends ComponentProps<'div'> {
-  showActions?: boolean
+  actions?: ReactNode
 }
 
 export function TransactionListItemSkeleton({
-  showActions = false,
+  actions,
   ...props
 }: TransactionListItemSkeletonProps) {
   return (
@@ -49,11 +49,7 @@ export function TransactionListItemSkeleton({
         <Skeleton className="h-4 w-20" />
       </ListItemCell>
 
-      {showActions && (
-        <ListItemCell className="w-8 shrink-0">
-          <Skeleton className="size-8 rounded-md" />
-        </ListItemCell>
-      )}
+      {actions}
     </ListItem>
   )
 }

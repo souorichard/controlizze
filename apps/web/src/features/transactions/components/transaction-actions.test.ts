@@ -2,12 +2,16 @@ import { QueryClient, useQueryClient } from '@tanstack/react-query'
 import { Children, isValidElement, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { DropdownAuthorHeader } from '@/components/dropdown-author-header'
 import {
   AlertDialog,
   AlertDialogDescription,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu'
 import type { ActionResponse } from '@/interfaces/action'
 import type { TransactionStatus } from '@/interfaces/transaction'
 import {
@@ -54,6 +58,8 @@ function renderActions(
     .mockReturnValueOnce([dialog, setDialog])
     .mockReturnValueOnce([pending, setPending])
   return TransactionActions({
+    author: null,
+    currentUserId: 'current-user',
     transactionId: 'transaction-1',
     transactionStatus: status,
   })
@@ -114,6 +120,13 @@ test.each([
     success: true,
   })
   const root = renderActions(status)
+  const menu = descendants(root).find(
+    (node) => node.type === DropdownMenuContent,
+  )
+  expect(Children.toArray(menu?.props.children)[0]).toMatchObject({
+    type: DropdownAuthorHeader,
+    props: { author: null, currentUserId: 'current-user' },
+  })
   const labels = ['Mark as paid', 'Mark as pending', 'Reopen']
   expect(labels.filter((label) => menuItem(root, label))).toEqual([label])
   expect(Boolean(menuItem(root, 'Cancel'))).toBe(status !== 'canceled')

@@ -7,20 +7,25 @@ import {
   ContentStateIcon,
   ContentStateMessage,
 } from '@/components/content-state'
-import { List } from '@/components/list'
+import { List, ListItemActions } from '@/components/list'
 import { RecurrenceListItem } from '@/components/recurrence-list-item/recurrence-list-item'
 import { RecurrenceListItemSkeleton } from '@/components/recurrence-list-item/recurrence-list-item-skeleton'
 // import { RecurrenceListItemSkeleton } from '@/components/recurrence-list-item/recurrence-list-item-skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { Recurrence } from '@/interfaces/recurrence'
 import { RecurrenceActions } from './recurrence-actions'
 
 interface RecurrenceListProps extends ComponentProps<'div'> {
+  canManageRecurrences: boolean
+  currentUserId: string
   recurrences: Recurrence[] | undefined
   isLoading?: boolean
   isError?: boolean
 }
 
 export function RecurrenceList({
+  canManageRecurrences,
+  currentUserId,
   className,
   recurrences,
   isLoading,
@@ -34,8 +39,17 @@ export function RecurrenceList({
       <CardContent flush>
         {isLoading ? (
           Array.from({ length: 10 }).map((_, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: This is a skeleton component, so using the index as a key is acceptable here.
-            <RecurrenceListItemSkeleton key={i} showActions />
+            <RecurrenceListItemSkeleton
+              // biome-ignore lint/suspicious/noArrayIndexKey: This is a skeleton component, so using the index as a key is acceptable here.
+              key={i}
+              actions={
+                <ListItemActions>
+                  {canManageRecurrences && (
+                    <Skeleton className="size-9 rounded-md" />
+                  )}
+                </ListItemActions>
+              }
+            />
           ))
         ) : isError ? (
           <ContentState className="h-62.5">
@@ -64,11 +78,17 @@ export function RecurrenceList({
                 key={recurrence.id}
                 recurrence={recurrence}
                 actions={
-                  <RecurrenceActions
-                    recurrenceId={recurrence.id}
-                    recurrenceStatus={recurrence.status}
-                    isScheduleEnded={recurrence.isScheduleEnded}
-                  />
+                  <ListItemActions>
+                    {canManageRecurrences && (
+                      <RecurrenceActions
+                        author={recurrence.owner}
+                        currentUserId={currentUserId}
+                        recurrenceId={recurrence.id}
+                        recurrenceStatus={recurrence.status}
+                        isScheduleEnded={recurrence.isScheduleEnded}
+                      />
+                    )}
+                  </ListItemActions>
                 }
               />
             ))}

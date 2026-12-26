@@ -10,7 +10,7 @@ import {
 } from '@/components/container'
 import { Button } from '@/components/ui/button'
 import { TransactionView } from '@/features/transactions/components/transaction-view'
-import { getOrganizationAccess } from '@/utils/auth'
+import { requireFinancialAccess } from '@/utils/auth'
 
 export const metadata: Metadata = {
   title: 'Transactions',
@@ -26,7 +26,11 @@ export default async function TransactionsPage({
   params,
 }: TransactionsPageProps) {
   const { slug: org } = await params
-  const { membership } = await getOrganizationAccess(org)
+  const { membership, permissions } = await requireFinancialAccess(
+    org,
+    'Transaction',
+  )
+  const canCreate = permissions.can('create', 'Transaction')
 
   return (
     <ContainerContent>
@@ -39,19 +43,23 @@ export default async function TransactionsPage({
           </ContainerContentDescription>
         </ContainerContentHeading>
 
-        <Button size="icon" className="md:hidden" asChild>
-          <Link href={`/orgs/${org}/transactions/create`}>
-            <Plus className="size-4" />
-            <span className="sr-only">New Transaction</span>
-          </Link>
-        </Button>
+        {canCreate && (
+          <>
+            <Button size="icon" className="md:hidden" asChild>
+              <Link href={`/orgs/${org}/transactions/create`}>
+                <Plus className="size-4" />
+                <span className="sr-only">New Transaction</span>
+              </Link>
+            </Button>
 
-        <Button className="hidden md:inline-flex" asChild>
-          <Link href={`/orgs/${org}/transactions/create`}>
-            <Plus className="size-4" />
-            <span>New Transaction</span>
-          </Link>
-        </Button>
+            <Button className="hidden md:inline-flex" asChild>
+              <Link href={`/orgs/${org}/transactions/create`}>
+                <Plus className="size-4" />
+                <span>New Transaction</span>
+              </Link>
+            </Button>
+          </>
+        )}
       </ContainerContentHeader>
 
       <TransactionView

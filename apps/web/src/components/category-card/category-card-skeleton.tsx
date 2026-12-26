@@ -7,13 +7,17 @@ import {
   CategoryCardStats,
 } from './category-card'
 
-export function CategoryCardSkeleton() {
+export function CategoryCardSkeleton({
+  showActions = true,
+}: {
+  showActions?: boolean
+}) {
   return (
     <CategoryCard aria-hidden="true">
       <CategoryCardHeader>
         <Skeleton className="size-2 shrink-0 rounded-full" />
         <Skeleton className="h-4 w-28 min-w-0" />
-        <Skeleton className="ml-auto size-7 shrink-0" />
+        {showActions && <Skeleton className="ml-auto size-7 shrink-0" />}
       </CategoryCardHeader>
 
       <CategoryCardContent>

@@ -21,7 +21,10 @@ export function CategoryCardHeader({
   return (
     <div
       data-slot="category-card-header"
-      className={cn('px-5 pt-5 pb-3 flex items-center gap-2', className)}
+      className={cn(
+        'px-5 pt-5 pb-3 flex min-h-15 items-center gap-2',
+        className,
+      )}
       {...props}
     />
   )
@@ -48,7 +51,7 @@ export function CategoryCardTitle({
   return (
     <h3
       data-slot="category-card-title"
-      className={cn('text-sm font-medium truncate', className)}
+      className={cn('min-w-0 text-sm font-medium truncate', className)}
       {...props}
     />
   )

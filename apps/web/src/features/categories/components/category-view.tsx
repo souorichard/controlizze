@@ -9,7 +9,15 @@ import { getCategoryFilters } from '@/utils/filters'
 import { CategoryGrid } from './category-grid'
 import { CategoryFilters } from './filters/category-filters'
 
-export function CategoryView() {
+interface CategoryViewProps {
+  canManageCategories: boolean
+  currentUserId: string
+}
+
+export function CategoryView({
+  canManageCategories,
+  currentUserId,
+}: CategoryViewProps) {
   const org = useOrg()
   const router = useRouter()
   const pathname = usePathname()
@@ -49,6 +57,8 @@ export function CategoryView() {
 
       <div className="space-y-2">
         <CategoryGrid
+          canManageCategories={canManageCategories}
+          currentUserId={currentUserId}
           categories={data?.categories}
           isLoading={isLoading}
           isError={isError}

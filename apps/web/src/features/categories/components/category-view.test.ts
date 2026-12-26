@@ -31,7 +31,7 @@ test('uses the category list filters in both the cache key and the request', asy
   }
   vi.mocked(getCategoryPage).mockResolvedValueOnce(response)
 
-  CategoryView()
+  CategoryView({ canManageCategories: false, currentUserId: 'member' })
   const [{ queryKey, queryFn }] = useQuery.mock.calls[0]
   const { signal } = new AbortController()
 

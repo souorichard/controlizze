@@ -13,6 +13,7 @@ import {
 import Link from 'next/link'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { DropdownAuthorHeader } from '@/components/dropdown-author-header'
 import { Spinner } from '@/components/spinner'
 import {
   AlertDialog,
@@ -39,19 +40,23 @@ import {
 } from '@/components/ui/tooltip'
 import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
-import type { RecurrenceStatus } from '@/interfaces/recurrence'
+import type { Recurrence, RecurrenceStatus } from '@/interfaces/recurrence'
 import {
   deleteRecurrenceAction,
   updateRecurrenceStatusAction,
 } from '../actions'
 
 interface RecurrenceActionsProps {
+  author: Recurrence['owner']
+  currentUserId: string
   recurrenceId: string
   recurrenceStatus: RecurrenceStatus
   isScheduleEnded: boolean
 }
 
 export function RecurrenceActions({
+  author,
+  currentUserId,
   recurrenceId,
   recurrenceStatus,
   isScheduleEnded,
@@ -157,7 +162,12 @@ export function RecurrenceActions({
           <TooltipContent>Actions</TooltipContent>
         </Tooltip>
 
-        <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuContent
+          align="end"
+          className="w-56 min-w-0 max-w-(--radix-dropdown-menu-content-available-width)"
+        >
+          <DropdownAuthorHeader author={author} currentUserId={currentUserId} />
+
           <DropdownMenuItem asChild>
             <Link href={`/orgs/${org}/recurrences/${recurrenceId}/edit`}>
               <Pencil className="size-4" />

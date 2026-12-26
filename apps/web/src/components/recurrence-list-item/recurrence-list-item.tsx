@@ -105,9 +105,7 @@ export function RecurrenceListItem({
         </p>
       </ListItemCell>
 
-      {actions && (
-        <ListItemCell className="w-8 shrink-0">{actions}</ListItemCell>
-      )}
+      {actions}
     </ListItem>
   )
 }

@@ -13,6 +13,7 @@ import {
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { DropdownAuthorHeader } from '@/components/dropdown-author-header'
 import { Spinner } from '@/components/spinner'
 import {
   AlertDialog,
@@ -39,18 +40,22 @@ import {
 } from '@/components/ui/tooltip'
 import { useOrg } from '@/hooks/use-org'
 import type { ActionResponse } from '@/interfaces/action'
-import type { TransactionStatus } from '@/interfaces/transaction'
+import type { Transaction, TransactionStatus } from '@/interfaces/transaction'
 import {
   deleteTransactionAction,
   updateTransactionStatusAction,
 } from '../actions'
 
 interface TransactionActionsProps {
+  author: Transaction['owner']
+  currentUserId: string
   transactionId: string
   transactionStatus: TransactionStatus
 }
 
 export function TransactionActions({
+  author,
+  currentUserId,
   transactionId,
   transactionStatus,
 }: TransactionActionsProps) {
@@ -136,7 +141,12 @@ export function TransactionActions({
           <TooltipContent>Actions</TooltipContent>
         </Tooltip>
 
-        <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuContent
+          align="end"
+          className="w-56 min-w-0 max-w-(--radix-dropdown-menu-content-available-width)"
+        >
+          <DropdownAuthorHeader author={author} currentUserId={currentUserId} />
+
           <DropdownMenuItem asChild disabled={isPending}>
             <Link href={`/orgs/${org}/transactions/${transactionId}/edit`}>
               <Pencil className="size-4" />
