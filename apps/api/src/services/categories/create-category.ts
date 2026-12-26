@@ -3,6 +3,7 @@ import { schema } from '../../db/schema/index.ts'
 import { createSlug } from '../../utils/create-slug.ts'
 import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
 import { requireCategoryWriteAccess } from './require-category-write-access.ts'
+import { rethrowCategoryWriteError } from './rethrow-category-write-error.ts'
 
 interface CreateCategoryOptions
   extends Pick<typeof schema.categories.$inferSelect, 'name' | 'color'> {
@@ -16,7 +17,7 @@ export async function createCategory({
   name,
   color,
 }: CreateCategoryOptions) {
-  return db.transaction(async (tx) => {
+  const transaction = db.transaction(async (tx) => {
     const { role } = await lockFinancialOrganization(tx, {
       organizationId,
       userId,
@@ -36,4 +37,6 @@ export async function createCategory({
 
     return category
   })
+
+  return transaction.catch(rethrowCategoryWriteError)
 }

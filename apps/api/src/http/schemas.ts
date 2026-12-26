@@ -17,6 +17,9 @@ export const unauthorizedResponseSchema = errorMessageSchema.describe(
 export const forbiddenResponseSchema = errorMessageSchema.describe(
   'The authenticated user does not have permission',
 )
+export const conflictResponseSchema = errorMessageSchema.describe(
+  'The request conflicts with an existing resource',
+)
 
 const minimumAmountSchema = z.number().min(0.01, 'Amount must be at least 0.01')
 

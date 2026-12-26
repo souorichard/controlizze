@@ -4,6 +4,7 @@ import { createCategory } from '../../../services/categories/create-category.ts'
 import { requireCategoryWriteAccess } from '../../../services/categories/require-category-write-access.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
+  conflictResponseSchema,
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
@@ -27,6 +28,7 @@ export const createCategoryRoute: FastifyPluginAsyncZod = async (app) => {
           }),
           401: unauthorizedResponseSchema,
           403: forbiddenResponseSchema,
+          409: conflictResponseSchema,
         },
       },
     },

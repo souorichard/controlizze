@@ -53,10 +53,12 @@ export function ColorPicker({ className, ...props }: ColorPickerProps) {
               className={cn(
                 'size-6 cursor-pointer rounded-full border-0 shadow-none',
                 'transition-transform hover:scale-110',
-                'data-[state=checked]:ring-2',
-                'data-[state=checked]:ring-muted-foreground',
-                'data-[state=checked]:ring-offset-2',
-                'data-[state=checked]:ring-offset-background',
+                'after:-inset-1',
+                'focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-ring',
+                'aria-checked:ring-2',
+                'aria-checked:ring-muted-foreground',
+                'aria-checked:ring-offset-2',
+                'aria-checked:ring-offset-background',
                 '[&_svg]:hidden',
               )}
             />

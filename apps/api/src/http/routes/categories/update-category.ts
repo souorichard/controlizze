@@ -4,6 +4,7 @@ import { requireCategoryWriteAccess } from '../../../services/categories/require
 import { updateCategory } from '../../../services/categories/update-category.ts'
 import { auth } from '../../middlewares/auth.ts'
 import {
+  conflictResponseSchema,
   forbiddenResponseSchema,
   unauthorizedResponseSchema,
 } from '../../schemas.ts'
@@ -26,6 +27,7 @@ export const updateCategoryRoute: FastifyPluginAsyncZod = async (app) => {
           204: z.void(),
           401: unauthorizedResponseSchema,
           403: forbiddenResponseSchema,
+          409: conflictResponseSchema,
         },
       },
     },

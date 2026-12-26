@@ -5,6 +5,7 @@ import { NotFoundError } from '../../http/errors/not-found-error.ts'
 import { createSlug } from '../../utils/create-slug.ts'
 import { lockFinancialOrganization } from '../orgs/lock-financial-organization.ts'
 import { requireCategoryWriteAccess } from './require-category-write-access.ts'
+import { rethrowCategoryWriteError } from './rethrow-category-write-error.ts'
 
 interface UpdateCategoryOptions
   extends Pick<typeof schema.categories.$inferSelect, 'name' | 'color'> {
@@ -24,7 +25,7 @@ export async function updateCategory({
     eq(schema.categories.id, categoryId),
     eq(schema.categories.orgId, organizationId),
   )
-  await db.transaction(async (tx) => {
+  const transaction = db.transaction(async (tx) => {
     const { role } = await lockFinancialOrganization(tx, {
       organizationId,
       userId,
@@ -39,4 +40,6 @@ export async function updateCategory({
 
     if (!category) throw new NotFoundError('Category not found')
   })
+
+  await transaction.catch(rethrowCategoryWriteError)
 }

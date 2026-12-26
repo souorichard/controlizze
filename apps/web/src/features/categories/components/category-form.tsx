@@ -36,7 +36,12 @@ export function CategoryForm({
   const org = useOrg()
   const router = useRouter()
   const queryClient = useQueryClient()
-  const colorLabelId = useId()
+  const formId = useId()
+  const nameId = `${formId}-name`
+  const nameErrorId = `${nameId}-error`
+  const colorLabelId = `${formId}-color-label`
+  const colorErrorId = `${formId}-color-error`
+  const legacyColorId = `${formId}-legacy-color`
 
   const isEditing = Boolean(category)
 
@@ -44,6 +49,7 @@ export function CategoryForm({
     control,
     register,
     handleSubmit,
+    setError,
     formState: { errors, isDirty, isSubmitting },
   } = useForm<CategoryData>({
     resolver: zodResolver(categorySchema),
@@ -72,7 +78,19 @@ export function CategoryForm({
     }
 
     if (!result.success) {
-      toast.error(result.message)
+      const nameMessage =
+        result.errors?.find(
+          ({ path }) => path.length === 1 && path[0] === 'name',
+        )?.message ?? (result.status === 409 ? result.message : undefined)
+      const colorMessage = result.errors?.find(
+        ({ path }) => path.length === 1 && path[0] === 'color',
+      )?.message
+
+      if (nameMessage)
+        setError('name', { type: 'server', message: nameMessage })
+      if (colorMessage)
+        setError('color', { type: 'server', message: colorMessage })
+      if (!nameMessage && !colorMessage) toast.error(result.message)
 
       return
     }
@@ -112,15 +130,21 @@ export function CategoryForm({
           )}
         >
           <div className="space-y-1 col-span-full">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor={nameId}>Name</Label>
             <Input
-              id="name"
+              id={nameId}
               type="text"
               placeholder="Contability"
               disabled={isSubmitting}
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? nameErrorId : undefined}
               {...register('name')}
             />
-            {errors.name && <ErrorMessage>{errors.name.message}</ErrorMessage>}
+            {errors.name && (
+              <div id={nameErrorId} role="alert">
+                <ErrorMessage>{errors.name.message}</ErrorMessage>
+              </div>
+            )}
           </div>
 
           <div className="space-y-1 col-span-full">
@@ -128,11 +152,23 @@ export function CategoryForm({
             <Controller
               control={control}
               name="color"
-              render={({ field }) => (
-                <>
-                  {field.value.startsWith('#') &&
-                    isCategoryColor(field.value) && (
-                      <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              render={({ field }) => {
+                const isLegacyColor =
+                  field.value.startsWith('#') && isCategoryColor(field.value)
+                const describedBy = [
+                  isLegacyColor && legacyColorId,
+                  errors.color && colorErrorId,
+                ]
+                  .filter(Boolean)
+                  .join(' ')
+
+                return (
+                  <>
+                    {isLegacyColor && (
+                      <div
+                        id={legacyColorId}
+                        className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"
+                      >
                         <span
                           aria-hidden="true"
                           className="size-4 shrink-0 rounded-full border"
@@ -141,18 +177,23 @@ export function CategoryForm({
                         <span>Current color {field.value}</span>
                       </div>
                     )}
-                  <ColorPicker
-                    aria-labelledby={colorLabelId}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={isSubmitting}
-                    className="mt-2"
-                  />
-                </>
-              )}
+                    <ColorPicker
+                      aria-labelledby={colorLabelId}
+                      aria-invalid={Boolean(errors.color)}
+                      aria-describedby={describedBy || undefined}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={isSubmitting}
+                      className="mt-2"
+                    />
+                  </>
+                )
+              }}
             />
             {errors.color && (
-              <ErrorMessage>{errors.color.message}</ErrorMessage>
+              <div id={colorErrorId} role="alert">
+                <ErrorMessage>{errors.color.message}</ErrorMessage>
+              </div>
             )}
           </div>
         </Content>
