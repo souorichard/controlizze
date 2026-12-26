@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Pagination } from '@/components/pagination'
 import { useOrg } from '@/hooks/use-org'
-import { getRecurrenceFilters } from '@/utils/filters'
+import { getRecurrenceFilters, hasActiveListFilters } from '@/utils/filters'
 import { getRecurrencesAction } from '../actions'
 import { RecurrenceFilters } from './filters/recurrence-filters'
 import { RecurrenceList } from './recurrence-list'
@@ -24,8 +24,9 @@ export function RecurrenceView({
   const searchParams = useSearchParams()
 
   const filters = getRecurrenceFilters(searchParams)
+  const hasActiveFilters = hasActiveListFilters(filters)
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['recurrences', org, filters],
     queryFn: () => getRecurrencesAction(org, filters),
   })
@@ -48,7 +49,10 @@ export function RecurrenceView({
 
   return (
     <div className="space-y-3">
-      <RecurrenceFilters />
+      <RecurrenceFilters
+        filters={filters}
+        hasActiveFilters={hasActiveFilters}
+      />
 
       <div className="space-y-2">
         <RecurrenceList
@@ -57,6 +61,9 @@ export function RecurrenceView({
           recurrences={data?.recurrences}
           isLoading={isLoading}
           isError={isError}
+          hasActiveFilters={hasActiveFilters}
+          onRetry={() => void refetch({ cancelRefetch: false })}
+          isRetrying={isFetching}
         />
 
         {!isLoading && !isError && data && (

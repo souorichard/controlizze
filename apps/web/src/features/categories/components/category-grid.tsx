@@ -3,6 +3,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   CircleAlert,
+  RefreshCw,
   SearchX,
   Tags,
 } from 'lucide-react'
@@ -28,6 +29,7 @@ import {
   ContentStateIcon,
   ContentStateMessage,
 } from '@/components/content-state'
+import { Button } from '@/components/ui/button'
 import type { Category } from '@/interfaces/category'
 import { CategoryActions } from './category-actions'
 
@@ -38,6 +40,9 @@ interface CategoryGridProps extends ComponentProps<'div'> {
   isLoading?: boolean
   isError?: boolean
   hasActiveFilters?: boolean
+  skeletonCount?: number
+  onRetry?: () => void
+  isRetrying?: boolean
 }
 
 export function CategoryGrid({
@@ -47,6 +52,9 @@ export function CategoryGrid({
   isLoading,
   isError,
   hasActiveFilters = false,
+  skeletonCount = 12,
+  onRetry,
+  isRetrying,
   className,
   ...props
 }: CategoryGridProps) {
@@ -64,6 +72,16 @@ export function CategoryGrid({
 
               <ContentStateMessage>Something went wrong</ContentStateMessage>
             </ContentStateContent>
+            {onRetry && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onRetry}
+                disabled={isRetrying}
+              >
+                <RefreshCw className="size-3.5" /> Try again
+              </Button>
+            )}
           </ContentState>
         </CardContent>
       </Card>
@@ -99,7 +117,7 @@ export function CategoryGrid({
       {...props}
     >
       {isLoading
-        ? Array.from({ length: 12 }, (_, index) => (
+        ? Array.from({ length: skeletonCount }, (_, index) => (
             <CategoryCardSkeleton
               // biome-ignore lint/suspicious/noArrayIndexKey: Loading placeholders have no item identity.
               key={index}

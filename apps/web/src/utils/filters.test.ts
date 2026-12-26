@@ -4,12 +4,17 @@ import {
   getCategoryFilters,
   getRecurrenceFilters,
   getTransactionFilters,
+  hasActiveListFilters,
 } from '@/utils/filters'
 
-test('uses the existing pagination defaults when filters are absent', () => {
-  expect(getTransactionFilters(new ReadonlyURLSearchParams())).toStrictEqual({
+test.each([
+  { domain: 'Transactions', getFilters: getTransactionFilters, perPage: '10' },
+  { domain: 'Recurrences', getFilters: getRecurrenceFilters, perPage: '10' },
+  { domain: 'Categories', getFilters: getCategoryFilters, perPage: '12' },
+])('uses the $domain pagination defaults', ({ getFilters, perPage }) => {
+  expect(getFilters(new ReadonlyURLSearchParams())).toStrictEqual({
     page: '1',
-    perPage: '10',
+    perPage,
   })
 })
 
@@ -119,4 +124,100 @@ test.each([
     page: '1',
     perPage: '12',
   })
+})
+
+test.each([
+  '',
+  ' ',
+  '0',
+  '-1',
+  '1.5',
+  'not-a-number',
+  'Infinity',
+  '9007199254740992',
+])('uses the Category defaults for invalid pagination %j', (value) => {
+  const params = new ReadonlyURLSearchParams({ page: value, perPage: value })
+  expect(getCategoryFilters(params)).toEqual({ page: '1', perPage: '12' })
+})
+
+test('normalizes Category pagination within the API limits and leaves other modules unchanged', () => {
+  const params = new ReadonlyURLSearchParams({
+    page: '02',
+    perPage: '5e1',
+    name: '  all  ',
+  })
+  expect(getCategoryFilters(params)).toEqual({
+    page: '2',
+    perPage: '50',
+    name: 'all',
+  })
+  for (const getFilters of [getTransactionFilters, getRecurrenceFilters]) {
+    expect(getFilters(params)).toEqual({ page: '02', perPage: '5e1' })
+  }
+
+  const largePage = '9007199254740991'
+  expect(
+    getCategoryFilters(
+      new ReadonlyURLSearchParams({ page: largePage, perPage: '51' }),
+    ),
+  ).toEqual({ page: largePage, perPage: '12' })
+})
+
+test.each([
+  'title=all',
+  'type=EXPENSE',
+  'category=all',
+  'category=deleted',
+  'status=paid',
+  'startDate=2026-12-01',
+  'endDate=2026-12-31',
+])('counts %s as a Transaction filter on its own', (query) => {
+  expect(
+    hasActiveListFilters(
+      getTransactionFilters(new ReadonlyURLSearchParams(query)),
+    ),
+  ).toBe(true)
+})
+
+test.each([
+  'title=all',
+  'type=INCOME',
+  'category=all',
+  'category=deleted',
+  'status=paused',
+  'frequency=monthly',
+])('counts %s as a Recurrence filter on its own', (query) => {
+  expect(
+    hasActiveListFilters(
+      getRecurrenceFilters(new ReadonlyURLSearchParams(query)),
+    ),
+  ).toBe(true)
+})
+
+test('uses the applied Category name, including a literal all search', () => {
+  expect(
+    hasActiveListFilters(
+      getCategoryFilters(new ReadonlyURLSearchParams('name=+all+')),
+    ),
+  ).toBe(true)
+})
+
+test('ignores pagination, invalid text and default selections discarded by the parsers', () => {
+  const params = new ReadonlyURLSearchParams(
+    'page=2&perPage=20&name=ab&title=ab&type=all&status=all&frequency=all',
+  )
+  for (const getFilters of [
+    getTransactionFilters,
+    getRecurrenceFilters,
+    getCategoryFilters,
+  ]) {
+    expect(hasActiveListFilters(getFilters(params))).toBe(false)
+  }
+})
+
+test('ignores dates in Recurrences and passes invalid Transaction dates through to validation', () => {
+  const params = new ReadonlyURLSearchParams('startDate=all&endDate=2026-12-31')
+  expect(hasActiveListFilters(getRecurrenceFilters(params))).toBe(false)
+  expect(getTransactionFilters(params)).toMatchObject({ startDate: 'all' })
+  expect(hasActiveListFilters(getTransactionFilters(params))).toBe(true)
 })

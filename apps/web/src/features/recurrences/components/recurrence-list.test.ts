@@ -10,6 +10,52 @@ vi.mock('./recurrence-actions', () => ({
 }))
 
 const currentUserId = 'member'
+test.each([
+  [false, 'No recurrences yet'],
+  [true, 'No recurrences found'],
+])('shows the recurrences empty state with hasActiveFilters=%s', (hasActiveFilters, message) => {
+  const html = renderToStaticMarkup(
+    createElement(RecurrenceList, {
+      canManageRecurrences: false,
+      currentUserId,
+      recurrences: [],
+      hasActiveFilters,
+    }),
+  )
+  expect(html).toContain(message)
+  expect(html).not.toContain('Something went wrong')
+  expect(html).not.toContain('Try again')
+})
+
+test('offers the individual recurrences retry only in the error state', () => {
+  const props = {
+    canManageRecurrences: false,
+    currentUserId,
+    recurrences: [],
+    hasActiveFilters: true,
+    onRetry: vi.fn(),
+  }
+  const error = renderToStaticMarkup(
+    createElement(RecurrenceList, { ...props, isError: true }),
+  )
+  const retrying = renderToStaticMarkup(
+    createElement(RecurrenceList, {
+      ...props,
+      isError: true,
+      isRetrying: true,
+    }),
+  )
+  const loading = renderToStaticMarkup(
+    createElement(RecurrenceList, { ...props, isLoading: true }),
+  )
+  expect(error).toContain('Something went wrong')
+  expect(error).toContain('Try again')
+  expect(error).not.toContain('No recurrences found')
+  expect(retrying).toMatch(/<button[^>]* disabled=""/)
+  expect(loading).not.toContain('Try again')
+  expect(loading).not.toContain('No recurrences found')
+})
+
 const owned: Recurrence = {
   id: 'monthly-office',
   title: 'Monthly office rent',

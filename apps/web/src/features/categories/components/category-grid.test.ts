@@ -21,6 +21,48 @@ vi.mock('./category-actions', () => ({
     ),
 }))
 
+test.each([
+  [false, 'No categories yet'],
+  [true, 'No categories found'],
+])('shows the categories empty state with hasActiveFilters=%s', (hasActiveFilters, message) => {
+  const html = renderToStaticMarkup(
+    createElement(CategoryGrid, {
+      canManageCategories: false,
+      currentUserId: 'member',
+      categories: [],
+      hasActiveFilters,
+    }),
+  )
+  expect(html).toContain(message)
+  expect(html).not.toContain('Something went wrong')
+  expect(html).not.toContain('Try again')
+})
+
+test('offers the individual categories retry only in the error state', () => {
+  const props = {
+    canManageCategories: false,
+    currentUserId: 'member',
+    categories: [],
+    hasActiveFilters: true,
+    onRetry: vi.fn(),
+  }
+  const error = renderToStaticMarkup(
+    createElement(CategoryGrid, { ...props, isError: true }),
+  )
+  const retrying = renderToStaticMarkup(
+    createElement(CategoryGrid, { ...props, isError: true, isRetrying: true }),
+  )
+  const loading = renderToStaticMarkup(
+    createElement(CategoryGrid, { ...props, isLoading: true }),
+  )
+  expect(error).toContain('Something went wrong')
+  expect(error).toContain('Try again')
+  expect(error).not.toContain('No categories found')
+  expect(retrying).toMatch(/<button[^>]* disabled=""/)
+  expect(loading).not.toContain('Try again')
+  expect(loading).not.toContain('No categories found')
+})
+
 const category: Category = {
   id: 'office',
   name: 'Office supplies',
@@ -33,6 +75,25 @@ const category: Category = {
   owner: { id: 'current', name: 'Morgan', avatarUrl: null },
   createdAt: '2026-12-01T12:00:00.000Z',
 }
+
+test.each([
+  undefined,
+  6,
+  50,
+])('uses the requested Category skeleton count %s', (skeletonCount) => {
+  const html = renderToStaticMarkup(
+    createElement(CategoryGrid, {
+      canManageCategories: false,
+      currentUserId: 'member',
+      categories: undefined,
+      isLoading: true,
+      skeletonCount,
+    }),
+  )
+  expect(html.match(/data-slot="category-card"/g)).toHaveLength(
+    skeletonCount ?? 12,
+  )
+})
 
 test.each([
   true,

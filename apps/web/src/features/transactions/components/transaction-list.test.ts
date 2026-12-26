@@ -18,6 +18,50 @@ const member = {
   role: 'member',
 } as const
 
+test.each([
+  [false, 'No transactions yet'],
+  [true, 'No transactions found'],
+])('shows the transactions empty state with hasActiveFilters=%s', (hasActiveFilters, message) => {
+  const html = renderToStaticMarkup(
+    createElement(TransactionList, {
+      actor: member,
+      transactions: [],
+      hasActiveFilters,
+    }),
+  )
+  expect(html).toContain(message)
+  expect(html).not.toContain('Something went wrong')
+  expect(html).not.toContain('Try again')
+})
+
+test('offers the individual transactions retry only in the error state', () => {
+  const props = {
+    actor: member,
+    transactions: [],
+    hasActiveFilters: true,
+    onRetry: vi.fn(),
+  }
+  const error = renderToStaticMarkup(
+    createElement(TransactionList, { ...props, isError: true }),
+  )
+  const retrying = renderToStaticMarkup(
+    createElement(TransactionList, {
+      ...props,
+      isError: true,
+      isRetrying: true,
+    }),
+  )
+  const loading = renderToStaticMarkup(
+    createElement(TransactionList, { ...props, isLoading: true }),
+  )
+  expect(error).toContain('Something went wrong')
+  expect(error).toContain('Try again')
+  expect(error).not.toContain('No transactions found')
+  expect(retrying).toMatch(/<button[^>]* disabled=""/)
+  expect(loading).not.toContain('Try again')
+  expect(loading).not.toContain('No transactions found')
+})
+
 const transaction: Transaction = {
   id: '019b76c0-0000-7000-8000-000000000002',
   title: 'Office supplies',

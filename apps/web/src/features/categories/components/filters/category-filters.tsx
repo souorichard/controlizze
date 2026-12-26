@@ -14,16 +14,22 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { categoryNameFilterSchema } from '@/interfaces/category-filters'
-import { getCategoryFilters } from '@/utils/filters'
 import { CategoryNameFilter } from './category-name-filter'
 
 const categoryFilterFormSchema = z.object({ name: categoryNameFilterSchema })
 
-export function CategoryFilters() {
+interface CategoryFiltersProps {
+  activeName: string
+  hasActiveFilters: boolean
+}
+
+export function CategoryFilters({
+  activeName,
+  hasActiveFilters,
+}: CategoryFiltersProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const activeName = getCategoryFilters(searchParams).name ?? ''
   const pendingName = useRef<string | null>(null)
   const {
     register,
@@ -89,7 +95,7 @@ export function CategoryFilters() {
         </div>
       </div>
 
-      {activeName && (
+      {hasActiveFilters && (
         <>
           <Tooltip>
             <TooltipTrigger asChild>

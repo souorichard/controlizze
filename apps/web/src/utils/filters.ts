@@ -77,8 +77,8 @@ export function getRecurrenceFilters(
 export function getCategoryFilters(
   searchParams: ReadonlyURLSearchParams,
 ): CategoryFilters {
-  const page = searchParams.get('page') ?? '1'
-  const perPage = searchParams.get('perPage') ?? '12'
+  const page = normalizePageParam(searchParams.get('page'), 1)
+  const perPage = normalizePageParam(searchParams.get('perPage'), 12, 50)
 
   const name = categoryNameFilterSchema.safeParse(
     searchParams.get('name') ?? '',
@@ -89,4 +89,26 @@ export function getCategoryFilters(
   if (name.success && name.data) filters.name = name.data
 
   return filters
+}
+
+function normalizePageParam(
+  value: string | null,
+  fallback: number,
+  max = Number.MAX_SAFE_INTEGER,
+) {
+  const number = Number(value)
+
+  return String(
+    Number.isSafeInteger(number) && number >= 1 && number <= max
+      ? number
+      : fallback,
+  )
+}
+
+export function hasActiveListFilters({
+  page: _page,
+  perPage: _perPage,
+  ...filters
+}: TransactionFilters | RecurrenceFilters | CategoryFilters) {
+  return Object.values(filters).some(Boolean)
 }

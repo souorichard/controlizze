@@ -12,16 +12,25 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useTitleFilter } from '@/hooks/use-title-filter'
-import { getTransactionFilters } from '@/utils/filters'
+import type { TransactionFilters as TransactionFilterValues } from '@/interfaces/transaction-filters'
 import { TransactionTitleFilter } from './transaction-title-filter'
 
-export function TransactionFilters() {
+interface TransactionFiltersProps {
+  filters: TransactionFilterValues
+  hasActiveFilters: boolean
+}
+
+export function TransactionFilters({
+  filters,
+  hasActiveFilters,
+}: TransactionFiltersProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const filters = getTransactionFilters(searchParams)
-  const { activeTitle, titleField, titleError, onSubmit, clearTitle } =
-    useTitleFilter(pathname, searchParams)
+  const { titleField, titleError, onSubmit, clearTitle } = useTitleFilter(
+    pathname,
+    searchParams,
+  )
 
   function handleFilterChange(
     key: 'type' | 'category' | 'status',
@@ -45,12 +54,6 @@ export function TransactionFilters() {
       scroll: false,
     })
   }
-
-  const hasActiveFilters =
-    Boolean(
-      activeTitle || filters.type || filters.category || filters.status,
-    ) ||
-    [filters.startDate, filters.endDate].some((date) => date && date !== 'all')
 
   function clearFilters() {
     clearTitle()

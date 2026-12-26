@@ -1,6 +1,8 @@
+import { ReadonlyURLSearchParams } from 'next/navigation'
 import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { getCategoryFilters, hasActiveListFilters } from '@/utils/filters'
 import { CategoryFilters } from './category-filters'
 
 const { replace, useSearchParams, nameField, scheduleSubmit } = vi.hoisted(
@@ -18,7 +20,8 @@ const { replace, useSearchParams, nameField, scheduleSubmit } = vi.hoisted(
   }),
 )
 
-vi.mock('next/navigation', () => ({
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/orgs/workshop/categories',
   useRouter: () => ({ replace }),
   useSearchParams,
@@ -36,15 +39,23 @@ vi.mock('@/components/ui/tooltip', () => ({
   TooltipContent: () => null,
 }))
 
+const searchParams = new ReadonlyURLSearchParams(
+  'name=Office&page=3&perPage=24',
+)
+
 beforeEach(() => {
   vi.clearAllMocks()
-  useSearchParams.mockReturnValue(
-    new URLSearchParams('name=Office&page=3&perPage=24'),
-  )
+  useSearchParams.mockReturnValue(searchParams)
 })
 
 async function submitName(value: string) {
-  renderToStaticMarkup(createElement(CategoryFilters))
+  const filters = getCategoryFilters(searchParams)
+  renderToStaticMarkup(
+    createElement(CategoryFilters, {
+      activeName: filters.name ?? '',
+      hasActiveFilters: hasActiveListFilters(filters),
+    }),
+  )
   const [[field]] = nameField.mock.calls
   const [[submit]] = scheduleSubmit.mock.calls
   await field.onChange({ target: { name: 'name', value } })

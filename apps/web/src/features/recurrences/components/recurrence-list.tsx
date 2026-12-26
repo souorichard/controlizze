@@ -1,4 +1,4 @@
-import { CircleAlert } from 'lucide-react'
+import { CircleAlert, RefreshCw } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Card, CardContent } from '@/components/card'
 import {
@@ -11,6 +11,7 @@ import { List, ListItemActions } from '@/components/list'
 import { RecurrenceListItem } from '@/components/recurrence-list-item/recurrence-list-item'
 import { RecurrenceListItemSkeleton } from '@/components/recurrence-list-item/recurrence-list-item-skeleton'
 // import { RecurrenceListItemSkeleton } from '@/components/recurrence-list-item/recurrence-list-item-skeleton'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Recurrence } from '@/interfaces/recurrence'
 import { RecurrenceActions } from './recurrence-actions'
@@ -21,6 +22,9 @@ interface RecurrenceListProps extends ComponentProps<'div'> {
   recurrences: Recurrence[] | undefined
   isLoading?: boolean
   isError?: boolean
+  hasActiveFilters?: boolean
+  onRetry?: () => void
+  isRetrying?: boolean
 }
 
 export function RecurrenceList({
@@ -30,6 +34,9 @@ export function RecurrenceList({
   recurrences,
   isLoading,
   isError,
+  hasActiveFilters = false,
+  onRetry,
+  isRetrying,
   ...props
 }: RecurrenceListProps) {
   const isEmpty = !isLoading && !isError && recurrences?.length === 0
@@ -60,6 +67,16 @@ export function RecurrenceList({
 
               <ContentStateMessage>Something went wrong</ContentStateMessage>
             </ContentStateContent>
+            {onRetry && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onRetry}
+                disabled={isRetrying}
+              >
+                <RefreshCw className="size-3.5" /> Try again
+              </Button>
+            )}
           </ContentState>
         ) : isEmpty ? (
           <ContentState className="h-62.5">
@@ -68,7 +85,11 @@ export function RecurrenceList({
                 <CircleAlert />
               </ContentStateIcon>
 
-              <ContentStateMessage>No recurrences yet</ContentStateMessage>
+              <ContentStateMessage>
+                {hasActiveFilters
+                  ? 'No recurrences found'
+                  : 'No recurrences yet'}
+              </ContentStateMessage>
             </ContentStateContent>
           </ContentState>
         ) : (

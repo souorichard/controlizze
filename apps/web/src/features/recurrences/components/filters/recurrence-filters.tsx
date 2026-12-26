@@ -13,16 +13,25 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useTitleFilter } from '@/hooks/use-title-filter'
-import { getRecurrenceFilters } from '@/utils/filters'
+import type { RecurrenceFilters as RecurrenceFilterValues } from '@/interfaces/recurrence-filters'
 import { RecurrenceTitleFilter } from './recurrence-title-filter'
 
-export function RecurrenceFilters() {
+interface RecurrenceFiltersProps {
+  filters: RecurrenceFilterValues
+  hasActiveFilters: boolean
+}
+
+export function RecurrenceFilters({
+  filters,
+  hasActiveFilters,
+}: RecurrenceFiltersProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const filters = getRecurrenceFilters(searchParams)
-  const { activeTitle, titleField, titleError, onSubmit, clearTitle } =
-    useTitleFilter(pathname, searchParams)
+  const { titleField, titleError, onSubmit, clearTitle } = useTitleFilter(
+    pathname,
+    searchParams,
+  )
 
   function handleFilterChange(
     key: 'type' | 'category' | 'status' | 'frequency',
@@ -46,18 +55,6 @@ export function RecurrenceFilters() {
       scroll: false,
     })
   }
-
-  const hasActiveFilters =
-    Boolean(
-      activeTitle ||
-        filters.type ||
-        filters.category ||
-        filters.status ||
-        filters.frequency,
-    ) ||
-    [searchParams.get('startDate'), searchParams.get('endDate')].some(
-      (date) => date && date !== 'all',
-    )
 
   function clearFilters() {
     clearTitle()

@@ -12,6 +12,11 @@ import { RecurrenceFilters } from '@/features/recurrences/components/filters/rec
 import { RecurrenceTitleFilter } from '@/features/recurrences/components/filters/recurrence-title-filter'
 import { TransactionFilters } from '@/features/transactions/components/filters/transaction-filters'
 import { TransactionTitleFilter } from '@/features/transactions/components/filters/transaction-title-filter'
+import {
+  getRecurrenceFilters,
+  getTransactionFilters,
+  hasActiveListFilters,
+} from '@/utils/filters'
 
 type TitleForm = { title: string }
 type Effect = () => (() => void) | undefined
@@ -118,12 +123,24 @@ afterEach(() => {
 const domains = [
   {
     name: 'transactions',
-    Filters: TransactionFilters,
+    renderFilters(params: ReadonlyURLSearchParams) {
+      const filters = getTransactionFilters(params)
+      return TransactionFilters({
+        filters,
+        hasActiveFilters: hasActiveListFilters(filters),
+      })
+    },
     TitleFilter: TransactionTitleFilter,
   },
   {
     name: 'recurrences',
-    Filters: RecurrenceFilters,
+    renderFilters(params: ReadonlyURLSearchParams) {
+      const filters = getRecurrenceFilters(params)
+      return RecurrenceFilters({
+        filters,
+        hasActiveFilters: hasActiveListFilters(filters),
+      })
+    },
     TitleFilter: RecurrenceTitleFilter,
   },
 ]
@@ -148,12 +165,13 @@ function elements(node: ReactNode): React.ReactElement<ElementProps>[] {
 
 function render(domain: Domain, query: string) {
   const pathname = `/orgs/workshop/${domain.name}`
+  const searchParams = new ReadonlyURLSearchParams(query)
   usePathname.mockReturnValue(pathname)
-  useSearchParams.mockReturnValue(new ReadonlyURLSearchParams(query))
+  useSearchParams.mockReturnValue(searchParams)
   function renderTree() {
     useRef.mockClear()
     useEffect.mockClear()
-    return domain.Filters()
+    return domain.renderFilters(searchParams)
   }
 
   let root = renderTree()
@@ -256,6 +274,23 @@ test.each(
   await vi.advanceTimersByTimeAsync(500)
   expect(replace).toHaveBeenCalledOnce()
   expect(render(domain, 'title=all').clearButtons).toHaveLength(2)
+})
+
+test.each(
+  domains,
+)('$name keeps a draft inactive until it reaches the URL', async (domain) => {
+  const query = 'page=2&perPage=20'
+  await render(domain, query).change({
+    target: { name: 'title', value: 'all' },
+  })
+  await vi.advanceTimersByTimeAsync(499)
+  expect(render(domain, query).clearButtons).toHaveLength(0)
+  expect(replace).not.toHaveBeenCalled()
+
+  await vi.advanceTimersByTimeAsync(1)
+  expect(replace).toHaveBeenCalledOnce()
+  expect(render(domain, query).clearButtons).toHaveLength(0)
+  expect(render(domain, 'perPage=20&title=all').clearButtons).toHaveLength(2)
 })
 
 test.each(

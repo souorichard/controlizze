@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect } from 'react'
 import { Pagination } from '@/components/pagination'
 import { useOrg } from '@/hooks/use-org'
-import { getTransactionFilters } from '@/utils/filters'
+import { getTransactionFilters, hasActiveListFilters } from '@/utils/filters'
 import { getTransactionsAction } from '../actions'
 import { TransactionFilters } from './filters/transaction-filters'
 import { TransactionList } from './transaction-list'
@@ -22,6 +22,7 @@ export function TransactionView({ actor }: TransactionViewProps) {
   const searchParams = useSearchParams()
 
   const filters = getTransactionFilters(searchParams)
+  const hasActiveFilters = hasActiveListFilters(filters)
 
   const {
     data,
@@ -31,6 +32,7 @@ export function TransactionView({ actor }: TransactionViewProps) {
     isFetching,
     isStale,
     isPlaceholderData,
+    refetch,
   } = useQuery({
     queryKey: ['transactions', org, filters],
     queryFn: () => getTransactionsAction(org, filters),
@@ -73,7 +75,10 @@ export function TransactionView({ actor }: TransactionViewProps) {
 
   return (
     <div className="space-y-3">
-      <TransactionFilters />
+      <TransactionFilters
+        filters={filters}
+        hasActiveFilters={hasActiveFilters}
+      />
 
       <div className="space-y-2">
         <TransactionList
@@ -81,6 +86,9 @@ export function TransactionView({ actor }: TransactionViewProps) {
           transactions={data?.transactions}
           isLoading={isLoading}
           isError={isError}
+          hasActiveFilters={hasActiveFilters}
+          onRetry={() => void refetch({ cancelRefetch: false })}
+          isRetrying={isFetching}
         />
 
         {!isLoading && !isError && data && (

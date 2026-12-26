@@ -1,8 +1,14 @@
+import { ReadonlyURLSearchParams } from 'next/navigation'
 import { createElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { RecurrenceFilters } from '@/features/recurrences/components/filters/recurrence-filters'
 import { TransactionFilters } from '@/features/transactions/components/filters/transaction-filters'
+import {
+  getRecurrenceFilters,
+  getTransactionFilters,
+  hasActiveListFilters,
+} from '@/utils/filters'
 
 const { replace, usePathname, useSearchParams, categorySelect, select } =
   vi.hoisted(() => ({
@@ -19,7 +25,8 @@ const { replace, usePathname, useSearchParams, categorySelect, select } =
     ),
   }))
 
-vi.mock('next/navigation', () => ({
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname,
   useRouter: () => ({ replace }),
   useSearchParams,
@@ -45,16 +52,36 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
+function AppliedTransactionFilters() {
+  const filters = getTransactionFilters(
+    new ReadonlyURLSearchParams(useSearchParams()),
+  )
+  return createElement(TransactionFilters, {
+    filters,
+    hasActiveFilters: hasActiveListFilters(filters),
+  })
+}
+
+function AppliedRecurrenceFilters() {
+  const filters = getRecurrenceFilters(
+    new ReadonlyURLSearchParams(useSearchParams()),
+  )
+  return createElement(RecurrenceFilters, {
+    filters,
+    hasActiveFilters: hasActiveListFilters(filters),
+  })
+}
+
 const domains = [
   {
     domain: 'transactions',
-    Filters: TransactionFilters,
+    Filters: AppliedTransactionFilters,
     status: 'paid',
     defaultValues: ['all-types', 'all-statuses'],
   },
   {
     domain: 'recurrences',
-    Filters: RecurrenceFilters,
+    Filters: AppliedRecurrenceFilters,
     status: 'active',
     defaultValues: ['all-types', 'all-statuses', 'all-frequencies'],
   },
@@ -183,21 +210,20 @@ test.each(
 
 test.each(
   domains,
-)('preserves date parameters when determining whether $domain filters are active', ({
+)('counts date criteria only when the $domain query uses them', ({
   domain,
   Filters,
 }) => {
   usePathname.mockReturnValue(`/orgs/workshop/${domain}`)
-  useSearchParams.mockReturnValue(
-    new URLSearchParams('startDate=all&endDate=all'),
-  )
-  expect(renderToStaticMarkup(createElement(Filters))).not.toContain(
-    'Clear filters',
-  )
-
-  useSearchParams.mockReturnValue(new URLSearchParams('startDate=2026-12-01'))
-  expect(renderToStaticMarkup(createElement(Filters))).toContain(
-    'Clear filters',
-  )
+  for (const query of [
+    'startDate=2026-12-01',
+    'endDate=2026-12-31',
+    'startDate=all',
+  ]) {
+    useSearchParams.mockReturnValue(new URLSearchParams(query))
+    expect(
+      renderToStaticMarkup(createElement(Filters)).includes('Clear filters'),
+    ).toBe(domain === 'transactions')
+  }
   expect(replace).not.toHaveBeenCalled()
 })

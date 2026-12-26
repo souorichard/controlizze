@@ -2,10 +2,11 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect } from 'react'
 import { Pagination } from '@/components/pagination'
 import { useOrg } from '@/hooks/use-org'
 import { getCategoryPage } from '@/http/categories/get-category-page'
-import { getCategoryFilters } from '@/utils/filters'
+import { getCategoryFilters, hasActiveListFilters } from '@/utils/filters'
 import { CategoryGrid } from './category-grid'
 import { CategoryFilters } from './filters/category-filters'
 
@@ -24,50 +25,87 @@ export function CategoryView({
   const searchParams = useSearchParams()
 
   const filters = getCategoryFilters(searchParams)
+  const hasActiveFilters = hasActiveListFilters(filters)
 
-  const { data, isLoading, isError } = useQuery({
+  const {
+    data,
+    isLoading,
+    isError,
+    isSuccess,
+    isFetching,
+    isStale,
+    isPlaceholderData,
+    refetch,
+  } = useQuery({
     queryKey: ['categories', org, filters],
     queryFn: ({ signal }) => getCategoryPage(org, filters, signal),
   })
 
-  function handlePageChange(page: number) {
-    const params = new URLSearchParams(searchParams.toString())
+  const page = Number(filters.page)
+  const perPage = Number(filters.perPage)
+  const currentQuery = searchParams.toString()
+  const lastValidPage =
+    isSuccess &&
+    !isPlaceholderData &&
+    data.meta.page === page &&
+    data.meta.perPage === perPage &&
+    data.categories.length === 0
+      ? Math.max(1, data.meta.totalPages)
+      : undefined
+  const isOutsidePageRange = lastValidPage !== undefined && page > lastValidPage
+  const isRecoveringPage = isOutsidePageRange && !isFetching && !isStale
+  const showLoading =
+    isLoading || isRecoveringPage || (isOutsidePageRange && isFetching)
 
-    if (page === 1) {
-      params.delete('page')
-    } else {
-      params.set('page', String(page))
-    }
+  const handlePageChange = useCallback(
+    (page: number) => {
+      const params = new URLSearchParams(currentQuery)
 
-    const query = params.toString()
+      if (page === 1) {
+        params.delete('page')
+      } else {
+        params.set('page', String(page))
+      }
 
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
-    })
-  }
+      const query = params.toString()
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      })
+    },
+    [currentQuery, pathname, router],
+  )
 
-  // const hasActiveFilters =
+  useEffect(() => {
+    if (isRecoveringPage) handlePageChange(lastValidPage)
+  }, [handlePageChange, isRecoveringPage, lastValidPage])
 
   const hasPagination =
-    !isLoading && !isError && data && data.meta.totalPages > 1
+    !showLoading && !isError && data && data.meta.totalPages > 1
 
   return (
     <div className="space-y-3">
-      <CategoryFilters />
+      <CategoryFilters
+        activeName={filters.name ?? ''}
+        hasActiveFilters={hasActiveFilters}
+      />
 
       <div className="space-y-2">
         <CategoryGrid
           canManageCategories={canManageCategories}
           currentUserId={currentUserId}
           categories={data?.categories}
-          isLoading={isLoading}
+          isLoading={showLoading}
           isError={isError}
+          hasActiveFilters={hasActiveFilters}
+          skeletonCount={perPage}
+          onRetry={() => void refetch({ cancelRefetch: false })}
+          isRetrying={isFetching}
         />
 
         {hasPagination && (
           <Pagination
-            page={Number(filters.page)}
-            perPage={Number(filters.perPage)}
+            page={page}
+            perPage={perPage}
             total={data.meta.total}
             onPageChange={handlePageChange}
           />
