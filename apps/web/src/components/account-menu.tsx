@@ -6,12 +6,14 @@ import {
   LogOut,
   Repeat,
   Tags,
+  UserRound,
 } from 'lucide-react'
 import Link from 'next/link'
 import type { GetAccountResponse } from '@/http/users/get-account'
 import { getInitials } from '@/utils/get-initials'
 import type { OrganizationLink } from '@/utils/organization-navigation'
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
+import { Button } from './ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,30 +36,41 @@ const organizationIcons = {
   categories: Tags,
 }
 
+const nonLetter = new RegExp(String.raw`[^\p{L}]`, 'gu')
+
 export function AccountMenu({ user, organizationLinks }: AccountMenuProps) {
   const iconStyle = 'size-4 text-muted-foreground'
+  const name = user.name?.trim()
+  const initials =
+    name && getInitials(name.replace(/\s+/g, ' ')).replace(nonLetter, '')
+  const avatar = (
+    <Avatar aria-hidden="true">
+      <AvatarImage src={user.avatarUrl ?? undefined} alt="" />
+      <AvatarFallback>
+        {initials || <UserRound className="size-4" />}
+      </AvatarFallback>
+    </Avatar>
+  )
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className="group outline-none cursor-pointer"
-        asChild
-      >
-        <Avatar className="size-8">
-          <AvatarImage src={user.avatarUrl as string} />
-        </Avatar>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="border-0 p-0 focus-visible:ring-2 focus-visible:ring-primary"
+          aria-label="Account menu"
+        >
+          {avatar}
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <div className="p-2 flex items-center gap-3 outline-none">
-          <Avatar className="size-8">
-            {user.avatarUrl && <AvatarImage src={user.avatarUrl as string} />}
-            <AvatarFallback className="text-sm">
-              {getInitials(user.name ?? 'Unknown user')}
-            </AvatarFallback>
-          </Avatar>
+          {avatar}
           <div className="min-w-0 flex flex-col">
             <span className="text-xs font-medium truncate">
-              {user.name ?? 'Unknown user'}
+              {name || 'Unknown user'}
             </span>
             <span className="text-xs text-muted-foreground truncate">
               {user.email}

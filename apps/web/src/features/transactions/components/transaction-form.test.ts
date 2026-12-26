@@ -1,4 +1,5 @@
 import { QueryClient, useQueryClient } from '@tanstack/react-query'
+import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { FieldErrors } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -74,7 +75,7 @@ test('renders the transaction date error and shows the status error only once', 
     },
   })
 
-  const markup = renderToStaticMarkup(TransactionForm({}))
+  const markup = renderToStaticMarkup(createElement(TransactionForm))
 
   expect(markup.match(/>Select a status</g)).toHaveLength(1)
   expect(markup.match(/>Select a transaction date</g)).toHaveLength(1)
@@ -92,7 +93,7 @@ test.each([
   vi.mocked(useQueryClient).mockReturnValue(client)
   vi.mocked(createTransactionAction).mockResolvedValue({ success: true })
 
-  TransactionForm({ isDialog })
+  renderToStaticMarkup(createElement(TransactionForm, { isDialog }))
   const [submit] = handleSubmit.mock.calls[0]
   await submit(values)
 
@@ -135,7 +136,9 @@ test.each([
     .mockRejectedValueOnce(new Error('Connection lost'))
     .mockResolvedValueOnce({ success: false, message: 'Invalid amount' })
 
-  TransactionForm({ transaction, isDialog: true })
+  renderToStaticMarkup(
+    createElement(TransactionForm, { transaction, isDialog: true }),
+  )
   const [submit] = handleSubmit.mock.calls[0]
   await submit(values)
   await submit(values)
@@ -162,7 +165,7 @@ test('still closes the form when the mutation succeeds and refetching rejects', 
     message: 'Transaction created',
   })
 
-  TransactionForm({ isDialog: true })
+  renderToStaticMarkup(createElement(TransactionForm, { isDialog: true }))
   const [submit] = handleSubmit.mock.calls[0]
   await submit(values)
 
@@ -187,7 +190,7 @@ test('does not report a persistence error when navigation fails after creation',
     throw new Error('Navigation unavailable')
   })
 
-  TransactionForm({})
+  renderToStaticMarkup(createElement(TransactionForm))
   const [submit] = handleSubmit.mock.calls[0]
   await expect(submit(values)).rejects.toThrow('Navigation unavailable')
 

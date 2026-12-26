@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { Card, CardContent, CardFooter } from '@/components/card'
 import { ColorPicker } from '@/components/color-picker'
 import { ErrorMessage } from '@/components/error-message'
+import { useInterceptedDialogClose } from '@/components/intercepted-dialog-content'
 import { Spinner } from '@/components/spinner'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -51,6 +52,8 @@ export function CategoryForm({
     },
   })
 
+  const closeDialog = useInterceptedDialogClose(isSubmitting)
+
   async function handleUpsertCategory({ name, color }: CategoryData) {
     const values = {
       name,
@@ -83,7 +86,7 @@ export function CategoryForm({
 
   function onDismiss() {
     if (isDialog) {
-      router.back()
+      ;(closeDialog ?? router.back)()
     } else {
       router.replace(`/orgs/${org}/categories`)
     }

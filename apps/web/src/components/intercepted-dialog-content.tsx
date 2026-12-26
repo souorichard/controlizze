@@ -3,25 +3,76 @@
 import { XIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import type * as React from 'react'
+import {
+  type ComponentProps,
+  createContext,
+  type PropsWithChildren,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import { cn } from '@/lib/utils'
 import { Button } from './ui/button'
-import { DialogOverlay, DialogPortal } from './ui/dialog'
+import { Dialog, DialogOverlay, DialogPortal } from './ui/dialog'
+
+const InterceptedDialogContext = createContext<{
+  close: () => void
+  isSubmitting: boolean
+  setIsSubmitting: (isSubmitting: boolean) => void
+} | null>(null)
+
+export function InterceptedDialog({ children }: PropsWithChildren) {
+  const router = useRouter()
+  const isClosing = useRef(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  function close() {
+    if (isClosing.current) return
+    isClosing.current = true
+    router.back()
+  }
+
+  return (
+    <InterceptedDialogContext value={{ close, isSubmitting, setIsSubmitting }}>
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open && !isSubmitting) close()
+        }}
+      >
+        <InterceptedDialogContent
+          onPointerDownOutside={(event) => event.preventDefault()}
+        >
+          {children}
+        </InterceptedDialogContent>
+      </Dialog>
+    </InterceptedDialogContext>
+  )
+}
+
+export function useInterceptedDialogClose(isSubmitting: boolean) {
+  const dialog = useContext(InterceptedDialogContext)
+  const setIsSubmitting = dialog?.setIsSubmitting
+
+  useEffect(() => {
+    setIsSubmitting?.(isSubmitting)
+  }, [isSubmitting, setIsSubmitting])
+
+  return dialog?.close
+}
 
 export function InterceptedDialogContent({
   className,
   children,
   showCloseButton = true,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+}: ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
   const router = useRouter()
-
-  function onDismiss() {
-    router.back()
-  }
+  const dialog = useContext(InterceptedDialogContext)
 
   return (
     <DialogPortal>
@@ -41,7 +92,8 @@ export function InterceptedDialogContent({
               variant="ghost"
               className="absolute top-2 right-2"
               size="icon-sm"
-              onClick={onDismiss}
+              disabled={dialog?.isSubmitting}
+              onClick={dialog ? undefined : () => router.back()}
             >
               <XIcon />
               <span className="sr-only">Close</span>

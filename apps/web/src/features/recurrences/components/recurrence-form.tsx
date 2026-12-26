@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { Card, CardContent, CardFooter } from '@/components/card'
 import { DatePicker } from '@/components/date-picker'
 import { ErrorMessage } from '@/components/error-message'
+import { useInterceptedDialogClose } from '@/components/intercepted-dialog-content'
 import { CategorySelect } from '@/components/selects/category-select'
 import { FrequencySelect } from '@/components/selects/frequency-select'
 import { StatusSelect } from '@/components/selects/status-select'
@@ -71,6 +72,8 @@ export function RecurrenceForm({
   const hasValidSchedule =
     Number.isInteger(interval) && interval >= 1 && !!frequency
 
+  const closeDialog = useInterceptedDialogClose(isSubmitting)
+
   async function handleUpsertRecurrence({
     title,
     description,
@@ -122,7 +125,7 @@ export function RecurrenceForm({
 
   function onDismiss() {
     if (isDialog) {
-      router.back()
+      ;(closeDialog ?? router.back)()
     } else {
       router.replace(`/orgs/${org}/recurrences`)
     }

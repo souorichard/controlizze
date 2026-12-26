@@ -1,6 +1,5 @@
-import { InterceptedDialogContent } from '@/components/intercepted-dialog-content'
+import { InterceptedDialog } from '@/components/intercepted-dialog-content'
 import {
-  Dialog,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -16,17 +15,15 @@ export function EditRecurrenceDialog({
   recurrence,
 }: EditRecurrenceDialogProps) {
   return (
-    <Dialog open>
-      <InterceptedDialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit recurrence</DialogTitle>
-          <DialogDescription>
-            Update your recurrence details and schedule
-          </DialogDescription>
-        </DialogHeader>
+    <InterceptedDialog>
+      <DialogHeader>
+        <DialogTitle>Edit recurrence</DialogTitle>
+        <DialogDescription>
+          Update your recurrence details and schedule
+        </DialogDescription>
+      </DialogHeader>
 
-        <RecurrenceForm recurrence={recurrence} isDialog />
-      </InterceptedDialogContent>
-    </Dialog>
+      <RecurrenceForm recurrence={recurrence} isDialog />
+    </InterceptedDialog>
   )
 }

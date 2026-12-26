@@ -1,6 +1,5 @@
-import { InterceptedDialogContent } from '@/components/intercepted-dialog-content'
+import { InterceptedDialog } from '@/components/intercepted-dialog-content'
 import {
-  Dialog,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -9,17 +8,15 @@ import { RecurrenceForm } from '@/features/recurrences/components/recurrence-for
 
 export function CreateRecurrenceDialog() {
   return (
-    <Dialog open>
-      <InterceptedDialogContent>
-        <DialogHeader>
-          <DialogTitle>Create recurrence</DialogTitle>
-          <DialogDescription>
-            Schedule recurring income or expenses
-          </DialogDescription>
-        </DialogHeader>
+    <InterceptedDialog>
+      <DialogHeader>
+        <DialogTitle>Create recurrence</DialogTitle>
+        <DialogDescription>
+          Schedule recurring income or expenses
+        </DialogDescription>
+      </DialogHeader>
 
-        <RecurrenceForm isDialog />
-      </InterceptedDialogContent>
-    </Dialog>
+      <RecurrenceForm isDialog />
+    </InterceptedDialog>
   )
 }

@@ -66,6 +66,8 @@ vi.mock('@/features/categories/components/category-form', () => ({
     form('Category', category),
 }))
 vi.mock('@/components/intercepted-dialog-content', () => ({
+  InterceptedDialog: ({ children }: { children: ReactNode }) =>
+    createElement('div', { 'data-intercepted-dialog': '' }, children),
   InterceptedDialogContent: ({ children }: { children: ReactNode }) => children,
 }))
 vi.mock('@/components/ui/dialog', () => {
@@ -242,11 +244,14 @@ describe.each(resources)('$resource pages', (entry) => {
     ])('allows $profile to create and edit', async ({ ownerId }) => {
       mockMembership('admin', ownerId)
 
-      renderToStaticMarkup(await create(routeProps()))
+      const createMarkup = renderToStaticMarkup(await create(routeProps()))
       expect(renderForm).toHaveBeenCalledExactlyOnceWith(resource, undefined)
       expect(getDetail).not.toHaveBeenCalled()
 
-      renderToStaticMarkup(await edit(routeProps()))
+      const editMarkup = renderToStaticMarkup(await edit(routeProps()))
+      for (const markup of [createMarkup, editMarkup]) {
+        expect(markup.includes('data-intercepted-dialog')).toBe(intercepted)
+      }
       expect(renderForm).toHaveBeenLastCalledWith(resource, detail)
       expect(renderForm).toHaveBeenCalledTimes(2)
       expect(getDetail).toHaveBeenCalledExactlyOnceWith({

@@ -1,6 +1,5 @@
-import { InterceptedDialogContent } from '@/components/intercepted-dialog-content'
+import { InterceptedDialog } from '@/components/intercepted-dialog-content'
 import {
-  Dialog,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -16,15 +15,13 @@ export function EditTransactionDialog({
   transaction,
 }: EditTransactionDialogProps) {
   return (
-    <Dialog open>
-      <InterceptedDialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit transaction</DialogTitle>
-          <DialogDescription>Update your transaction details</DialogDescription>
-        </DialogHeader>
+    <InterceptedDialog>
+      <DialogHeader>
+        <DialogTitle>Edit transaction</DialogTitle>
+        <DialogDescription>Update your transaction details</DialogDescription>
+      </DialogHeader>
 
-        <TransactionForm transaction={transaction} isDialog />
-      </InterceptedDialogContent>
-    </Dialog>
+      <TransactionForm transaction={transaction} isDialog />
+    </InterceptedDialog>
   )
 }

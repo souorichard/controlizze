@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { Card, CardContent, CardFooter } from '@/components/card'
 import { DatePicker } from '@/components/date-picker'
 import { ErrorMessage } from '@/components/error-message'
+import { useInterceptedDialogClose } from '@/components/intercepted-dialog-content'
 import { CategorySelect } from '@/components/selects/category-select'
 import { StatusSelect } from '@/components/selects/status-select'
 import { TypeSelect } from '@/components/selects/type-select'
@@ -57,6 +58,8 @@ export function TransactionForm({
     },
   })
 
+  const closeDialog = useInterceptedDialogClose(isSubmitting)
+
   async function handleUpsertTransaction({
     title,
     description,
@@ -102,7 +105,7 @@ export function TransactionForm({
 
   function onDismiss() {
     if (isDialog) {
-      router.back()
+      ;(closeDialog ?? router.back)()
     } else {
       router.replace(`/orgs/${org}/transactions`)
     }

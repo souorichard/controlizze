@@ -1,6 +1,5 @@
-import { InterceptedDialogContent } from '@/components/intercepted-dialog-content'
+import { InterceptedDialog } from '@/components/intercepted-dialog-content'
 import {
-  Dialog,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -14,17 +13,15 @@ interface EditCategoryDialogProps {
 
 export function EditCategoryDialog({ category }: EditCategoryDialogProps) {
   return (
-    <Dialog open>
-      <InterceptedDialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit category</DialogTitle>
-          <DialogDescription>
-            Update your category name and color
-          </DialogDescription>
-        </DialogHeader>
+    <InterceptedDialog>
+      <DialogHeader>
+        <DialogTitle>Edit category</DialogTitle>
+        <DialogDescription>
+          Update your category name and color
+        </DialogDescription>
+      </DialogHeader>
 
-        <CategoryForm category={category} isDialog />
-      </InterceptedDialogContent>
-    </Dialog>
+      <CategoryForm category={category} isDialog />
+    </InterceptedDialog>
   )
 }
