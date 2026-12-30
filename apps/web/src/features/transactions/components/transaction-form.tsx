@@ -121,13 +121,7 @@ export function TransactionForm({
         onSubmit={handleSubmit(handleUpsertTransaction)}
         className={cn(isDialog && 'space-y-4')}
       >
-        <Content
-          className={cn(
-            'grid gap-4',
-            isDialog && 'grid-cols-2',
-            !isDialog && 'p-5 grid-cols-2 sm:grid-cols-4',
-          )}
-        >
+        <Content className={cn('grid grid-cols-2 gap-4', !isDialog && 'p-5')}>
           <div className="space-y-1 col-span-full">
             <Label htmlFor="title">Title</Label>
             <Input
@@ -156,7 +150,7 @@ export function TransactionForm({
             )}
           </div>
 
-          <div className="space-y-1 col-span-full sm:col-span-2">
+          <div className="space-y-1 col-span-full sm:col-span-1">
             <Label htmlFor="type">Type</Label>
             <Controller
               control={control}
@@ -172,7 +166,7 @@ export function TransactionForm({
             {errors.type && <ErrorMessage>{errors.type.message}</ErrorMessage>}
           </div>
 
-          <div className="space-y-1 col-span-full sm:col-span-2">
+          <div className="space-y-1 col-span-full sm:col-span-1">
             <Label htmlFor="category">Category</Label>
             <Controller
               control={control}
@@ -190,7 +184,7 @@ export function TransactionForm({
             )}
           </div>
 
-          <div className="space-y-1 col-span-full sm:col-span-2">
+          <div className="space-y-1">
             <Label htmlFor="amount">Amount</Label>
             <Controller
               name="amount"
@@ -220,7 +214,7 @@ export function TransactionForm({
             )}
           </div>
 
-          <div className="space-y-1 col-span-full sm:col-span-2">
+          <div className="space-y-1">
             <Label htmlFor="status">Status</Label>
             <Controller
               control={control}

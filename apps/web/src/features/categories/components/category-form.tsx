@@ -122,13 +122,7 @@ export function CategoryForm({
         onSubmit={handleSubmit(handleUpsertCategory)}
         className={cn(isDialog && 'space-y-4')}
       >
-        <Content
-          className={cn(
-            'grid gap-4',
-            isDialog && 'grid-cols-2',
-            !isDialog && 'p-5 grid-cols-2 lg:grid-cols-4',
-          )}
-        >
+        <Content className={cn('grid grid-cols-2 gap-4', !isDialog && 'p-5')}>
           <div className="space-y-1 col-span-full">
             <Label htmlFor={nameId}>Name</Label>
             <Input
