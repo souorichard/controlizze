@@ -1,10 +1,10 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Pagination } from '@/components/pagination'
 import { useOrg } from '@/hooks/use-org'
+import { usePageRecovery } from '@/hooks/use-page-recovery'
 import { getCategoryPage } from '@/http/categories/get-category-page'
 import { getCategoryFilters, hasActiveListFilters } from '@/utils/filters'
 import { CategoryGrid } from './category-grid'
@@ -20,65 +20,28 @@ export function CategoryView({
   currentUserId,
 }: CategoryViewProps) {
   const org = useOrg()
-  const router = useRouter()
-  const pathname = usePathname()
   const searchParams = useSearchParams()
 
   const filters = getCategoryFilters(searchParams)
   const hasActiveFilters = hasActiveListFilters(filters)
 
-  const {
-    data,
-    isLoading,
-    isError,
-    isSuccess,
-    isFetching,
-    isStale,
-    isPlaceholderData,
-    refetch,
-  } = useQuery({
-    queryKey: ['categories', org, filters],
-    queryFn: ({ signal }) => getCategoryPage(org, filters, signal),
-  })
+  const { data, isLoading, isError, isSuccess, isFetching, refetch } = useQuery(
+    {
+      queryKey: ['categories', org, filters],
+      queryFn: ({ signal }) => getCategoryPage(org, filters, signal),
+    },
+  )
 
   const page = Number(filters.page)
   const perPage = Number(filters.perPage)
-  const currentQuery = searchParams.toString()
-  const lastValidPage =
-    isSuccess &&
-    !isPlaceholderData &&
-    data.meta.page === page &&
-    data.meta.perPage === perPage &&
-    data.categories.length === 0
-      ? Math.max(1, data.meta.totalPages)
-      : undefined
-  const isOutsidePageRange = lastValidPage !== undefined && page > lastValidPage
-  const isRecoveringPage = isOutsidePageRange && !isFetching && !isStale
-  const showLoading =
-    isLoading || isRecoveringPage || (isOutsidePageRange && isFetching)
 
-  const handlePageChange = useCallback(
-    (page: number) => {
-      const params = new URLSearchParams(currentQuery)
+  const { handlePageChange, isOutsidePageRange } = usePageRecovery({
+    page,
+    totalPages: isSuccess ? data.meta.totalPages : undefined,
+    isFetching,
+  })
 
-      if (page === 1) {
-        params.delete('page')
-      } else {
-        params.set('page', String(page))
-      }
-
-      const query = params.toString()
-      router.replace(query ? `${pathname}?${query}` : pathname, {
-        scroll: false,
-      })
-    },
-    [currentQuery, pathname, router],
-  )
-
-  useEffect(() => {
-    if (isRecoveringPage) handlePageChange(lastValidPage)
-  }, [handlePageChange, isRecoveringPage, lastValidPage])
-
+  const showLoading = isLoading || isOutsidePageRange
   const hasPagination =
     !showLoading && !isError && data && data.meta.totalPages > 1
 
